@@ -1,26 +1,218 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  --background: #11150a;
+  --foreground: #e0e4d2;
+
+  --primary: #ccff80;
+  --primary-dark: #a3e635;
+  --on-primary: #213600;
+
+  --surface: #1d2116;
+  --surface-dim: #0b1006;
+  --surface-low: #191d12;
+  --surface-high: #272c1f;
+  --surface-highest: #32362a;
+
+  --secondary: #aed278;
+  --secondary-container: #355102;
+  --on-secondary-container: #d8fe9e;
+
+  --tertiary: #c4a47c;
+  --tertiary-container: #463522;
+  --on-tertiary-container: #f2dec4;
+
+  --outline: #8c947c;
+  --outline-variant: #424936;
+  --on-surface-variant: #c2cab0;
+
+  --border: rgba(204, 255, 128, 0.12);
+  --glass: rgba(29, 33, 22, 0.62);
+
+  --dashboard-background: url("/images/background/hero-bg.webp");
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-primary-container: var(--primary-dark);
+  --color-on-primary: var(--on-primary);
+  --color-on-primary-container: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-surface: var(--background);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-container-lowest: var(--surface-dim);
+  --color-surface-container-low: var(--surface-low);
+  --color-surface-container: var(--surface);
+  --color-surface-container-high: var(--surface-high);
+  --color-surface-container-highest: var(--surface-highest);
+  --color-on-surface: var(--foreground);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+
+  --font-sans: var(--font-body), "Raleway", sans-serif;
+  --font-display: var(--font-display), "Playfair Display", serif;
+  --font-headline: var(--font-display), "Playfair Display", serif;
+  --font-title: var(--font-body), "Raleway", sans-serif;
+  --font-body: var(--font-body), "Raleway", sans-serif;
+  --font-label: var(--font-body), "Raleway", sans-serif;
+  --font-mono: var(--font-mono), "Spline Sans Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+  background: var(--background);
 }
 
 body {
-  background: var(--background);
+  min-height: 100vh;
+  margin: 0;
+  background: transparent;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), "Raleway", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--primary-dark);
+  color: #213600;
+}
+
+/* Main cinematic background — PRESERVED EXACTLY */
+
+.app-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background-color: var(--background);
+
+  background-image:
+    linear-gradient(
+      rgba(12, 16, 7, 0.55),
+      rgba(12, 16, 7, 0.70)
+    ),
+    url("/images/background/hero-bg.webp");
+
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* Glassmorphism */
+
+.glass-card {
+  background: var(--glass);
+  border: 1px solid rgba(66, 73, 54, 0.48);
+  border-radius: 24px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(204, 255, 128, 0.24);
+}
+
+.glass-subcard {
+  background: rgba(39, 44, 31, 0.58);
+  border: 1px solid rgba(66, 73, 54, 0.36);
+  border-radius: 14px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.glass-subcard:hover {
+  border-color: rgba(204, 255, 128, 0.24);
+  background: rgba(39, 44, 31, 0.75);
+}
+
+/* Typography */
+
+.font-display {
+  font-family: var(--font-display), "Playfair Display", serif;
+}
+
+.font-headline {
+  font-family: var(--font-display), "Playfair Display", serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), "Spline Sans Mono", monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle entrance animation */
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideUp 220ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(204, 255, 128, 0.2);
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(204, 255, 128, 0.4);
 }
