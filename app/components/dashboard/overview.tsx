@@ -19,6 +19,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useOsStore, useOsUi } from "@/app/lib/os-store";
+import { isSectionEnabled } from "@/app/lib/navigation";
 import {
   computeHabitStreak,
   daysUntil,
@@ -67,7 +68,9 @@ export default function Overview() {
 
   useEffect(() => {
     const username = state.settings.githubUsername?.trim();
-    if (!username) return;
+    if (!isLoaded || !username) {
+      return;
+    }
     let active = true;
     fetch(`/api/github?username=${encodeURIComponent(username)}`)
       .then(async (res) => {
@@ -102,7 +105,7 @@ export default function Overview() {
     return () => {
       active = false;
     };
-  }, [state.settings.githubUsername]);
+  }, [isLoaded, state.settings.githubUsername]);
 
   const dailyTasks = state.tasks.filter((t) => t.scope === "daily");
   const dailyDone = dailyTasks.filter((t) => t.completed).length;
@@ -222,13 +225,21 @@ export default function Overview() {
       )
     : 0;
 
+  const enabledSections = state.settings.enabledSections;
+  const prepTrackLinks = [
+    { href: "/sih", label: "SIH", icon: Trophy, tone: "text-[#E6C58D]" },
+    { href: "/gsoc", label: "GSoC", icon: Target, tone: "text-[#DDD4FF]" },
+    { href: "/polity", label: "Polity", icon: Landmark, tone: "text-[#8FCBFF]" },
+  ].filter((track) => isSectionEnabled(enabledSections, track.href));
+
   return (
     <div className="animate-enter pb-10">
       {/* Editorial Hero */}
       <section className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="mb-2 font-mono text-xs uppercase tracking-[0.22em] text-[#DDD4FF]">
-            {fullDate || "Command Center"} · {greeting}, {state.settings.name || "Akshat"}
+            {fullDate || "Command Center"} · {greeting}
+            {state.settings.name?.trim() ? `, ${state.settings.name.trim()}` : ""}
           </p>
           <h1 className="font-display text-4xl font-semibold tracking-tight text-[#DEE1F8] md:text-5xl">
             Build your <span className="italic text-[#DDD4FF]">best self.</span>
@@ -449,25 +460,31 @@ export default function Overview() {
             <ArrowUpRight size={15} className="text-[#8C90A4]" />
           </div>
           <p className="font-mono text-xs text-[#8FCBFF]">
-            @{state.settings.githubUsername || "akshatlamba"}
+            {state.settings.githubUsername?.trim()
+              ? `@${state.settings.githubUsername.trim()}`
+              : "Not connected"}
           </p>
           <p className="mt-2 font-display text-2xl text-[#DEE1F8] tabular-nums">
-            {githubSummary?.error
-              ? githubSummary.error
-              : githubSummary
-                ? githubSummary.totalContributions != null
-                  ? `${githubSummary.totalContributions} contribs`
-                  : `${githubSummary.recentCommits ?? 0} commits`
-                : "Syncing..."}
+            {!state.settings.githubUsername?.trim()
+              ? "Add handle"
+              : githubSummary?.error
+                ? githubSummary.error
+                : githubSummary
+                  ? githubSummary.totalContributions != null
+                    ? `${githubSummary.totalContributions} contribs`
+                    : `${githubSummary.recentCommits ?? 0} commits`
+                  : "Syncing..."}
           </p>
           <p className="mt-1 text-xs text-[#8C90A4]">
-            {githubSummary?.error
-              ? "GitHub temporarily unavailable"
-              : githubSummary
-                ? githubSummary.publicRepos != null
-                  ? `${githubSummary.publicRepos} public repos · live GitHub`
-                  : "Public contribution calendar (1Y)"
-                : "Live GitHub integration"}
+            {!state.settings.githubUsername?.trim()
+              ? "Set your GitHub username in GitHub or Settings"
+              : githubSummary?.error
+                ? "GitHub temporarily unavailable"
+                : githubSummary
+                  ? githubSummary.publicRepos != null
+                    ? `${githubSummary.publicRepos} public repos · live GitHub`
+                    : "Public contribution calendar (1Y)"
+                  : "Live GitHub integration"}
           </p>
         </Link>
 
@@ -480,13 +497,22 @@ export default function Overview() {
             <ArrowUpRight size={15} className="text-[#8C90A4]" />
           </div>
           <p className="font-display text-2xl text-[#DEE1F8] tabular-nums">
-            {latestMeasurement.weightKg} kg
-            <span className="ml-1.5 font-mono text-xs text-[#C2C5DB]">
-              → {state.fitnessProfile.targetWeightKg} kg
-            </span>
+            {latestMeasurement.weightKg > 0
+              ? `${latestMeasurement.weightKg} kg`
+              : "No logs"}
+            {state.fitnessProfile.targetWeightKg > 0 && (
+              <span className="ml-1.5 font-mono text-xs text-[#C2C5DB]">
+                → {state.fitnessProfile.targetWeightKg} kg
+              </span>
+            )}
           </p>
           <p className="mt-1 text-xs text-[#8C90A4]">
-            {workoutsThisWeek}/{state.fitnessProfile.weeklyTargetSessions} sessions this week · V-taper focus
+            {state.fitnessProfile.weeklyTargetSessions > 0
+              ? `${workoutsThisWeek}/${state.fitnessProfile.weeklyTargetSessions} sessions this week`
+              : `${workoutsThisWeek} sessions logged this week`}
+            {state.fitnessProfile.physiqueGoals[0]
+              ? ` · ${state.fitnessProfile.physiqueGoals[0]}`
+              : ""}
           </p>
         </Link>
 
@@ -502,7 +528,9 @@ export default function Overview() {
             {formatInr(monthlySpent)}
           </p>
           <p className="mt-1 text-xs text-[#8C90A4]">
-            of {formatInr(state.financeConfig.monthlyBudget)} monthly cap
+            {state.financeConfig.monthlyBudget > 0
+              ? `of ${formatInr(state.financeConfig.monthlyBudget)} monthly cap`
+              : "Set a monthly cap in Finance"}
           </p>
         </Link>
 
@@ -510,29 +538,30 @@ export default function Overview() {
           <p className="text-xs font-semibold text-[#DEE1F8]">
             Preparation Tracks
           </p>
-          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          {prepTrackLinks.length > 0 ? (
+            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+              {prepTrackLinks.map((track) => {
+                const Icon = track.icon;
+                return (
+                  <Link
+                    key={track.href}
+                    href={track.href}
+                    className="glass-subcard flex flex-col items-center gap-1 p-2.5 text-[11px] text-[#DEE1F8]"
+                  >
+                    <Icon size={15} className={track.tone} />
+                    {track.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
             <Link
-              href="/sih"
-              className="glass-subcard flex flex-col items-center gap-1 p-2.5 text-[11px] text-[#DEE1F8]"
+              href="/settings"
+              className="glass-subcard mt-3 block p-3 text-center text-xs text-[#C2C5DB] hover:text-[#DDD4FF]"
             >
-              <Trophy size={15} className="text-[#E6C58D]" />
-              SIH
+              Enable prep tracks in Settings →
             </Link>
-            <Link
-              href="/gsoc"
-              className="glass-subcard flex flex-col items-center gap-1 p-2.5 text-[11px] text-[#DEE1F8]"
-            >
-              <Target size={15} className="text-[#DDD4FF]" />
-              GSoC
-            </Link>
-            <Link
-              href="/polity"
-              className="glass-subcard flex flex-col items-center gap-1 p-2.5 text-[11px] text-[#DEE1F8]"
-            >
-              <Landmark size={15} className="text-[#8FCBFF]" />
-              Polity
-            </Link>
-          </div>
+          )}
         </div>
       </section>
     </div>

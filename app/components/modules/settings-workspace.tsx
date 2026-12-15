@@ -1,16 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Cloud,
+  Compass,
   Download,
+  LogOut,
   RotateCcw,
   Save,
   ShieldCheck,
+  Sparkles,
   Upload,
 } from "lucide-react";
-import { useOsStore } from "@/app/lib/os-store";
+import { signOutFromAkshatOs, useOsStore } from "@/app/lib/os-store";
+import { isSectionEnabled, navigationItems } from "@/app/lib/navigation";
+import { ALL_SECTION_HREFS } from "@/app/lib/seed-data";
 import { MAX_OS_STATE_BYTES, validateAndSanitizeOsState } from "@/app/lib/security";
 import { isSupabaseConfigured } from "@/app/lib/supabase/config";
 import { createSupabaseBrowserClient } from "@/app/lib/supabase/client";
@@ -21,10 +27,23 @@ export default function SettingsWorkspace({
 }: {
   userEmail?: string | null;
 }) {
+  const router = useRouter();
   const { state, updateState, resetAllData, replaceAllData } = useOsStore();
   const [userEmail, setUserEmail] = useState<string | null>(
     initialUserEmail ?? null
   );
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await signOutFromAkshatOs();
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
@@ -57,10 +76,10 @@ export default function SettingsWorkspace({
       ...prev,
       settings: {
         ...prev.settings,
-        name: name.trim() || "Akshat",
+        name: name.trim() || prev.settings.name || "Member",
         email: email.trim(),
-        subtitle: subtitle.trim() || "B.Tech CSE · Personal Command Center",
-        githubUsername: githubUsername.trim() || "akshatlamba",
+        subtitle: subtitle.trim() || "Personal Command Center",
+        githubUsername: githubUsername.trim(),
       },
       fitnessProfile: {
         ...prev.fitnessProfile,
@@ -112,6 +131,30 @@ export default function SettingsWorkspace({
     reader.readAsText(file);
   }
 
+  const configurableSections = navigationItems.filter(
+    (item) => item.href !== "/" && item.href !== "/settings"
+  );
+
+  function toggleSectionVisibility(href: string) {
+    updateState((prev) => {
+      const current =
+        prev.settings.enabledSections && prev.settings.enabledSections.length > 0
+          ? prev.settings.enabledSections
+          : [...ALL_SECTION_HREFS];
+      const exists = current.includes(href);
+      const next = exists
+        ? current.filter((h) => h !== href)
+        : [...current, href];
+      return {
+        ...prev,
+        settings: {
+          ...prev.settings,
+          enabledSections: Array.from(new Set(["/", ...next, "/settings"])),
+        },
+      };
+    });
+  }
+
   return (
     <div className="animate-enter pb-10">
       <PageHero
@@ -130,11 +173,11 @@ export default function SettingsWorkspace({
         <article className="glass-card p-6 lg:col-span-6">
           <div className="mb-5 flex items-center gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#DDD4FF]/50 bg-[#003D5E] font-display text-2xl font-bold text-[#CCE5FF]">
-              {(state.settings.name || "A").charAt(0).toUpperCase()}
+              {(state.settings.name || "M").charAt(0).toUpperCase()}
             </div>
             <div>
               <h2 className="font-display text-2xl font-medium text-[#DEE1F8]">
-                {state.settings.name || "Akshat"}
+                {state.settings.name || "Command Center Member"}
               </h2>
               <p className="text-xs text-[#C2C5DB]">
                 {state.settings.subtitle}
@@ -283,12 +326,25 @@ export default function SettingsWorkspace({
                       : "Authentication required — set NEXT_PUBLIC_SUPABASE_URL & ANON_KEY"}
                 </p>
               </div>
-              <Link
-                href="/login"
-                className="shrink-0 rounded-full bg-[#003D5E] px-3.5 py-1.5 text-xs font-semibold text-[#CCE5FF] hover:bg-[#C6B8FF] hover:text-[#1D0E4D]"
-              >
-                {userEmail ? "Account" : "Setup / Sign In"}
-              </Link>
+              <div className="flex shrink-0 items-center gap-2">
+                <Link
+                  href="/login"
+                  className="rounded-full bg-[#003D5E] px-3.5 py-1.5 text-xs font-semibold text-[#CCE5FF] hover:bg-[#C6B8FF] hover:text-[#1D0E4D]"
+                >
+                  {userEmail ? "Account" : "Setup / Sign In"}
+                </Link>
+                {userEmail && (
+                  <button
+                    type="button"
+                    disabled={signingOut}
+                    onClick={handleSignOut}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#FFB4AB]/40 bg-[#93000A]/30 px-3 py-1.5 text-xs font-semibold text-[#FFDAD6] hover:bg-[#93000A]/50 disabled:opacity-60"
+                  >
+                    <LogOut size={12} />
+                    {signingOut ? "..." : "Sign Out"}
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="glass-subcard flex items-center justify-between p-4">
@@ -318,6 +374,84 @@ export default function SettingsWorkspace({
                 </p>
               </div>
               <span className="font-mono text-xs text-[#DDD4FF]">Ready</span>
+            </div>
+
+            <div className="glass-subcard flex flex-wrap items-center justify-between gap-3 p-4">
+              <div>
+                <p className="text-sm font-semibold text-[#DEE1F8]">
+                  Onboarding & Guided Tour
+                </p>
+                <p className="mt-0.5 text-xs text-[#C2C5DB]">
+                  Replay the walkthrough or re-open initial setup anytime.
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateState((prev) => ({
+                      ...prev,
+                      settings: {
+                        ...prev.settings,
+                        onboardingCompleted: true,
+                        tourCompleted: false,
+                      },
+                    }))
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-3.5 py-1.5 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+                >
+                  <Compass size={13} /> Replay Tour
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateState((prev) => ({
+                      ...prev,
+                      settings: {
+                        ...prev.settings,
+                        onboardingCompleted: false,
+                      },
+                    }))
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#424658]/70 bg-[#25293A] px-3.5 py-1.5 text-xs font-semibold text-[#DEE1F8] hover:border-[#DDD4FF]/50"
+                >
+                  <Sparkles size={13} /> Setup
+                </button>
+              </div>
+            </div>
+
+            <div className="glass-subcard space-y-2.5 p-4">
+              <div>
+                <p className="text-sm font-semibold text-[#DEE1F8]">
+                  Workspace Sections
+                </p>
+                <p className="mt-0.5 text-xs text-[#C2C5DB]">
+                  Choose which optional sections appear in your sidebar.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {configurableSections.map((sec) => {
+                  const enabled = isSectionEnabled(
+                    state.settings.enabledSections,
+                    sec.href
+                  );
+                  return (
+                    <button
+                      key={sec.href}
+                      type="button"
+                      onClick={() => toggleSectionVisibility(sec.href)}
+                      aria-pressed={enabled}
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                        enabled
+                          ? "bg-[#003D5E] text-[#CCE5FF] ring-1 ring-[#8FCBFF]/40"
+                          : "border border-[#424658]/60 bg-[#171B2B]/70 text-[#8C90A4] hover:text-[#DEE1F8]"
+                      }`}
+                    >
+                      {sec.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 

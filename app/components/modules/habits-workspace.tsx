@@ -12,7 +12,12 @@ import {
   toIsoDate,
 } from "@/app/lib/date-utils";
 import type { SleepLog } from "@/app/types/os";
-import { ModalDialog, PageHero, StatTile } from "../ui/glass-primitives";
+import {
+  EmptyState,
+  ModalDialog,
+  PageHero,
+  StatTile,
+} from "../ui/glass-primitives";
 
 export default function HabitsWorkspace() {
   const { state, updateState } = useOsStore();
@@ -212,6 +217,22 @@ export default function HabitsWorkspace() {
               {todayDone} / {state.habits.length} done
             </span>
           </div>
+          {state.habits.length === 0 ? (
+            <EmptyState
+              icon={<CheckCircle2 size={26} />}
+              title="No daily habits yet"
+              description="Create your first daily habit to start tracking streaks and consistency."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setHabitModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
+                >
+                  <Plus size={14} /> New Habit
+                </button>
+              }
+            />
+          ) : (
           <ul className="space-y-2">
             {state.habits.map((h) => {
               const done = Boolean(todayIso && h.completedDates.includes(todayIso));
@@ -258,6 +279,7 @@ export default function HabitsWorkspace() {
               );
             })}
           </ul>
+          )}
         </article>
 
         <article className="glass-card p-6 xl:col-span-7">

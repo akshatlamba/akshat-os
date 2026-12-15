@@ -23,7 +23,7 @@ import {
 
 const SPLIT_OPTIONS = [
   "Push (Chest, Shoulders, Triceps)",
-  "Pull (Back V-Taper & Biceps)",
+  "Pull (Back & Biceps)",
   "Legs & Core",
   "Upper (Back, Shoulders, Arms)",
   "Full Body / Conditioning",
@@ -40,15 +40,19 @@ export default function FitnessWorkspace() {
   const [durationMin, setDurationMin] = useState(60);
   const [workoutNotes, setWorkoutNotes] = useState("");
   const [draftExercises, setDraftExercises] = useState<ExerciseSetEntry[]>([]);
-  const [exName, setExName] = useState("Lat Pulldown (Wide Grip)");
-  const [exGroup, setExGroup] = useState("Back & V-Taper");
-  const [exSets, setExSets] = useState(4);
+  const [exName, setExName] = useState("");
+  const [exGroup, setExGroup] = useState("Back");
+  const [exSets, setExSets] = useState(3);
   const [exReps, setExReps] = useState(10);
-  const [exWeight, setExWeight] = useState(35);
+  const [exWeight, setExWeight] = useState(20);
 
   // Measurement modal state
   const [mWeight, setMWeight] = useState(
-    String(state.measurements[0]?.weightKg ?? state.fitnessProfile.startWeightKg)
+    state.measurements[0]?.weightKg
+      ? String(state.measurements[0].weightKg)
+      : state.fitnessProfile.startWeightKg
+        ? String(state.fitnessProfile.startWeightKg)
+        : ""
   );
   const [mChest, setMChest] = useState("");
   const [mShoulders, setMShoulders] = useState("");
@@ -158,6 +162,7 @@ export default function FitnessWorkspace() {
   const libraryGroups = [
     "All",
     "Back & V-Taper",
+    "Back",
     "Shoulders",
     "Biceps & Arms",
     "Chest",
@@ -177,7 +182,7 @@ export default function FitnessWorkspace() {
     <div className="animate-enter pb-10">
       <PageHero
         title="Fitness & Physique"
-        description="Build an aesthetic V-taper physique (broad back, capped shoulders, bigger biceps) from your 5'8'', 59 kg baseline."
+        description="Track workouts, progressive overload, body weight, and measurements toward your physique targets."
         actions={
           <div className="flex flex-wrap gap-2">
             <button
@@ -201,20 +206,39 @@ export default function FitnessWorkspace() {
       <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatTile
           label="Current Weight"
-          value={`${currentWeight} kg`}
-          sublabel={`${weightDelta >= 0 ? "+" : ""}${weightDelta} kg from 59 kg`}
+          value={currentWeight > 0 ? `${currentWeight} kg` : "--"}
+          sublabel={
+            state.fitnessProfile.startWeightKg > 0 && currentWeight > 0
+              ? `${weightDelta >= 0 ? "+" : ""}${weightDelta} kg from ${state.fitnessProfile.startWeightKg} kg`
+              : "Log first weigh-in"
+          }
         />
         <StatTile
           label="Target Weight"
-          value={`${state.fitnessProfile.targetWeightKg} kg`}
-          sublabel="Lean muscle gain"
+          value={
+            state.fitnessProfile.targetWeightKg > 0
+              ? `${state.fitnessProfile.targetWeightKg} kg`
+              : "--"
+          }
+          sublabel="Update in Settings"
           tone="primary"
         />
-        <StatTile label="Height" value={`5'8" (${state.fitnessProfile.heightCm} cm)`} />
+        <StatTile
+          label="Height"
+          value={
+            state.fitnessProfile.heightCm > 0
+              ? `${state.fitnessProfile.heightCm} cm`
+              : "--"
+          }
+        />
         <StatTile
           label="This Week"
-          value={`${workoutsThisWeek} / ${state.fitnessProfile.weeklyTargetSessions}`}
-          sublabel="College gym sessions"
+          value={
+            state.fitnessProfile.weeklyTargetSessions > 0
+              ? `${workoutsThisWeek} / ${state.fitnessProfile.weeklyTargetSessions}`
+              : `${workoutsThisWeek}`
+          }
+          sublabel="Gym sessions"
           tone="secondary"
         />
         <StatTile
@@ -230,22 +254,28 @@ export default function FitnessWorkspace() {
         <article className="glass-card flex flex-col justify-between gap-4 p-6 lg:col-span-5">
           <div>
             <p className="font-mono text-xs uppercase tracking-wider text-[#DDD4FF]">
-              Physique Blueprint
+              Training Split & Focus
             </p>
             <h2 className="mt-1 font-display text-2xl font-medium text-[#DEE1F8]">
-              {state.fitnessProfile.splitName}
+              {state.fitnessProfile.splitName || "No split set yet"}
             </h2>
-            <ul className="mt-3 space-y-1.5">
-              {state.fitnessProfile.physiqueGoals.map((goal) => (
-                <li
-                  key={goal}
-                  className="glass-subcard flex items-center gap-2 px-3 py-2 text-xs text-[#DEE1F8]"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#DDD4FF]" />
-                  {goal}
-                </li>
-              ))}
-            </ul>
+            {state.fitnessProfile.physiqueGoals.length === 0 ? (
+              <p className="mt-3 text-xs leading-5 text-[#C2C5DB]">
+                Log your starting weight and first workout session to track progressive overload.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-1.5">
+                {state.fitnessProfile.physiqueGoals.map((goal) => (
+                  <li
+                    key={goal}
+                    className="glass-subcard flex items-center gap-2 px-3 py-2 text-xs text-[#DEE1F8]"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#DDD4FF]" />
+                    {goal}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="grid grid-cols-4 gap-2 border-t border-[#424658]/35 pt-3 font-mono text-xs tabular-nums">
@@ -440,7 +470,7 @@ export default function FitnessWorkspace() {
         <article className="glass-card p-6 lg:col-span-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-[#DEE1F8]">
-              Exercise Library (V-Taper Focus)
+              Exercise Library
             </h2>
           </div>
 
@@ -461,21 +491,38 @@ export default function FitnessWorkspace() {
             ))}
           </div>
 
-          <ul className="space-y-2">
-            {filteredLibrary.map((ex) => (
-              <li key={ex.id} className="glass-subcard p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#DEE1F8]">{ex.name}</p>
-                  <span className="rounded-full bg-[#003D5E]/70 px-2 py-0.5 text-[10px] text-[#CCE5FF]">
-                    {ex.muscleGroup}
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] text-[#C2C5DB]">
-                  {ex.equipment} · {ex.cues}
-                </p>
-              </li>
-            ))}
-          </ul>
+          {filteredLibrary.length === 0 ? (
+            <EmptyState
+              icon={<Dumbbell size={24} />}
+              title="No exercises in library yet"
+              description="Log a workout with your exercises to build your personal progressive overload history."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setWorkoutModal(true)}
+                  className="rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
+                >
+                  + Log Workout
+                </button>
+              }
+            />
+          ) : (
+            <ul className="space-y-2">
+              {filteredLibrary.map((ex) => (
+                <li key={ex.id} className="glass-subcard p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#DEE1F8]">{ex.name}</p>
+                    <span className="rounded-full bg-[#003D5E]/70 px-2 py-0.5 text-[10px] text-[#CCE5FF]">
+                      {ex.muscleGroup}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#C2C5DB]">
+                    {ex.equipment} · {ex.cues}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </article>
       </div>
 

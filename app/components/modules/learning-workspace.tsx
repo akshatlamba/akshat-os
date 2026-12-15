@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import {
+  BookOpen,
   CheckCircle2,
   Circle,
   Clock,
@@ -14,6 +15,7 @@ import { toSafeExternalUrl } from "@/app/lib/security";
 import { toIsoDate } from "@/app/lib/date-utils";
 import type { SkillTrack } from "@/app/types/os";
 import {
+  EmptyState,
   ModalDialog,
   PageHero,
   ProgressBar,
@@ -208,7 +210,7 @@ export default function LearningWorkspace() {
     <div className="animate-enter pb-10">
       <PageHero
         title="Learning & Skills"
-        description="Structured mastery across Java, C, DSA, Competitive Programming, Web, App Dev, Agentic AI, and System Design."
+        description="Structured mastery across programming languages, algorithms, engineering stacks, and custom skill tracks."
         actions={
           <button
             type="button"
@@ -240,6 +242,22 @@ export default function LearningWorkspace() {
         />
       </section>
 
+      {state.skills.length === 0 ? (
+        <EmptyState
+          icon={<BookOpen size={30} />}
+          title="No skill tracks added yet"
+          description="Create your first learning track to organize topics, study hours, resources, and notes."
+          action={
+            <button
+              type="button"
+              onClick={() => setNewSkillModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+            >
+              <Plus size={14} /> Add Skill Track
+            </button>
+          }
+        />
+      ) : (
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         {/* Left List of Skills */}
         <section className="glass-card space-y-2.5 p-5 lg:col-span-5">
@@ -524,6 +542,7 @@ export default function LearningWorkspace() {
           </section>
         )}
       </div>
+      )}
 
       <ModalDialog
         open={newSkillModal}

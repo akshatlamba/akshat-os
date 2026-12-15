@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, X } from "lucide-react";
 import {
+  isSectionEnabled,
   navigationItems,
   settingsItem,
   type NavItemConfig,
@@ -117,8 +118,12 @@ export default function Sidebar({
 
   const isExpanded = hovered || pinned;
 
-  const userName = state.settings.name || "Akshat";
+  const userName = state.settings.name?.trim() || "Member";
   const userInitial = userName.charAt(0).toUpperCase();
+
+  const visibleNavItems = navigationItems.filter((item) =>
+    isSectionEnabled(state.settings.enabledSections, item.href)
+  );
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -172,16 +177,16 @@ export default function Sidebar({
     }
   }
 
-  const workspaceItems = navigationItems.filter((i) => i.group === "workspace");
-  const growthItems = navigationItems.filter((i) => i.group === "growth");
-  const lifestyleItems = navigationItems.filter((i) => i.group === "lifestyle");
-  const weeklyItem = navigationItems.find((i) => i.href === "/weekly-review");
+  const workspaceItems = visibleNavItems.filter((i) => i.group === "workspace");
+  const growthItems = visibleNavItems.filter((i) => i.group === "growth");
+  const lifestyleItems = visibleNavItems.filter((i) => i.group === "lifestyle");
+  const weeklyItem = visibleNavItems.find((i) => i.href === "/weekly-review");
 
   const mobileBottomItems = [
     navigationItems[0],
     navigationItems[1],
-    navigationItems[3],
-    navigationItems[11],
+    visibleNavItems.find((i) => i.href === "/projects") ?? navigationItems[2],
+    visibleNavItems.find((i) => i.href === "/habits") ?? settingsItem,
   ];
 
   return (
@@ -411,7 +416,7 @@ export default function Sidebar({
             </div>
 
             <nav className="flex flex-col gap-1">
-              {[...navigationItems, settingsItem].map((item) => {
+              {[...visibleNavItems, settingsItem].map((item) => {
                 const Icon = item.icon;
                 const active = isActiveRoute(pathname, item.href);
                 return (

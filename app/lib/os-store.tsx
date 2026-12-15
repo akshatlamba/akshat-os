@@ -12,14 +12,14 @@ import {
 import type { AkshatOsState } from "@/app/types/os";
 import { normalizeTaskCategory, type Task } from "@/app/types/task";
 import { toIsoDate } from "./date-utils";
-import { createInitialOsState } from "./seed-data";
+import { ALL_SECTION_HREFS, createEmptyOsState } from "./seed-data";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import { pullStateFromSupabase, pushStateToSupabase } from "./supabase/sync";
 
 const LEGACY_STORAGE_KEY = "akshat-os-state-v1";
 const LEGACY_TASKS_KEY = "akshat-os-tasks-v1";
 
-const SERVER_SNAPSHOT: AkshatOsState = createInitialOsState("2026-12-15");
+const SERVER_SNAPSHOT: AkshatOsState = createEmptyOsState("2026-12-15");
 let clientSnapshot: AkshatOsState | null = null;
 let hydratedUserId: string | null = null;
 let cloudLoaded = false;
@@ -68,39 +68,30 @@ function normalizeStateShape(
     settings: {
       ...fallback.settings,
       ...(parsed.settings ?? {}),
+      enabledSections: Array.isArray(parsed.settings?.enabledSections)
+        ? Array.from(
+            new Set(["/", ...parsed.settings.enabledSections, "/settings"])
+          )
+        : [...ALL_SECTION_HREFS],
     },
   };
 }
 
-function readLegacyLocalStorage(fallback: AkshatOsState): AkshatOsState | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<AkshatOsState>;
-      if (parsed && typeof parsed === "object") {
-        return normalizeStateShape(parsed, fallback);
-      }
-    }
+function deriveUserDisplayName(
+  email?: string | null,
+  metadata?: Record<string, unknown>
+): string {
+  const fullName =
+    typeof metadata?.full_name === "string"
+      ? metadata.full_name.trim()
+      : typeof metadata?.name === "string"
+        ? metadata.name.trim()
+        : "";
+  if (fullName) return fullName;
 
-    const legacyRaw = window.localStorage.getItem(LEGACY_TASKS_KEY);
-    if (!legacyRaw) return null;
-    const parsedTasks = JSON.parse(legacyRaw) as Array<
-      Omit<Task, "category"> & { category: string }
-    >;
-    if (!Array.isArray(parsedTasks)) return null;
-    return {
-      ...fallback,
-      tasks: parsedTasks.map((t) => ({
-        ...t,
-        category: normalizeTaskCategory(t.category),
-        description: t.description ?? "",
-        completedAt: t.completed ? t.completedAt ?? t.createdAt : null,
-      })),
-    };
-  } catch {
-    return null;
-  }
+  const localPart = (email ?? "").split("@")[0]?.replace(/[._-]+/g, " ").trim();
+  if (!localPart) return "";
+  return localPart.charAt(0).toUpperCase() + localPart.slice(1);
 }
 
 function loadClientSnapshot(): AkshatOsState {
@@ -108,7 +99,7 @@ function loadClientSnapshot(): AkshatOsState {
   if (typeof window === "undefined") {
     return SERVER_SNAPSHOT;
   }
-  clientSnapshot = createInitialOsState(toIsoDate(new Date()));
+  clientSnapshot = createEmptyOsState(toIsoDate(new Date()));
   return clientSnapshot;
 }
 
@@ -158,6 +149,26 @@ function scheduleCloudSync(next: AkshatOsState) {
   syncTimer = setTimeout(() => {
     flushCloudSync();
   }, 400);
+}
+
+/** Flushes pending cloud changes, signs out of Supabase, and clears client memory. */
+export async function signOutFromAkshatOs(): Promise<void> {
+  if (syncTimer) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+  }
+  if (pendingSyncState && hydratedUserId) {
+    const toFlush = pendingSyncState;
+    pendingSyncState = null;
+    await pushStateToSupabase(toFlush).catch(() => {});
+  }
+  await syncChain.catch(() => {});
+
+  const supabase = createSupabaseBrowserClient();
+  if (supabase) {
+    await supabase.auth.signOut();
+  }
+  resetOsStoreOnSignOut();
 }
 
 export function resetOsStoreOnSignOut() {
@@ -235,28 +246,30 @@ export async function ensureHydratedFromCloud(): Promise<void> {
     }
 
     hydratedUserId = user.id;
-    const fallback = createInitialOsState(toIsoDate(new Date()));
+    clearLegacyLocalStorage();
+    const defaultName = deriveUserDisplayName(
+      user.email,
+      user.user_metadata as Record<string, unknown> | undefined
+    );
+    const fallback = createEmptyOsState(toIsoDate(new Date()), defaultName);
+    fallback.settings.email = user.email ?? "";
     const pulled = await pullStateFromSupabase();
 
     if (pulled.ok && pulled.state) {
       clientSnapshot = normalizeStateShape(pulled.state, fallback);
+      if (!clientSnapshot.settings.name && defaultName) {
+        clientSnapshot.settings.name = defaultName;
+      }
+      if (!clientSnapshot.settings.email && user.email) {
+        clientSnapshot.settings.email = user.email;
+      }
       cloudLoaded = true;
-      clearLegacyLocalStorage();
       emitChange();
       return;
     }
 
     if (pulled.error === "No cloud snapshot saved yet.") {
-      const legacy = readLegacyLocalStorage(fallback);
-      if (legacy) {
-        clientSnapshot = legacy;
-        const pushRes = await pushStateToSupabase(legacy);
-        if (pushRes.ok) {
-          clearLegacyLocalStorage();
-        }
-      } else {
-        clientSnapshot = fallback;
-      }
+      clientSnapshot = fallback;
       cloudLoaded = true;
       emitChange();
       return;
@@ -375,8 +388,22 @@ export function useOsStore() {
   }, []);
 
   const resetAllData = useCallback(() => {
-    const fresh = createInitialOsState(toIsoDate(new Date()));
-    updateOsState(() => fresh);
+    updateOsState((prev) => {
+      const fresh = createEmptyOsState(
+        toIsoDate(new Date()),
+        prev.settings.name
+      );
+      return {
+        ...fresh,
+        settings: {
+          ...fresh.settings,
+          email: prev.settings.email,
+          enabledSections: prev.settings.enabledSections,
+          onboardingCompleted: prev.settings.onboardingCompleted,
+          tourCompleted: prev.settings.tourCompleted,
+        },
+      };
+    });
   }, []);
 
   const replaceAllData = useCallback((nextState: AkshatOsState) => {

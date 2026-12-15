@@ -135,7 +135,7 @@ export default function GoalsWorkspace() {
     <div className="animate-enter pb-10">
       <PageHero
         title="Goals & Roadmap"
-        description="Translate 40+ LPA engineering, programming, competition, and personal ambitions into tracked milestones and linked tasks."
+        description="Translate long-term career, programming, competition, and personal ambitions into tracked milestones and linked tasks."
         actions={
           <button
             type="button"
@@ -191,6 +191,15 @@ export default function GoalsWorkspace() {
           icon={<Flag size={30} />}
           title="No goals in this pillar yet"
           description="Create a measurable goal with concrete milestones."
+          action={
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+            >
+              <Plus size={14} /> Add Goal
+            </button>
+          }
         />
       ) : (
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">

@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Playfair_Display, Raleway, Spline_Sans_Mono } from "next/font/google";
+import {
+  Inter,
+  Playfair_Display,
+  Raleway,
+  Spline_Sans_Mono,
+} from "next/font/google";
 import "./globals.css";
 
 const playfairDisplay = Playfair_Display({
@@ -25,6 +30,13 @@ const splineSansMono = Spline_Sans_Mono({
   display: "swap",
 });
 
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
     default: "AKSHAT OS",
@@ -42,7 +54,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${playfairDisplay.variable} ${raleway.variable} ${splineSansMono.variable}`}
+      className={`dark ${playfairDisplay.variable} ${raleway.variable} ${splineSansMono.variable} ${inter.variable}`}
     >
       <body>
         <div className="app-background" aria-hidden="true" />

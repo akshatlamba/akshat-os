@@ -272,6 +272,9 @@ export interface UserProfileSettings {
   polityDailyTargetMinutes: number;
   dailyExecutionReminder: boolean;
   weeklyDigestReminder: boolean;
+  enabledSections?: string[];
+  onboardingCompleted?: boolean;
+  tourCompleted?: boolean;
 }
 
 export interface AkshatOsState {

@@ -7,8 +7,10 @@ import {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isAuthRoute =
-    pathname.startsWith("/login") || pathname.startsWith("/auth");
+  const isPublicRoute =
+    pathname === "/" ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/auth");
   const isApiRoute = pathname.startsWith("/api/");
 
   if (!isSupabaseConfigured()) {
@@ -18,7 +20,7 @@ export async function proxy(request: NextRequest) {
         { status: 503 }
       );
     }
-    if (!isAuthRoute) {
+    if (!isPublicRoute) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";
       loginUrl.search = "?error=supabase_not_configured";
@@ -52,7 +54,7 @@ export async function proxy(request: NextRequest) {
     error: authError,
   } = await supabase.auth.getUser();
 
-  if ((authError || !user) && !isAuthRoute) {
+  if ((authError || !user) && !isPublicRoute) {
     if (isApiRoute) {
       return NextResponse.json(
         { error: "Authentication required." },

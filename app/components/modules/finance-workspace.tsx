@@ -239,7 +239,7 @@ export default function FinanceWorkspace() {
                     ...prev,
                     financeConfig: {
                       ...prev.financeConfig,
-                      monthlyBudget: Number(budgetDraft) || 8000,
+                      monthlyBudget: Math.max(0, Number(budgetDraft) || 0),
                     },
                   }))
                 }

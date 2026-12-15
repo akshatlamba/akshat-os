@@ -585,7 +585,7 @@ export default function ProjectsWorkspace() {
               type="url"
               value={githubUrl}
               onChange={(e) => setGithubUrl(e.target.value)}
-              placeholder="https://github.com/akshatlamba/..."
+              placeholder="https://github.com/username/repository"
               className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 font-mono text-xs text-[#DEE1F8]"
             />
           </div>

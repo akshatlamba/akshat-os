@@ -1,6 +1,6 @@
 import type { AkshatOsState } from "@/app/types/os";
 import { normalizeTaskCategory } from "@/app/types/task";
-import { createInitialOsState } from "./seed-data";
+import { ALL_SECTION_HREFS, createEmptyOsState } from "./seed-data";
 
 export const MAX_OS_STATE_BYTES = 2 * 1024 * 1024; // 2 MB
 
@@ -100,7 +100,7 @@ export function validateAndSanitizeOsState(
     return { ok: false, error: "Invalid backup or snapshot: tasks array missing." };
   }
 
-  const fallback = createInitialOsState();
+  const fallback = createEmptyOsState();
   const parsed = raw as Partial<AkshatOsState>;
 
   const safeTasks = parsed.tasks!.filter(isPlainObject).map((t) => ({
@@ -184,8 +184,20 @@ export function validateAndSanitizeOsState(
       targetWeightKg: asFiniteNumber(
         parsed.fitnessProfile?.targetWeightKg,
         fallback.fitnessProfile.targetWeightKg,
-        20,
+        0,
         300
+      ),
+      startWeightKg: asFiniteNumber(
+        parsed.fitnessProfile?.startWeightKg,
+        fallback.fitnessProfile.startWeightKg,
+        0,
+        300
+      ),
+      heightCm: asFiniteNumber(
+        parsed.fitnessProfile?.heightCm,
+        fallback.fitnessProfile.heightCm,
+        0,
+        260
       ),
     },
     workouts: Array.isArray(parsed.workouts)
@@ -240,6 +252,21 @@ export function validateAndSanitizeOsState(
         fallback.settings.githubUsername,
         40
       ),
+      enabledSections: Array.isArray(parsed.settings?.enabledSections)
+        ? Array.from(
+            new Set([
+              "/",
+              ...parsed.settings.enabledSections.filter(
+                (href): href is string =>
+                  typeof href === "string" &&
+                  (ALL_SECTION_HREFS as readonly string[]).includes(href)
+              ),
+              "/settings",
+            ])
+          )
+        : [...ALL_SECTION_HREFS],
+      onboardingCompleted: Boolean(parsed.settings?.onboardingCompleted),
+      tourCompleted: Boolean(parsed.settings?.tourCompleted),
     },
   };
 

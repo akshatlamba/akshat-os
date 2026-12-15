@@ -293,12 +293,20 @@ export default function WeeklyReviewWorkspace() {
         <StatTile
           label="GitHub Activity"
           value={metrics.githubContribs}
-          sublabel={`@${state.settings.githubUsername || "akshatlamba"}`}
+          sublabel={
+            state.settings.githubUsername?.trim()
+              ? `@${state.settings.githubUsername.trim()}`
+              : "GitHub not connected"
+          }
           icon={<GitBranch size={16} />}
         />
         <StatTile
           label="Fitness Sessions"
-          value={`${metrics.fitnessSessions} / ${state.fitnessProfile.weeklyTargetSessions}`}
+          value={
+            state.fitnessProfile.weeklyTargetSessions > 0
+              ? `${metrics.fitnessSessions} / ${state.fitnessProfile.weeklyTargetSessions}`
+              : `${metrics.fitnessSessions}`
+          }
           sublabel={`${metrics.projectsProgressed} active/progressed projects`}
           tone="tertiary"
         />

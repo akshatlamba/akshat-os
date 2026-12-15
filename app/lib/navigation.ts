@@ -103,7 +103,7 @@ export const navigationItems: NavItemConfig[] = [
     label: "Academics",
     shortLabel: "Academics",
     href: "/academics",
-    subtitle: "B.Tech CSE · Semester Tracker",
+    subtitle: "Semester Tracker · Attendance & Exams",
     icon: GraduationCap,
     group: "growth",
   },
@@ -149,6 +149,15 @@ export const settingsItem: NavItemConfig = {
   icon: Settings,
   group: "insights",
 };
+
+export function isSectionEnabled(
+  enabledSections: string[] | undefined,
+  href: string
+): boolean {
+  if (href === "/" || href === "/settings") return true;
+  if (!enabledSections || enabledSections.length === 0) return true;
+  return enabledSections.includes(href);
+}
 
 export function findNavItemByPath(pathname: string): NavItemConfig {
   if (pathname === "/settings") return settingsItem;

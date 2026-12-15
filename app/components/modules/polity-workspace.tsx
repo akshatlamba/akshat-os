@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  Landmark,
   Plus,
   RotateCcw,
   Trash2,
@@ -13,6 +14,7 @@ import { useOsStore } from "@/app/lib/os-store";
 import { formatShortDate, toIsoDate } from "@/app/lib/date-utils";
 import type { PolityTopic } from "@/app/types/os";
 import {
+  EmptyState,
   ModalDialog,
   PageHero,
   ProgressBar,
@@ -213,8 +215,24 @@ export default function PolityWorkspace() {
             <ProgressBar percent={pct} />
           </div>
 
-          <ul className="space-y-3">
-            {visibleTopics.map((topic) => (
+          {visibleTopics.length === 0 ? (
+            <EmptyState
+              icon={<Landmark size={26} />}
+              title="No topics in this filter yet"
+              description="Add a syllabus topic to track revisions, study time, and notes."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
+                >
+                  <Plus size={14} /> Add Topic
+                </button>
+              }
+            />
+          ) : (
+            <ul className="space-y-3">
+              {visibleTopics.map((topic) => (
               <li key={topic.id} className="glass-subcard space-y-2.5 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <button
@@ -289,7 +307,8 @@ export default function PolityWorkspace() {
                 />
               </li>
             ))}
-          </ul>
+            </ul>
+          )}
         </section>
 
         <section className="glass-card space-y-4 p-6 lg:col-span-4">

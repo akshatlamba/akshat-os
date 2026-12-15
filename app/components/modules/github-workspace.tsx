@@ -64,7 +64,7 @@ interface GitHubApiPayload {
 export default function GitHubWorkspace() {
   const { state, updateState } = useOsStore();
   const [usernameInput, setUsernameInput] = useState(
-    state.settings.githubUsername || "akshatlamba"
+    state.settings.githubUsername || ""
   );
   const [data, setData] = useState<GitHubApiPayload | null>(null);
   const [loading, setLoading] = useState(false);
@@ -76,7 +76,7 @@ export default function GitHubWorkspace() {
     () => ""
   );
 
-  const activeHandle = state.settings.githubUsername || "akshatlamba";
+  const activeHandle = state.settings.githubUsername?.trim() || "";
 
   const fetchGitHub = useCallback(async (handle: string) => {
     const clean = handle.trim();
@@ -174,15 +174,26 @@ export default function GitHubWorkspace() {
             </button>
             <button
               type="button"
-              onClick={() => fetchGitHub(state.settings.githubUsername || "akshatlamba")}
+              onClick={() => activeHandle && fetchGitHub(activeHandle)}
+              disabled={!activeHandle}
               aria-label="Refresh GitHub data"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#424658]/60 bg-[#25293A] text-[#DDD4FF]"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#424658]/60 bg-[#25293A] text-[#DDD4FF] disabled:opacity-40"
             >
               <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             </button>
           </form>
         }
       />
+
+      {!activeHandle && !error && (
+        <div className="mb-6">
+          <EmptyState
+            icon={<GitBranch size={28} />}
+            title="Connect your GitHub handle"
+            description="Enter your GitHub username above and click Sync to pull your live contribution calendar, repositories, and activity."
+          />
+        </div>
+      )}
 
       {error && (
         <div className="mb-6 rounded-2xl border border-[#FFB4AB]/40 bg-[#93000A]/30 p-4 text-xs text-[#FFDAD6]">

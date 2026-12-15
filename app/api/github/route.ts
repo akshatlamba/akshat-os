@@ -256,7 +256,14 @@ export async function GET(request: NextRequest) {
   }
 
   const { searchParams } = new URL(request.url);
-  const username = (searchParams.get("username") || "akshatlamba").trim();
+  const username = (searchParams.get("username") || "").trim();
+
+  if (!username) {
+    return Response.json(
+      { error: "GitHub username is required." },
+      { status: 400 }
+    );
+  }
 
   if (!/^[a-zA-Z0-9-]{1,39}$/.test(username)) {
     return Response.json(

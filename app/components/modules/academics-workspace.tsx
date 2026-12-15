@@ -145,7 +145,7 @@ export default function AcademicsWorkspace() {
     <div className="animate-enter pb-10">
       <PageHero
         title="Academics"
-        description="B.Tech CSE attendance (75% safety threshold), internal marks, assignments, and exam countdowns."
+        description="Track course attendance (75% safety threshold), internal marks, assignments, and exam countdowns."
         actions={
           <div className="flex flex-wrap gap-2">
             <button
@@ -203,7 +203,7 @@ export default function AcademicsWorkspace() {
           <EmptyState
             icon={<GraduationCap size={28} />}
             title="No semester subjects added yet"
-            description="Add your current B.Tech courses to log class attendance and internal preparation."
+            description="Add your current courses to log class attendance and internal preparation."
             action={
               <button
                 type="button"

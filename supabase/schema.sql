@@ -8,12 +8,12 @@ create extension if not exists "pgcrypto";
 -- 1. User Profiles
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  name text not null default 'Akshat',
+  name text not null default '',
   email text,
-  subtitle text default 'B.Tech CSE · Personal Command Center',
-  github_username text default 'akshatlamba',
+  subtitle text default 'Personal Command Center',
+  github_username text default '',
   sprint_21_start_date date default current_date,
-  polity_daily_target_minutes integer default 45,
+  polity_daily_target_minutes integer default 30,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

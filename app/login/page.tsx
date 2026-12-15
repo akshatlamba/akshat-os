@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import {
   ArrowLeft,
   Cloud,
@@ -17,16 +17,29 @@ import {
   pullStateFromSupabase,
   pushStateToSupabase,
 } from "@/app/lib/supabase/sync";
-import { resetOsStoreOnSignOut, useOsStore } from "@/app/lib/os-store";
+import {
+  ensureHydratedFromCloud,
+  signOutFromAkshatOs,
+  useOsStore,
+} from "@/app/lib/os-store";
+import { sanitizeSafeRelativePath } from "@/app/lib/security";
 
 type AuthMode = "signin" | "signup" | "magic";
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const configured = isSupabaseConfigured();
   const { state, replaceAllData } = useOsStore();
 
-  const [mode, setMode] = useState<AuthMode>("signin");
+  const initialMode: AuthMode =
+    searchParams.get("mode") === "signup"
+      ? "signup"
+      : searchParams.get("mode") === "magic"
+        ? "magic"
+        : "signin";
+
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState(state.settings.email || "");
   const [password, setPassword] = useState("");
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -58,11 +71,15 @@ export default function LoginPage() {
     setStatusMsg("");
 
     try {
+      const nextParam = new URLSearchParams(window.location.search).get("next");
+      const nextPath = sanitizeSafeRelativePath(nextParam);
+      const callbackUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+
       if (mode === "magic") {
         const { error } = await supabase.auth.signInWithOtp({
           email: cleanEmail,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: callbackUrl,
           },
         });
         if (error) {
@@ -85,7 +102,7 @@ export default function LoginPage() {
           email: cleanEmail,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: callbackUrl,
           },
         });
         if (error) {
@@ -93,8 +110,8 @@ export default function LoginPage() {
           return;
         }
         if (data.session && data.user) {
-          setUserEmail(data.user.email ?? cleanEmail);
-          setStatusMsg("Account created and signed in.");
+          await ensureHydratedFromCloud();
+          router.replace(nextPath);
           router.refresh();
         } else {
           setStatusMsg(
@@ -112,8 +129,10 @@ export default function LoginPage() {
         setErrorMsg(error.message);
         return;
       }
-      setUserEmail(data.user?.email ?? cleanEmail);
-      setStatusMsg("Signed in successfully.");
+      if (data.session) {
+        await ensureHydratedFromCloud();
+      }
+      router.replace(nextPath);
       router.refresh();
     } catch (err) {
       setErrorMsg(
@@ -127,10 +146,7 @@ export default function LoginPage() {
   }
 
   async function handleSignOut() {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-    await supabase.auth.signOut();
-    resetOsStoreOnSignOut();
+    await signOutFromAkshatOs();
     setUserEmail(null);
     setPassword("");
     setStatusMsg("Signed out and cleared local session cache.");
@@ -368,5 +384,13 @@ export default function LoginPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <LoginContent />
+    </Suspense>
   );
 }

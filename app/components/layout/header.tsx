@@ -1,18 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import {
   Bell,
   CalendarDays,
   ChevronDown,
   LineChart,
+  LogOut,
   Menu,
   Plus,
 } from "lucide-react";
 import { findNavItemByPath } from "@/app/lib/navigation";
-import { useOsStore, useOsUi } from "@/app/lib/os-store";
+import {
+  signOutFromAkshatOs,
+  useOsStore,
+  useOsUi,
+} from "@/app/lib/os-store";
 import { daysUntil, formatFullDate, toIsoDate } from "@/app/lib/date-utils";
 
 export default function Header({
@@ -21,12 +26,26 @@ export default function Header({
   onOpenMobileDrawer: () => void;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const navMeta = findNavItemByPath(pathname);
   const { state } = useOsStore();
   const { openQuickAdd } = useOsUi();
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await signOutFromAkshatOs();
+      setProfileOpen(false);
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   const formattedDate = useSyncExternalStore(
     () => () => {},
@@ -186,10 +205,10 @@ export default function Header({
               className="flex items-center gap-2 rounded-full border border-[#424658]/55 bg-[#202333]/80 py-1 pr-3 pl-1.5 backdrop-blur-md transition hover:border-[#C6B8FF]/40 hover:bg-[#25293A]"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#003D5E] font-display text-xs font-bold text-[#CCE5FF]">
-                {(state.settings.name || "A").charAt(0).toUpperCase()}
+                {(state.settings.name || "M").charAt(0).toUpperCase()}
               </span>
               <span className="hidden text-xs font-semibold text-[#DEE1F8] md:inline">
-                {state.settings.name || "Akshat"}
+                {state.settings.name || "Account"}
               </span>
               <ChevronDown size={14} className="hidden text-[#C2C5DB] md:inline" />
             </button>
@@ -222,8 +241,18 @@ export default function Header({
                   onClick={() => setProfileOpen(false)}
                   className="block rounded-xl px-3 py-2 text-sm text-[#DDD4FF] hover:bg-[#25293A]"
                 >
-                  Account Sign-In
+                  Account & Cloud Sync
                 </Link>
+                <div className="my-1 border-t border-[#424658]/50" />
+                <button
+                  type="button"
+                  disabled={signingOut}
+                  onClick={handleSignOut}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-[#FFDAD6] transition hover:bg-[#93000A]/35 disabled:opacity-60"
+                >
+                  <LogOut size={14} />
+                  <span>{signingOut ? "Signing out..." : "Sign Out"}</span>
+                </button>
               </div>
             )}
           </div>
