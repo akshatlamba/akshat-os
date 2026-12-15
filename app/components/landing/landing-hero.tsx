@@ -35,7 +35,7 @@ const NAV_DROPDOWNS = [
       { label: "GitHub & Open Source", href: "/github" },
       { label: "SIH", href: "/sih" },
       { label: "GSoC", href: "/gsoc" },
-      { label: "Polity", href: "/polity" },
+      { label: "Exam Prep", href: "/exams" },
       { label: "Academics", href: "/academics" },
     ],
   },

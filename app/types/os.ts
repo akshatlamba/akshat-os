@@ -79,7 +79,8 @@ export interface SkillTrack {
 
 export interface StudySessionLog {
   id: string;
-  domain: "coding" | "learning" | "polity" | "sih" | "gsoc" | "academics";
+  domain: "coding" | "learning" | "polity" | "exams" | "sih" | "gsoc" | "academics";
+  examId?: string;
   topicId?: string;
   title: string;
   hours: number;
@@ -108,6 +109,51 @@ export interface GsocOrg {
   milestones: { id: string; title: string; completed: boolean }[];
 }
 
+export type ExamTopicStatus = "Pending" | "In Progress" | "Completed";
+
+export interface ExamTopic {
+  id: string;
+  title: string;
+  status: ExamTopicStatus;
+  revisionCount: number;
+  lastRevisedAt?: string;
+  lastStudiedAt?: string;
+  targetDate?: string;
+  notes: string;
+  order: number;
+}
+
+export interface ExamChapter {
+  id: string;
+  title: string;
+  order: number;
+  topics: ExamTopic[];
+}
+
+export interface ExamUnit {
+  id: string;
+  title: string;
+  subjectPaper?: string;
+  order: number;
+  topics: ExamTopic[];
+  chapters?: ExamChapter[];
+}
+
+export interface ExamWorkspace {
+  id: string;
+  name: string;
+  category?: string;
+  examDate?: string;
+  dailyTargetMinutes: number;
+  archived: boolean;
+  sourceType: "manual" | "pdf";
+  sourceFileName?: string;
+  createdAt: string;
+  updatedAt: string;
+  units: ExamUnit[];
+}
+
+/** @deprecated Legacy flat Polity topic preserved only for automatic migration into ExamWorkspace. */
 export interface PolityTopic {
   id: string;
   title: string;
@@ -286,6 +332,7 @@ export interface AkshatOsState {
   studyLogs: StudySessionLog[];
   sihItems: SihPrepItem[];
   gsocOrgs: GsocOrg[];
+  examWorkspaces: ExamWorkspace[];
   polityTopics: PolityTopic[];
   subjects: AcademicSubject[];
   assignments: AcademicAssignment[];

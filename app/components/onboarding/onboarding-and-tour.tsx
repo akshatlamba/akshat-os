@@ -71,7 +71,7 @@ const TOUR_STEPS: TourStepConfig[] = [
     sectionLabel: "Growth",
     href: "/learning",
     whatItDoes:
-      "Track skill hours, study sessions, real GitHub contribution activity via the GitHub API, academics, and optional prep tracks (SIH, GSoC, Polity).",
+      "Track skill hours, study sessions, real GitHub contribution activity via the GitHub API, academics, and prep tracks (SIH, GSoC, Exam Prep).",
     firstAction: "Create a custom skill track or sync your GitHub username.",
     icon: BookOpen,
   },

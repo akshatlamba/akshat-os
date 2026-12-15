@@ -97,6 +97,17 @@ export default function Header({
         href: "/academics",
       });
     }
+    for (const examWs of state.examWorkspaces) {
+      if (examWs.archived || !examWs.examDate) continue;
+      const d = daysUntil(examWs.examDate, todayIso);
+      if (d !== null && d >= 0 && d <= 7) {
+        reminders.push({
+          id: `exam-ws-${examWs.id}`,
+          text: `${examWs.name} ${d === 0 ? "is today" : `in ${d}d`}.`,
+          href: "/exams",
+        });
+      }
+    }
   }
 
   return (

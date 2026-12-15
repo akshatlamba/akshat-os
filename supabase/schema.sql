@@ -74,7 +74,7 @@ create table if not exists public.projects (
 create table if not exists public.study_logs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
-  domain text not null check (domain in ('coding','learning','polity','sih','gsoc','academics')),
+  domain text not null check (domain in ('coding','learning','polity','exams','sih','gsoc','academics')),
   topic_id text,
   title text not null,
   hours numeric(5,2) not null check (hours > 0),

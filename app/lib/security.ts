@@ -1,5 +1,16 @@
-import type { AkshatOsState } from "@/app/types/os";
+import type {
+  AkshatOsState,
+  ExamChapter,
+  ExamTopic,
+  ExamUnit,
+  ExamWorkspace,
+  PolityTopic,
+} from "@/app/types/os";
 import { normalizeTaskCategory } from "@/app/types/task";
+import {
+  migrateLegacyPolityToExamWorkspaces,
+  migrateLegacySectionHref,
+} from "./exam-utils";
 import { ALL_SECTION_HREFS, createEmptyOsState } from "./seed-data";
 
 export const MAX_OS_STATE_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -73,6 +84,114 @@ function asFiniteNumber(val: unknown, fallback: number, min = 0, max = 1e9): num
 function asString(val: unknown, fallback = "", maxLen = 5000): string {
   if (typeof val !== "string") return fallback;
   return val.slice(0, maxLen);
+}
+
+function sanitizeExamTopic(raw: unknown, idx: number): ExamTopic | null {
+  if (!isPlainObject(raw)) return null;
+  const status =
+    raw.status === "Pending" || raw.status === "In Progress" || raw.status === "Completed"
+      ? raw.status
+      : "Pending";
+  return {
+    id: asString(raw.id, crypto.randomUUID(), 120),
+    title: asString(raw.title, "Untitled topic", 400),
+    status,
+    revisionCount: Math.trunc(asFiniteNumber(raw.revisionCount, 0, 0, 10000)),
+    lastRevisedAt: typeof raw.lastRevisedAt === "string" ? asString(raw.lastRevisedAt, "", 40) : undefined,
+    lastStudiedAt: typeof raw.lastStudiedAt === "string" ? asString(raw.lastStudiedAt, "", 40) : undefined,
+    targetDate: typeof raw.targetDate === "string" ? asString(raw.targetDate, "", 40) : undefined,
+    notes: asString(raw.notes, "", 8000),
+    order: Math.trunc(asFiniteNumber(raw.order, idx, 0, 10000)),
+  };
+}
+
+function sanitizeExamChapter(raw: unknown, idx: number): ExamChapter | null {
+  if (!isPlainObject(raw)) return null;
+  const rawTopics = Array.isArray(raw.topics) ? raw.topics : [];
+  const topics = rawTopics
+    .map((item, topicIdx) => sanitizeExamTopic(item, topicIdx))
+    .filter((t): t is ExamTopic => t !== null);
+  return {
+    id: asString(raw.id, crypto.randomUUID(), 120),
+    title: asString(raw.title, `Chapter ${idx + 1}`, 300),
+    order: Math.trunc(asFiniteNumber(raw.order, idx, 0, 10000)),
+    topics,
+  };
+}
+
+function sanitizeExamUnit(raw: unknown, idx: number): ExamUnit | null {
+  if (!isPlainObject(raw)) return null;
+  const rawTopics = Array.isArray(raw.topics) ? raw.topics : [];
+  const topics = rawTopics
+    .map((item, topicIdx) => sanitizeExamTopic(item, topicIdx))
+    .filter((t): t is ExamTopic => t !== null);
+  const rawChapters = Array.isArray(raw.chapters) ? raw.chapters : undefined;
+  const chapters = rawChapters
+    ?.map((ch, chIdx) => sanitizeExamChapter(ch, chIdx))
+    .filter((c): c is ExamChapter => c !== null);
+
+  return {
+    id: asString(raw.id, crypto.randomUUID(), 120),
+    title: asString(raw.title, `Unit ${idx + 1}`, 300),
+    subjectPaper:
+      typeof raw.subjectPaper === "string" && raw.subjectPaper.trim()
+        ? asString(raw.subjectPaper.trim(), "", 200)
+        : undefined,
+    order: Math.trunc(asFiniteNumber(raw.order, idx, 0, 10000)),
+    topics,
+    chapters: chapters && chapters.length > 0 ? chapters : undefined,
+  };
+}
+
+function sanitizeExamWorkspaces(
+  rawWorkspaces: unknown,
+  legacyPolityTopics: PolityTopic[],
+  legacyDailyTarget: number
+): ExamWorkspace[] {
+  if (Array.isArray(rawWorkspaces) && rawWorkspaces.length > 0) {
+    return rawWorkspaces
+      .map((item): ExamWorkspace | null => {
+        if (!isPlainObject(item)) return null;
+        const rawUnits = Array.isArray(item.units) ? item.units : [];
+        const units = rawUnits
+          .map((u, uIdx) => sanitizeExamUnit(u, uIdx))
+          .filter((u): u is ExamUnit => u !== null);
+        return {
+          id: asString(item.id, crypto.randomUUID(), 120),
+          name: asString(item.name, "Untitled Exam", 200),
+          category:
+            typeof item.category === "string" && item.category.trim()
+              ? asString(item.category.trim(), "", 100)
+              : undefined,
+          examDate:
+            typeof item.examDate === "string" && item.examDate.trim()
+              ? asString(item.examDate.trim(), "", 40)
+              : undefined,
+          dailyTargetMinutes: Math.trunc(
+            asFiniteNumber(item.dailyTargetMinutes, 45, 5, 720)
+          ),
+          archived: Boolean(item.archived),
+          sourceType: item.sourceType === "pdf" ? "pdf" : "manual",
+          sourceFileName:
+            typeof item.sourceFileName === "string" && item.sourceFileName.trim()
+              ? asString(item.sourceFileName.trim(), "", 240)
+              : undefined,
+          createdAt: asString(item.createdAt, new Date().toISOString(), 60),
+          updatedAt: asString(item.updatedAt, new Date().toISOString(), 60),
+          units,
+        };
+      })
+      .filter((w): w is ExamWorkspace => w !== null);
+  }
+
+  if (legacyPolityTopics.length > 0) {
+    return migrateLegacyPolityToExamWorkspaces(
+      legacyPolityTopics,
+      legacyDailyTarget
+    );
+  }
+
+  return [];
 }
 
 export function validateAndSanitizeOsState(
@@ -155,22 +274,40 @@ export function validateAndSanitizeOsState(
     ? (parsed.reflections as AkshatOsState["reflections"])
     : fallback.reflections;
 
+  const legacyPolityTopics = Array.isArray(parsed.polityTopics)
+    ? (parsed.polityTopics.filter(isPlainObject) as unknown as PolityTopic[])
+    : fallback.polityTopics;
+
+  const safeExamWorkspaces = sanitizeExamWorkspaces(
+    parsed.examWorkspaces,
+    legacyPolityTopics,
+    asFiniteNumber(parsed.settings?.polityDailyTargetMinutes, 45, 5, 720)
+  );
+
+  const safeStudyLogs = Array.isArray(parsed.studyLogs)
+    ? parsed.studyLogs.filter(isPlainObject).map((log) => ({
+        ...log,
+        examId:
+          typeof log.examId === "string" ? asString(log.examId, "", 120) : undefined,
+      }))
+    : fallback.studyLogs;
+
   const sanitized: AkshatOsState = {
     version: typeof parsed.version === "number" ? parsed.version : 1,
     tasks: safeTasks,
     goals: Array.isArray(parsed.goals) ? parsed.goals.filter(isPlainObject) : fallback.goals,
     projects: safeProjects as AkshatOsState["projects"],
     skills: safeSkills as AkshatOsState["skills"],
-    studyLogs: Array.isArray(parsed.studyLogs)
-      ? parsed.studyLogs.filter(isPlainObject)
-      : fallback.studyLogs,
+    studyLogs: safeStudyLogs as AkshatOsState["studyLogs"],
     sihItems: Array.isArray(parsed.sihItems)
       ? parsed.sihItems.filter(isPlainObject)
       : fallback.sihItems,
     gsocOrgs: safeGsocOrgs as AkshatOsState["gsocOrgs"],
-    polityTopics: Array.isArray(parsed.polityTopics)
-      ? parsed.polityTopics.filter(isPlainObject)
-      : fallback.polityTopics,
+    examWorkspaces: safeExamWorkspaces,
+    polityTopics:
+      safeExamWorkspaces.length > 0 && Array.isArray(parsed.examWorkspaces)
+        ? []
+        : legacyPolityTopics,
     subjects: Array.isArray(parsed.subjects)
       ? parsed.subjects.filter(isPlainObject)
       : fallback.subjects,
@@ -256,11 +393,12 @@ export function validateAndSanitizeOsState(
         ? Array.from(
             new Set([
               "/",
-              ...parsed.settings.enabledSections.filter(
-                (href): href is string =>
-                  typeof href === "string" &&
+              ...parsed.settings.enabledSections
+                .filter((href): href is string => typeof href === "string")
+                .map(migrateLegacySectionHref)
+                .filter((href) =>
                   (ALL_SECTION_HREFS as readonly string[]).includes(href)
-              ),
+                ),
               "/settings",
             ])
           )

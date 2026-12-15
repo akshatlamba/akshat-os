@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ArrowUpRight,
   BookOpen,
+  BookOpenCheck,
   CalendarDays,
   CheckCircle2,
   Circle,
@@ -12,7 +13,6 @@ import {
   Flame,
   FolderKanban,
   GitBranch,
-  Landmark,
   Plus,
   Target,
   Trophy,
@@ -214,6 +214,15 @@ export default function Overview() {
       date: e.date,
       href: "/academics",
     })),
+    ...state.examWorkspaces
+      .filter((w) => !w.archived && w.examDate)
+      .map((w) => ({
+        id: `exam-ws-${w.id}`,
+        title: w.name,
+        kind: "Exam Prep",
+        date: w.examDate as string,
+        href: "/exams",
+      })),
   ]
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 5);
@@ -229,7 +238,7 @@ export default function Overview() {
   const prepTrackLinks = [
     { href: "/sih", label: "SIH", icon: Trophy, tone: "text-[#B45309]" },
     { href: "/gsoc", label: "GSoC", icon: Target, tone: "text-[#111111]" },
-    { href: "/polity", label: "Polity", icon: Landmark, tone: "text-[#3B76B8]" },
+    { href: "/exams", label: "Exam Prep", icon: BookOpenCheck, tone: "text-[#3B76B8]" },
   ].filter((track) => isSectionEnabled(enabledSections, track.href));
 
   return (

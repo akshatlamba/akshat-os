@@ -1,10 +1,5 @@
-import DashboardLayout from "../components/layout/dashboard-layout";
-import PolityWorkspace from "../components/modules/polity-workspace";
+import { redirect } from "next/navigation";
 
-export default function PolityPage() {
-  return (
-    <DashboardLayout>
-      <PolityWorkspace />
-    </DashboardLayout>
-  );
+export default function LegacyPolityRedirectPage() {
+  redirect("/exams");
 }

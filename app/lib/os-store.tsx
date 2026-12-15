@@ -12,6 +12,10 @@ import {
 import type { AkshatOsState } from "@/app/types/os";
 import { normalizeTaskCategory, type Task } from "@/app/types/task";
 import { toIsoDate } from "./date-utils";
+import {
+  migrateLegacyPolityToExamWorkspaces,
+  migrateLegacySectionHref,
+} from "./exam-utils";
 import { ALL_SECTION_HREFS, createEmptyOsState } from "./seed-data";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import { pullStateFromSupabase, pushStateToSupabase } from "./supabase/sync";
@@ -44,9 +48,25 @@ function normalizeStateShape(
   parsed: Partial<AkshatOsState>,
   fallback: AkshatOsState
 ): AkshatOsState {
+  const existingExams = Array.isArray(parsed.examWorkspaces)
+    ? parsed.examWorkspaces
+    : [];
+  const legacyPolity = Array.isArray(parsed.polityTopics)
+    ? parsed.polityTopics
+    : [];
+  const migratedExams =
+    existingExams.length > 0
+      ? existingExams
+      : migrateLegacyPolityToExamWorkspaces(
+          legacyPolity,
+          parsed.settings?.polityDailyTargetMinutes
+        );
+
   return {
     ...fallback,
     ...parsed,
+    examWorkspaces: migratedExams,
+    polityTopics: [],
     tasks: Array.isArray(parsed.tasks)
       ? parsed.tasks.map((t) => ({
           ...t,
@@ -70,7 +90,11 @@ function normalizeStateShape(
       ...(parsed.settings ?? {}),
       enabledSections: Array.isArray(parsed.settings?.enabledSections)
         ? Array.from(
-            new Set(["/", ...parsed.settings.enabledSections, "/settings"])
+            new Set([
+              "/",
+              ...parsed.settings.enabledSections.map(migrateLegacySectionHref),
+              "/settings",
+            ])
           )
         : [...ALL_SECTION_HREFS],
     },
