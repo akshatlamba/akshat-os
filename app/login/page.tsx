@@ -1,22 +1,37 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Cloud, LogOut, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  Cloud,
+  KeyRound,
+  LogOut,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import { createSupabaseBrowserClient } from "@/app/lib/supabase/client";
 import { isSupabaseConfigured } from "@/app/lib/supabase/config";
 import {
   pullStateFromSupabase,
   pushStateToSupabase,
 } from "@/app/lib/supabase/sync";
-import { useOsStore } from "@/app/lib/os-store";
+import { resetOsStoreOnSignOut, useOsStore } from "@/app/lib/os-store";
+
+type AuthMode = "signin" | "signup" | "magic";
 
 export default function LoginPage() {
+  const router = useRouter();
   const configured = isSupabaseConfigured();
   const { state, replaceAllData } = useOsStore();
 
+  const [mode, setMode] = useState<AuthMode>("signin");
+  const [email, setEmail] = useState(state.settings.email || "");
+  const [password, setPassword] = useState("");
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -27,18 +42,86 @@ export default function LoginPage() {
     });
   }, []);
 
-  async function handleGoogleLogin() {
+  async function handleEmailAuth(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     const supabase = createSupabaseBrowserClient();
     if (!supabase) return;
+
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setErrorMsg("Please enter your email address.");
+      return;
+    }
+
     setLoading(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    if (error) {
-      setStatusMsg(error.message);
+    setErrorMsg("");
+    setStatusMsg("");
+
+    try {
+      if (mode === "magic") {
+        const { error } = await supabase.auth.signInWithOtp({
+          email: cleanEmail,
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+          },
+        });
+        if (error) {
+          setErrorMsg(error.message);
+        } else {
+          setStatusMsg(
+            `Magic sign-in link sent to ${cleanEmail}. Check your inbox to finish signing in.`
+          );
+        }
+        return;
+      }
+
+      if (password.length < 6) {
+        setErrorMsg("Password must be at least 6 characters.");
+        return;
+      }
+
+      if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+          },
+        });
+        if (error) {
+          setErrorMsg(error.message);
+          return;
+        }
+        if (data.session && data.user) {
+          setUserEmail(data.user.email ?? cleanEmail);
+          setStatusMsg("Account created and signed in.");
+          router.refresh();
+        } else {
+          setStatusMsg(
+            `Account created for ${cleanEmail}. If email confirmation is enabled in Supabase, check your inbox, otherwise sign in now.`
+          );
+        }
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+      if (error) {
+        setErrorMsg(error.message);
+        return;
+      }
+      setUserEmail(data.user?.email ?? cleanEmail);
+      setStatusMsg("Signed in successfully.");
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Network request failed. Check your connection and Supabase URL."
+      );
+    } finally {
       setLoading(false);
     }
   }
@@ -47,27 +130,35 @@ export default function LoginPage() {
     const supabase = createSupabaseBrowserClient();
     if (!supabase) return;
     await supabase.auth.signOut();
+    resetOsStoreOnSignOut();
     setUserEmail(null);
-    setStatusMsg("Signed out.");
+    setPassword("");
+    setStatusMsg("Signed out and cleared local session cache.");
+    setErrorMsg("");
+    router.refresh();
   }
 
   async function handlePush() {
     setLoading(true);
+    setErrorMsg("");
     const res = await pushStateToSupabase(state);
-    setStatusMsg(
-      res.ok ? "Local data pushed to Supabase cloud." : res.error ?? "Failed."
-    );
+    if (res.ok) {
+      setStatusMsg("Local data pushed to Supabase cloud.");
+    } else {
+      setErrorMsg(res.error ?? "Failed to push data.");
+    }
     setLoading(false);
   }
 
   async function handlePull() {
     setLoading(true);
+    setErrorMsg("");
     const res = await pullStateFromSupabase();
     if (res.ok && res.state) {
       replaceAllData(res.state);
       setStatusMsg("Pulled cloud snapshot into AKSHAT OS.");
     } else {
-      setStatusMsg(res.error ?? "Failed.");
+      setErrorMsg(res.error ?? "Failed to pull data.");
     }
     setLoading(false);
   }
@@ -83,7 +174,7 @@ export default function LoginPage() {
             <div>
               <p className="text-sm font-semibold text-[#DEE1F8]">AKSHAT OS</p>
               <p className="text-xs text-[#C2C5DB]">
-                Supabase Authentication & Cloud Sync
+                Email Authentication & Cloud Sync
               </p>
             </div>
           </div>
@@ -97,12 +188,12 @@ export default function LoginPage() {
         </div>
 
         <h1 className="font-display text-3xl font-semibold text-[#DEE1F8]">
-          {userEmail ? "Account Connected" : "Private Account Access"}
+          {userEmail ? "Account Connected" : "Sign In with Email"}
         </h1>
         <p className="mt-2 text-xs leading-6 text-[#C2C5DB]">
-          Your AKSHAT OS data is protected by Row Level Security (
+          Your AKSHAT OS records are isolated with Row Level Security (
           <code className="font-mono text-[#DDD4FF]">auth.uid() = user_id</code>
-          ). Only your authenticated Google account can read or modify your records.
+          ). Only your signed-in account can read or update your data.
         </p>
 
         {statusMsg && (
@@ -111,41 +202,28 @@ export default function LoginPage() {
           </div>
         )}
 
+        {errorMsg && (
+          <div className="mt-4 rounded-xl border border-[#FFB4AB]/40 bg-[#93000A]/35 px-4 py-2.5 text-xs text-[#FFDAD6]">
+            {errorMsg}
+          </div>
+        )}
+
         {!configured ? (
           <div className="mt-6 space-y-4">
-            <div className="rounded-2xl border border-[#E6C58D]/40 bg-[#4A360A]/40 p-4 text-xs leading-6 text-[#FFDEA7]">
+            <div className="rounded-2xl border border-[#FFB4AB]/40 bg-[#93000A]/30 p-4 text-xs leading-6 text-[#FFDAD6]">
               <p className="mb-1.5 flex items-center gap-2 font-semibold text-[#DEE1F8]">
                 <Cloud size={15} className="text-[#DDD4FF]" />
-                Supabase Credentials Not Configured Yet
+                Authentication Service Not Configured
               </p>
               <p>
-                AKSHAT OS is currently running safely in local-first mode. To
-                enable Google Sign-In and Postgres persistence:
+                Access is locked until{" "}
+                <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+                <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
+                are configured in{" "}
+                <code className="font-mono">.env.local</code> (or your hosting
+                environment) and the server is restarted.
               </p>
-              <ol className="mt-2 list-decimal space-y-1 pl-4">
-                <li>
-                  Copy <code className="font-mono">.env.local.example</code> to{" "}
-                  <code className="font-mono">.env.local</code> and add{" "}
-                  <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-                  <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>.
-                </li>
-                <li>
-                  Run <code className="font-mono">supabase/schema.sql</code> in
-                  your Supabase SQL Editor.
-                </li>
-                <li>
-                  Enable the Google provider in Supabase Authentication and add{" "}
-                  <code className="font-mono">/auth/callback</code> as a redirect URL.
-                </li>
-              </ol>
             </div>
-
-            <Link
-              href="/"
-              className="inline-flex w-full items-center justify-center rounded-full bg-[#C6B8FF] px-5 py-2.5 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
-            >
-              Continue in Local Mode
-            </Link>
           </div>
         ) : userEmail ? (
           <div className="mt-6 space-y-4">
@@ -170,11 +248,18 @@ export default function LoginPage() {
                 type="button"
                 disabled={loading}
                 onClick={handlePull}
-                className="rounded-full border border-[#424658]/70 bg-[#25293A] px-4 py-2.5 text-xs font-semibold text-[#DEE1F8]"
+                className="rounded-full border border-[#424658]/70 bg-[#25293A] px-4 py-2.5 text-xs font-semibold text-[#DEE1F8] hover:bg-[#303445]"
               >
                 Pull Cloud → Local
               </button>
             </div>
+
+            <Link
+              href="/"
+              className="inline-flex w-full items-center justify-center rounded-full bg-[#003D5E] px-4 py-2.5 text-xs font-semibold text-[#CCE5FF] hover:bg-[#004e78]"
+            >
+              Open Dashboard
+            </Link>
 
             <button
               type="button"
@@ -185,15 +270,100 @@ export default function LoginPage() {
             </button>
           </div>
         ) : (
-          <div className="mt-6 space-y-3">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleGoogleLogin}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C6B8FF] px-5 py-3 text-sm font-bold text-[#1D0E4D] transition hover:bg-[#DDD4FF]"
-            >
-              Continue with Google / Gmail
-            </button>
+          <div className="mt-6 space-y-4">
+            <div className="grid grid-cols-3 gap-1.5 rounded-full border border-[#424658]/60 bg-[#171B2B]/80 p-1">
+              {(
+                [
+                  { id: "signin", label: "Sign In" },
+                  { id: "signup", label: "Create Account" },
+                  { id: "magic", label: "Magic Link" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setMode(tab.id);
+                    setErrorMsg("");
+                    setStatusMsg("");
+                  }}
+                  className={`rounded-full py-1.5 text-xs font-semibold transition ${
+                    mode === tab.id
+                      ? "bg-[#C6B8FF] text-[#1D0E4D]"
+                      : "text-[#C2C5DB] hover:text-[#DEE1F8]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={handleEmailAuth} className="space-y-3.5">
+              <div>
+                <label
+                  htmlFor="login-email"
+                  className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+                >
+                  Email Address
+                </label>
+                <div className="relative">
+                  <Mail
+                    size={15}
+                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C90A4]"
+                  />
+                  <input
+                    id="login-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] py-2.5 pr-4 pl-10 text-sm text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+                  />
+                </div>
+              </div>
+
+              {mode !== "magic" && (
+                <div>
+                  <label
+                    htmlFor="login-password"
+                    className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+                  >
+                    Password
+                  </label>
+                  <div className="relative">
+                    <KeyRound
+                      size={15}
+                      className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C90A4]"
+                    />
+                    <input
+                      id="login-password"
+                      type="password"
+                      required
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="At least 6 characters"
+                      className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] py-2.5 pr-4 pl-10 text-sm text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex w-full items-center justify-center rounded-full bg-[#C6B8FF] px-5 py-2.5 text-sm font-bold text-[#1D0E4D] transition hover:bg-[#DDD4FF] disabled:opacity-60"
+              >
+                {loading
+                  ? "Please wait..."
+                  : mode === "signin"
+                    ? "Sign In"
+                    : mode === "signup"
+                      ? "Create Account"
+                      : "Send Magic Link"}
+              </button>
+            </form>
           </div>
         )}
       </div>

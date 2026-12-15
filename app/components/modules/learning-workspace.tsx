@@ -10,6 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useOsStore } from "@/app/lib/os-store";
+import { toSafeExternalUrl } from "@/app/lib/security";
 import { toIsoDate } from "@/app/lib/date-utils";
 import type { SkillTrack } from "@/app/types/os";
 import {
@@ -125,7 +126,7 @@ export default function LearningWorkspace() {
                 {
                   id: crypto.randomUUID(),
                   title: resourceTitle.trim(),
-                  url: resourceUrl.trim(),
+                  url: toSafeExternalUrl(resourceUrl) ?? "",
                   completed: false,
                 },
               ],
@@ -434,16 +435,19 @@ export default function LearningWorkspace() {
                       className="flex items-center justify-between rounded-xl bg-[#25293A]/45 px-3 py-2 text-xs"
                     >
                       <span className="text-[#DEE1F8]">{res.title}</span>
-                      {res.url && (
-                        <a
-                          href={res.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-[11px] text-[#8FCBFF] hover:underline"
-                        >
-                          Open <ExternalLink size={12} />
-                        </a>
-                      )}
+                      {(() => {
+                        const safeUrl = toSafeExternalUrl(res.url);
+                        return safeUrl ? (
+                          <a
+                            href={safeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-[11px] text-[#8FCBFF] hover:underline"
+                          >
+                            Open <ExternalLink size={12} />
+                          </a>
+                        ) : null;
+                      })()}
                     </li>
                   ))}
                 </ul>

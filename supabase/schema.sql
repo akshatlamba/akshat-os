@@ -21,7 +21,7 @@ create table if not exists public.profiles (
 -- 2. Unified State Sync Snapshot (for fast client-to-cloud hydration)
 create table if not exists public.os_state_snapshots (
   user_id uuid primary key references auth.users (id) on delete cascade,
-  state jsonb not null,
+  state jsonb not null check (pg_column_size(state) <= 2097152),
   updated_at timestamptz not null default now()
 );
 
@@ -170,44 +170,97 @@ alter table public.habits enable row level security;
 alter table public.sleep_logs enable row level security;
 alter table public.weekly_reflections enable row level security;
 
--- Profiles policy (uses id = auth.uid())
-create policy "profiles_select_own" on public.profiles
-  for select using (auth.uid() = id);
-create policy "profiles_insert_own" on public.profiles
-  for insert with check (auth.uid() = id);
-create policy "profiles_update_own" on public.profiles
-  for update using (auth.uid() = id) with check (auth.uid() = id);
+-- Grant authenticated users DML privileges (RLS enforces per-user ownership)
+grant select, insert, update, delete on
+  public.profiles,
+  public.os_state_snapshots,
+  public.tasks,
+  public.goals,
+  public.projects,
+  public.study_logs,
+  public.workouts,
+  public.body_measurements,
+  public.finance_transactions,
+  public.habits,
+  public.sleep_logs,
+  public.weekly_reflections
+to authenticated;
 
--- User-owned policies (user_id = auth.uid())
+-- Indexes on user_id foreign keys
+create index if not exists tasks_user_id_idx on public.tasks (user_id);
+create index if not exists goals_user_id_idx on public.goals (user_id);
+create index if not exists projects_user_id_idx on public.projects (user_id);
+create index if not exists study_logs_user_id_idx on public.study_logs (user_id);
+create index if not exists workouts_user_id_idx on public.workouts (user_id);
+create index if not exists body_measurements_user_id_idx on public.body_measurements (user_id);
+create index if not exists finance_transactions_user_id_idx on public.finance_transactions (user_id);
+create index if not exists habits_user_id_idx on public.habits (user_id);
+create index if not exists sleep_logs_user_id_idx on public.sleep_logs (user_id);
+
+-- Profiles policy (uses id = (select auth.uid()))
+create policy "profiles_select_own" on public.profiles
+  for select to authenticated
+  using ((select auth.uid()) = id);
+create policy "profiles_insert_own" on public.profiles
+  for insert to authenticated
+  with check ((select auth.uid()) = id);
+create policy "profiles_update_own" on public.profiles
+  for update to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
+
+-- User-owned policies (user_id = (select auth.uid()))
 create policy "snapshots_own" on public.os_state_snapshots
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "tasks_own" on public.tasks
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "goals_own" on public.goals
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "projects_own" on public.projects
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "study_logs_own" on public.study_logs
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "workouts_own" on public.workouts
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "measurements_own" on public.body_measurements
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "finance_own" on public.finance_transactions
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "habits_own" on public.habits
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "sleep_logs_own" on public.sleep_logs
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "reflections_own" on public.weekly_reflections
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);

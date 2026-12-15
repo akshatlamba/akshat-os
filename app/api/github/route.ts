@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { createSupabaseServerClient } from "@/app/lib/supabase/server";
 
 interface GitHubUserResponse {
   login: string;
@@ -44,7 +45,49 @@ interface CachedPayload {
 }
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 100;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 30;
+const MAX_RATE_LIMIT_ENTRIES = 500;
+const UPSTREAM_TIMEOUT_MS = 8000;
+
 const githubCache = new Map<string, CachedPayload>();
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+
+function checkUserRateLimit(userId: string): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const existing = rateLimitMap.get(userId);
+  if (!existing || existing.resetAt <= now) {
+    if (!existing && rateLimitMap.size >= MAX_RATE_LIMIT_ENTRIES) {
+      const oldestKey = rateLimitMap.keys().next().value;
+      if (oldestKey) rateLimitMap.delete(oldestKey);
+    }
+    rateLimitMap.set(userId, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return { allowed: true, retryAfterSec: 0 };
+  }
+  if (existing.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return {
+      allowed: false,
+      retryAfterSec: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+    };
+  }
+  existing.count += 1;
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+function setBoundedCache(key: string, value: CachedPayload) {
+  const now = Date.now();
+  if (githubCache.size >= MAX_CACHE_ENTRIES) {
+    for (const [k, entry] of githubCache) {
+      if (entry.expiresAt <= now) githubCache.delete(k);
+    }
+    if (githubCache.size >= MAX_CACHE_ENTRIES) {
+      const oldest = githubCache.keys().next().value;
+      if (oldest) githubCache.delete(oldest);
+    }
+  }
+  githubCache.set(key, value);
+}
 
 async function fetchPublicContributionsCalendar(
   username: string
@@ -56,6 +99,7 @@ async function fetchPublicContributionsCalendar(
     const res = await fetch(
       `https://github.com/users/${encodeURIComponent(username)}/contributions`,
       {
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
         headers: {
           "User-Agent": "AKSHAT-OS",
           Accept: "text/html",
@@ -132,6 +176,7 @@ async function fetchGraphQlCalendar(
 
     const res = await fetch("https://api.github.com/graphql", {
       method: "POST",
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
@@ -177,6 +222,39 @@ async function fetchGraphQlCalendar(
 }
 
 export async function GET(request: NextRequest) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return Response.json(
+      { error: "Authentication service not configured." },
+      { status: 503 }
+    );
+  }
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) {
+    return Response.json(
+      { error: "Authentication required." },
+      { status: 401 }
+    );
+  }
+
+  const rate = checkUserRateLimit(user.id);
+  if (!rate.allowed) {
+    return Response.json(
+      {
+        rateLimited: true,
+        error: "Rate limit exceeded. Please retry shortly.",
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSec) },
+      }
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const username = (searchParams.get("username") || "akshatlamba").trim();
 
@@ -208,19 +286,20 @@ export async function GET(request: NextRequest) {
     const [publicCal, userRes, reposRes, eventsRes] = await Promise.all([
       fetchPublicContributionsCalendar(username),
       fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
         headers,
       }),
       fetch(
         `https://api.github.com/users/${encodeURIComponent(
           username
         )}/repos?sort=updated&per_page=12`,
-        { headers }
+        { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS), headers }
       ),
       fetch(
         `https://api.github.com/users/${encodeURIComponent(
           username
         )}/events/public?per_page=100`,
-        { headers }
+        { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS), headers }
       ),
     ]);
 
@@ -341,13 +420,16 @@ export async function GET(request: NextRequest) {
       fetchedAt: new Date().toISOString(),
     };
 
-    githubCache.set(cacheKey, {
+    setBoundedCache(cacheKey, {
       data: payload,
       expiresAt: now + CACHE_TTL_MS,
     });
     return Response.json(payload);
   } catch (err) {
-    console.error("GitHub API fetch failed:", err);
+    console.error(
+      "GitHub API fetch failed:",
+      err instanceof Error ? err.message : "Unknown error"
+    );
     if (cached) {
       return Response.json({ ...cached.data, stale: true });
     }

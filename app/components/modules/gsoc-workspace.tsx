@@ -10,6 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useOsStore } from "@/app/lib/os-store";
+import { toSafeExternalUrl } from "@/app/lib/security";
 import type { GsocOrg } from "@/app/types/os";
 import {
   EmptyState,
@@ -55,7 +56,7 @@ export default function GsocWorkspace() {
         .map((t) => t.trim())
         .filter(Boolean),
       status,
-      repoUrl: repoUrl.trim(),
+      repoUrl: toSafeExternalUrl(repoUrl) ?? "",
       prsMerged: 0,
       prsOpen: 0,
       notes: notes.trim(),
@@ -190,17 +191,20 @@ export default function GsocWorkspace() {
                     <h2 className="font-display text-2xl font-medium text-[#DEE1F8]">
                       {org.name}
                     </h2>
-                    {org.repoUrl && (
-                      <a
-                        href={org.repoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-[#8FCBFF] hover:underline"
-                      >
-                        {org.repoUrl.replace(/^https?:\/\//, "")}
-                        <ExternalLink size={12} />
-                      </a>
-                    )}
+                    {(() => {
+                      const safeUrl = toSafeExternalUrl(org.repoUrl);
+                      return safeUrl ? (
+                        <a
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-[#8FCBFF] hover:underline"
+                        >
+                          {safeUrl.replace(/^https?:\/\//, "")}
+                          <ExternalLink size={12} />
+                        </a>
+                      ) : null;
+                    })()}
                   </div>
                   <div className="flex items-center gap-1.5">
                     <select

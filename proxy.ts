@@ -1,9 +1,29 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getSupabasePublicEnv, isSupabaseConfigured } from "./app/lib/supabase/config";
+import {
+  getSupabasePublicEnv,
+  isSupabaseConfigured,
+} from "./app/lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const isAuthRoute =
+    pathname.startsWith("/login") || pathname.startsWith("/auth");
+  const isApiRoute = pathname.startsWith("/api/");
+
   if (!isSupabaseConfigured()) {
+    if (isApiRoute) {
+      return NextResponse.json(
+        { error: "Authentication service not configured." },
+        { status: 503 }
+      );
+    }
+    if (!isAuthRoute) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.search = "?error=supabase_not_configured";
+      return NextResponse.redirect(loginUrl);
+    }
     return NextResponse.next({ request });
   }
 
@@ -29,15 +49,16 @@ export async function proxy(request: NextRequest) {
 
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
-  const isAuthRoute =
-    pathname.startsWith("/login") ||
-    pathname.startsWith("/auth") ||
-    pathname.startsWith("/api/github");
-
-  if (!user && !isAuthRoute) {
+  if ((authError || !user) && !isAuthRoute) {
+    if (isApiRoute) {
+      return NextResponse.json(
+        { error: "Authentication required." },
+        { status: 401 }
+      );
+    }
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", pathname);

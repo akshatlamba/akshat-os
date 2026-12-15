@@ -11,6 +11,7 @@ import {
   Star,
 } from "lucide-react";
 import { useOsStore } from "@/app/lib/os-store";
+import { toSafeExternalUrl } from "@/app/lib/security";
 import { addDaysIso, formatShortDate, toIsoDate } from "@/app/lib/date-utils";
 import { EmptyState, PageHero, StatTile } from "../ui/glass-primitives";
 
@@ -249,17 +250,20 @@ export default function GitHubWorkspace() {
                   : "Built strictly from live GitHub API—no fabricated green squares."}
               </p>
             </div>
-            {data?.profile.htmlUrl && (
-              <a
-                href={data.profile.htmlUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs text-[#DDD4FF] hover:underline"
-              >
-                github.com/{data.profile.login}
-                <ExternalLink size={12} />
-              </a>
-            )}
+            {(() => {
+              const safeUrl = toSafeExternalUrl(data?.profile.htmlUrl);
+              return safeUrl ? (
+                <a
+                  href={safeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-mono text-xs text-[#DDD4FF] hover:underline"
+                >
+                  github.com/{data?.profile.login}
+                  <ExternalLink size={12} />
+                </a>
+              ) : null;
+            })()}
           </div>
 
           <div className="grid grid-cols-7 gap-2">
@@ -355,14 +359,23 @@ export default function GitHubWorkspace() {
                 {data.repos.slice(0, 6).map((repo) => (
                   <li key={repo.id} className="glass-subcard p-3.5">
                     <div className="flex items-start justify-between gap-2">
-                      <a
-                        href={repo.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-sm font-semibold text-[#DEE1F8] hover:text-[#DDD4FF]"
-                      >
-                        {repo.name}
-                      </a>
+                      {(() => {
+                        const safeRepoUrl = toSafeExternalUrl(repo.url);
+                        return safeRepoUrl ? (
+                          <a
+                            href={safeRepoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-semibold text-[#DEE1F8] hover:text-[#DDD4FF]"
+                          >
+                            {repo.name}
+                          </a>
+                        ) : (
+                          <span className="text-sm font-semibold text-[#DEE1F8]">
+                            {repo.name}
+                          </span>
+                        );
+                      })()}
                       <span className="inline-flex items-center gap-1 font-mono text-xs text-[#E6C58D]">
                         <Star size={12} /> {repo.stars}
                       </span>

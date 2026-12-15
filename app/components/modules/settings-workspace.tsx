@@ -11,7 +11,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useOsStore } from "@/app/lib/os-store";
-import type { AkshatOsState } from "@/app/types/os";
+import { MAX_OS_STATE_BYTES, validateAndSanitizeOsState } from "@/app/lib/security";
 import { isSupabaseConfigured } from "@/app/lib/supabase/config";
 import { createSupabaseBrowserClient } from "@/app/lib/supabase/client";
 import { PageHero } from "../ui/glass-primitives";
@@ -71,7 +71,7 @@ export default function SettingsWorkspace({
         monthlyBudget: Number(monthlyBudget) || prev.financeConfig.monthlyBudget,
       },
     }));
-    setSavedBanner("Settings saved locally.");
+    setSavedBanner("Settings saved to your account.");
   }
 
   function exportJsonBackup() {
@@ -89,16 +89,22 @@ export default function SettingsWorkspace({
   function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_OS_STATE_BYTES) {
+      setSavedBanner("Backup file exceeds the 2 MB limit.");
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as AkshatOsState;
-        if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.tasks)) {
-          setSavedBanner("Invalid backup JSON file.");
+        const parsed = JSON.parse(String(reader.result)) as unknown;
+        const validated = validateAndSanitizeOsState(parsed);
+        if (!validated.ok) {
+          setSavedBanner(validated.error);
           return;
         }
-        replaceAllData(parsed);
-        setSavedBanner("Backup restored successfully.");
+        replaceAllData(validated.state);
+        setSavedBanner("Backup restored and sanitized successfully.");
       } catch {
         setSavedBanner("Could not parse JSON backup file.");
       }
@@ -267,14 +273,14 @@ export default function SettingsWorkspace({
               <div className="min-w-0">
                 <p className="flex items-center gap-2 text-sm font-semibold text-[#DEE1F8]">
                   <Cloud size={16} className="text-[#DDD4FF]" />
-                  Supabase & Google Auth
+                  Supabase Email Auth
                 </p>
                 <p className="mt-1 font-mono text-xs text-[#C2C5DB]">
                   {userEmail
                     ? `Signed in as ${userEmail}`
                     : supabaseReady
-                      ? "Configured — ready to sign in with Google"
-                      : "Local-first mode (set NEXT_PUBLIC_SUPABASE_URL & ANON_KEY)"}
+                      ? "Configured — sign in with email & password"
+                      : "Authentication required — set NEXT_PUBLIC_SUPABASE_URL & ANON_KEY"}
                 </p>
               </div>
               <Link

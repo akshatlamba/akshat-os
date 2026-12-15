@@ -11,6 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useOsStore } from "@/app/lib/os-store";
+import { toSafeExternalUrl } from "@/app/lib/security";
 import { addDaysIso, daysUntil, formatShortDate, toIsoDate } from "@/app/lib/date-utils";
 import type { Project, ProjectStatus } from "@/app/types/os";
 import {
@@ -86,7 +87,7 @@ export default function ProjectsWorkspace() {
       status,
       startDate: startDate || todayIso,
       deadline,
-      githubUrl: githubUrl.trim(),
+      githubUrl: toSafeExternalUrl(githubUrl) ?? "",
       notes: notes.trim(),
       sprint21Day,
       sprintSlot: sprint21Day ? sprintProjects.length + 1 : undefined,
@@ -468,17 +469,20 @@ export default function ProjectsWorkspace() {
                     tone={project.status === "Shipped" ? "primary" : "secondary"}
                   />
 
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#8FCBFF] hover:underline"
-                    >
-                      <ExternalLink size={12} />
-                      {project.githubUrl.replace(/^https?:\/\//, "")}
-                    </a>
-                  )}
+                  {(() => {
+                    const safeUrl = toSafeExternalUrl(project.githubUrl);
+                    return safeUrl ? (
+                      <a
+                        href={safeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#8FCBFF] hover:underline"
+                      >
+                        <ExternalLink size={12} />
+                        {safeUrl.replace(/^https?:\/\//, "")}
+                      </a>
+                    ) : null;
+                  })()}
                 </div>
               </article>
             );
