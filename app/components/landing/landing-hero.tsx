@@ -449,7 +449,7 @@ export default function LandingHero() {
           Your tasks, goals, projects and learning in one place. Real progress,
           no fake productivity.
         </p>
-        <div className="akshat-hero-cta">
+        <div className="akshat-hero-cta rainbow-cta">
           <Link href="/login?mode=signup" className="akshat-hero-cta-btn">
             Get started
           </Link>

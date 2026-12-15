@@ -209,11 +209,6 @@ function LoginContent() {
         <h1 className="font-display text-3xl font-semibold text-[#111111]">
           {userEmail ? "Account Connected" : "Sign In with Email"}
         </h1>
-        <p className="mt-2 text-xs leading-6 text-[#5F5F5F]">
-          Your AKSHAT OS records are isolated with Row Level Security (
-          <code className="font-mono text-[#111111]">auth.uid() = user_id</code>
-          ). Only your signed-in account can read or update your data.
-        </p>
 
         {statusMsg && (
           <div className="mt-4 rounded-xl border border-[#111111]/40 bg-[#E8EFF7]/45 px-4 py-2.5 text-xs text-[#1E3A5F]">

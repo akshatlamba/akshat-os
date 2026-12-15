@@ -153,6 +153,41 @@ export default function GitHubWorkspace() {
       })
     : [];
 
+  const heatmapMonths = (() => {
+    const groups: Array<{
+      monthKey: string;
+      label: string;
+      leadingEmpty: number;
+      totalCount: number;
+      days: Array<{ iso: string; count: number }>;
+    }> = [];
+
+    for (const cell of heatmapDays) {
+      const monthKey = cell.iso.slice(0, 7);
+      let group = groups[groups.length - 1];
+      if (!group || group.monthKey !== monthKey) {
+        const firstDate = new Date(`${cell.iso}T00:00:00`);
+        const dow = firstDate.getDay();
+        const leadingEmpty = dow === 0 ? 6 : dow - 1;
+        const label = firstDate.toLocaleDateString("en-IN", {
+          month: "long",
+          year: "numeric",
+        });
+        group = {
+          monthKey,
+          label,
+          leadingEmpty,
+          totalCount: 0,
+          days: [],
+        };
+        groups.push(group);
+      }
+      group.days.push(cell);
+      group.totalCount += cell.count;
+    }
+    return groups;
+  })();
+
   return (
     <div className="animate-enter pb-10">
       <PageHero
@@ -277,30 +312,73 @@ export default function GitHubWorkspace() {
             })()}
           </div>
 
-          <div className="grid grid-cols-7 gap-2">
-            {heatmapDays.map((cell) => {
-              const tone =
-                cell.count === 0
-                  ? "bg-[#E5E5E0]/75 text-[#7B7B7B]"
-                  : cell.count === 1
-                    ? "bg-[#111111]/20 text-[#111111]"
-                    : cell.count <= 3
-                      ? "bg-[#111111]/65 text-white"
-                      : "bg-[#111111] text-white";
-              return (
+          {heatmapMonths.length === 0 ? null : (
+            <div className="space-y-4">
+              {heatmapMonths.map((month) => (
                 <div
-                  key={cell.iso}
-                  title={`${cell.iso}: ${cell.count} public events`}
-                  className={`flex h-10 flex-col items-center justify-center rounded-lg font-mono text-[10px] ${tone}`}
+                  key={month.monthKey}
+                  className="rounded-2xl border border-[#D4D4CE]/70 bg-[#F7F7F5]/75 p-3.5"
                 >
-                  <span>{cell.iso.slice(8)}</span>
-                  <span className="text-[9px] opacity-80">
-                    {cell.count > 0 ? cell.count : "·"}
-                  </span>
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#111111]">
+                      {month.label}
+                    </span>
+                    <span className="font-mono text-[11px] text-[#5F5F5F] tabular-nums">
+                      {month.totalCount} contrib{month.totalCount === 1 ? "" : "s"} ·{" "}
+                      {formatShortDate(month.days[0].iso)} –{" "}
+                      {formatShortDate(month.days[month.days.length - 1].iso)}
+                    </span>
+                  </div>
+
+                  <div className="mb-1.5 grid grid-cols-7 gap-1.5 text-center font-mono text-[10px] text-[#7B7B7B]">
+                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+                      <span key={d}>{d}</span>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-7 gap-1.5">
+                    {Array.from({ length: month.leadingEmpty }).map((_, idx) => (
+                      <span key={`${month.monthKey}-empty-${idx}`} className="h-10" />
+                    ))}
+                    {month.days.map((cell) => {
+                      const tone =
+                        cell.count === 0
+                          ? "bg-[#E5E5E0]/75 text-[#7B7B7B]"
+                          : cell.count === 1
+                            ? "bg-[#111111]/20 text-[#111111]"
+                            : cell.count <= 3
+                              ? "bg-[#111111]/65 text-white"
+                              : "bg-[#111111] text-white";
+                      const isToday = cell.iso === todayIso;
+                      return (
+                        <div
+                          key={cell.iso}
+                          title={`${formatShortDate(cell.iso)}: ${cell.count} contributions`}
+                          className={`flex h-10 flex-col items-center justify-center rounded-lg font-mono text-[10px] ${tone} ${
+                            isToday ? "ring-1 ring-[#111111]" : ""
+                          }`}
+                        >
+                          <span>{cell.iso.slice(8)}</span>
+                          <span className="text-[9px] opacity-80">
+                            {cell.count > 0 ? cell.count : "·"}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              ))}
+
+              <div className="flex items-center justify-end gap-1.5 font-mono text-[10px] text-[#7B7B7B]">
+                <span>Less</span>
+                <span className="h-3 w-3 rounded bg-[#E5E5E0]" title="0" />
+                <span className="h-3 w-3 rounded bg-[#111111]/20" title="1" />
+                <span className="h-3 w-3 rounded bg-[#111111]/65" title="2-3" />
+                <span className="h-3 w-3 rounded bg-[#111111]" title="4+" />
+                <span>More</span>
+              </div>
+            </div>
+          )}
 
           <div className="mt-5 border-t border-[#D4D4CE]/40 pt-4">
             <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#5F5F5F]">
@@ -367,41 +445,58 @@ export default function GitHubWorkspace() {
               />
             ) : (
               <ul className="space-y-2.5">
-                {data.repos.slice(0, 6).map((repo) => (
-                  <li key={repo.id} className="glass-subcard p-3.5">
-                    <div className="flex items-start justify-between gap-2">
-                      {(() => {
-                        const safeRepoUrl = toSafeExternalUrl(repo.url);
-                        return safeRepoUrl ? (
-                          <a
-                            href={safeRepoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm font-semibold text-[#111111] hover:text-[#111111]"
-                          >
-                            {repo.name}
-                          </a>
-                        ) : (
-                          <span className="text-sm font-semibold text-[#111111]">
-                            {repo.name}
-                          </span>
-                        );
-                      })()}
-                      <span className="inline-flex items-center gap-1 font-mono text-xs text-[#B45309]">
-                        <Star size={12} /> {repo.stars}
-                      </span>
-                    </div>
-                    {repo.description && (
-                      <p className="mt-1 line-clamp-2 text-xs text-[#5F5F5F]">
-                        {repo.description}
-                      </p>
-                    )}
-                    <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-[#7B7B7B]">
-                      <span>{repo.language || "Mixed"}</span>
-                      <span>Updated {formatShortDate(repo.updatedAt.slice(0, 10))}</span>
-                    </div>
-                  </li>
-                ))}
+                {data.repos.slice(0, 6).map((repo) => {
+                  const safeRepoUrl = toSafeExternalUrl(repo.url);
+                  const cardContent = (
+                    <>
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#111111] group-hover:underline">
+                          <span>{repo.name}</span>
+                          {safeRepoUrl && (
+                            <ExternalLink
+                              size={12}
+                              className="text-[#7B7B7B] transition group-hover:text-[#111111]"
+                            />
+                          )}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono text-xs text-[#B45309]">
+                          <Star size={12} /> {repo.stars}
+                        </span>
+                      </div>
+                      {repo.description && (
+                        <p className="mt-1 line-clamp-2 text-xs text-[#5F5F5F]">
+                          {repo.description}
+                        </p>
+                      )}
+                      <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-[#7B7B7B]">
+                        <span>
+                          {repo.language || "Mixed"}
+                          {safeRepoUrl ? ` · ${repo.fullName}` : ""}
+                        </span>
+                        <span>
+                          Updated {formatShortDate(repo.updatedAt.slice(0, 10))}
+                        </span>
+                      </div>
+                    </>
+                  );
+
+                  return (
+                    <li key={repo.id}>
+                      {safeRepoUrl ? (
+                        <a
+                          href={safeRepoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="glass-subcard group block p-3.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+                        >
+                          {cardContent}
+                        </a>
+                      ) : (
+                        <div className="glass-subcard p-3.5">{cardContent}</div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
