@@ -200,13 +200,14 @@ export default function Sidebar({
         }
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        className={`smoked-glass-sidebar fixed left-4 top-1/2 z-50 hidden max-h-[calc(100vh-24px)] -translate-y-1/2 flex-col overflow-hidden px-2.5 py-3 backdrop-blur-[28px] backdrop-saturate-[140%] transition-[width,border-radius] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:left-5 md:flex ${
+        className={`smoked-glass-sidebar sidebar-rainbow-orbit fixed left-4 top-1/2 z-50 hidden max-h-[calc(100vh-24px)] -translate-y-1/2 flex-col backdrop-blur-[28px] backdrop-saturate-[140%] transition-[width,border-radius] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:left-5 md:flex ${
           isExpanded
             ? "w-[260px] rounded-[24px]"
             : "w-[56px] rounded-[28px]"
         }`}
       >
-        {/* Specular top-edge reflection */}
+        <div className="flex max-h-[calc(100vh-24px)] min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit] px-2.5 py-3">
+          {/* Specular top-edge reflection */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-white/80 via-white/40 to-transparent"
@@ -339,6 +340,7 @@ export default function Sidebar({
               </p>
             </div>
           </Link>
+        </div>
         </div>
       </aside>
 

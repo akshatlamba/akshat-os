@@ -168,30 +168,74 @@
   content: "";
   position: absolute;
   z-index: -1;
-  left: 10%;
-  right: 10%;
-  bottom: -6px;
-  height: 16px;
-  border-radius: 50%;
-  background: linear-gradient(
-    90deg,
-    #ffcf5a,
-    #7dffa8,
-    #5ad7ff,
-    #9b7bff,
-    #ff6fd8,
-    #ffb36b
+  inset: -4px -5px -8px -5px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from var(--orb-angle) at 50% 50%,
+    transparent 0deg 108deg,
+    #ffcf5a 128deg,
+    #7dffa8 152deg,
+    #5ad7ff 176deg,
+    #9b7bff 198deg,
+    #ff6fd8 220deg,
+    #ffb36b 242deg,
+    transparent 262deg 360deg
   );
-  filter: blur(9px);
+  filter: blur(10px);
   opacity: 0.85;
-  transition: opacity 0.3s ease, filter 0.3s ease, bottom 0.3s ease;
+  transition: opacity 0.3s ease, filter 0.3s ease;
   pointer-events: none;
 }
 
-.akshat-hero-cta:hover::before {
+.akshat-hero-cta::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: -1.5px;
+  padding: 1.5px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from var(--orb-angle) at 50% 50%,
+    transparent 0deg 112deg,
+    #ffcf5a 134deg,
+    #7dffa8 158deg,
+    #5ad7ff 180deg,
+    #9b7bff 202deg,
+    #ff6fd8 224deg,
+    #ffb36b 244deg,
+    transparent 264deg 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.akshat-hero-cta:hover::before,
+.akshat-hero-cta:focus-within::before {
   opacity: 1;
   filter: blur(12px);
-  bottom: -9px;
+  animation: rainbowOrbit 1.8s cubic-bezier(0.37, 0, 0.2, 1) forwards;
+}
+
+.akshat-hero-cta:hover::after,
+.akshat-hero-cta:focus-within::after {
+  animation: rainbowRimOrbit 1.8s cubic-bezier(0.37, 0, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .akshat-hero-cta:hover::before,
+  .akshat-hero-cta:focus-within::before,
+  .akshat-hero-cta:hover::after,
+  .akshat-hero-cta:focus-within::after {
+    animation: none;
+  }
 }
 
 .akshat-hero-cta-btn {
