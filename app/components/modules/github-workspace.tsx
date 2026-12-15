@@ -164,11 +164,11 @@ export default function GitHubWorkspace() {
               value={usernameInput}
               onChange={(e) => setUsernameInput(e.target.value)}
               placeholder="GitHub username"
-              className="w-40 rounded-full border border-[#424658]/70 bg-[#25293A]/80 px-4 py-1.5 font-mono text-xs text-[#DEE1F8] outline-none focus:border-[#DDD4FF]"
+              className="w-40 rounded-full border border-[#D4D4CE]/70 bg-[#F1F1EE]/80 px-4 py-1.5 font-mono text-xs text-[#111111] outline-none focus:border-[#111111]"
             />
             <button
               type="submit"
-              className="rounded-full bg-[#C6B8FF] px-4 py-1.5 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+              className="rounded-full bg-[#111111] px-4 py-1.5 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
             >
               Sync
             </button>
@@ -177,7 +177,7 @@ export default function GitHubWorkspace() {
               onClick={() => activeHandle && fetchGitHub(activeHandle)}
               disabled={!activeHandle}
               aria-label="Refresh GitHub data"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#424658]/60 bg-[#25293A] text-[#DDD4FF] disabled:opacity-40"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D4D4CE]/60 bg-[#F1F1EE] text-[#111111] disabled:opacity-40"
             >
               <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             </button>
@@ -196,13 +196,13 @@ export default function GitHubWorkspace() {
       )}
 
       {error && (
-        <div className="mb-6 rounded-2xl border border-[#FFB4AB]/40 bg-[#93000A]/30 p-4 text-xs text-[#FFDAD6]">
+        <div className="mb-6 rounded-2xl border border-[#DC2626]/40 bg-[#FEE2E2]/30 p-4 text-xs text-[#991B1B]">
           {error}
         </div>
       )}
 
       {!error && data?.restRateLimited && (
-        <div className="mb-6 rounded-2xl border border-[#E6C58D]/40 bg-[#4A360A]/35 p-4 text-xs text-[#FFDEA7]">
+        <div className="mb-6 rounded-2xl border border-[#B45309]/40 bg-[#FEF3C7]/35 p-4 text-xs text-[#92400E]">
           Showing your live public contribution calendar ({data.stats.totalContributions ?? 0} contributions in the last year) without an API key. Public repo/event list is temporarily paused by GitHub&apos;s unauthenticated 60/hr IP limit.
         </div>
       )}
@@ -250,10 +250,10 @@ export default function GitHubWorkspace() {
         <article className="glass-card p-6 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-[#DEE1F8]">
+              <h2 className="text-lg font-semibold text-[#111111]">
                 Observed Contribution Heatmap (42 Days)
               </h2>
-              <p className="mt-0.5 text-xs text-[#C2C5DB]">
+              <p className="mt-0.5 text-xs text-[#5F5F5F]">
                 {heatmapDays.length > 0
                   ? `${formatShortDate(heatmapDays[0].iso)} – ${formatShortDate(
                       heatmapDays[heatmapDays.length - 1].iso
@@ -268,7 +268,7 @@ export default function GitHubWorkspace() {
                   href={safeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-[#DDD4FF] hover:underline"
+                  className="inline-flex items-center gap-1 font-mono text-xs text-[#111111] hover:underline"
                 >
                   github.com/{data?.profile.login}
                   <ExternalLink size={12} />
@@ -281,12 +281,12 @@ export default function GitHubWorkspace() {
             {heatmapDays.map((cell) => {
               const tone =
                 cell.count === 0
-                  ? "bg-[#303445]/70 text-[#8C90A4]"
+                  ? "bg-[#E5E5E0]/75 text-[#7B7B7B]"
                   : cell.count === 1
-                    ? "bg-[#003D5E] text-[#CCE5FF]"
+                    ? "bg-[#111111]/20 text-[#111111]"
                     : cell.count <= 3
-                      ? "bg-[#8FCBFF]/75 text-[#1D0E4D]"
-                      : "bg-[#DDD4FF] text-[#1D0E4D]";
+                      ? "bg-[#111111]/65 text-white"
+                      : "bg-[#111111] text-white";
               return (
                 <div
                   key={cell.iso}
@@ -302,12 +302,12 @@ export default function GitHubWorkspace() {
             })}
           </div>
 
-          <div className="mt-5 border-t border-[#424658]/40 pt-4">
-            <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#C2C5DB]">
+          <div className="mt-5 border-t border-[#D4D4CE]/40 pt-4">
+            <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#5F5F5F]">
               Recent GitHub Events
             </h3>
             {!data || data.events.length === 0 ? (
-              <p className="text-xs text-[#8C90A4]">
+              <p className="text-xs text-[#7B7B7B]">
                 {loading
                   ? "Loading live GitHub events..."
                   : "No recent public events returned by GitHub API for this window."}
@@ -321,12 +321,12 @@ export default function GitHubWorkspace() {
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       {ev.type === "PullRequestEvent" ? (
-                        <GitPullRequest size={14} className="shrink-0 text-[#DDD4FF]" />
+                        <GitPullRequest size={14} className="shrink-0 text-[#111111]" />
                       ) : (
-                        <GitCommitHorizontal size={14} className="shrink-0 text-[#8FCBFF]" />
+                        <GitCommitHorizontal size={14} className="shrink-0 text-[#3B76B8]" />
                       )}
-                      <span className="truncate text-[#DEE1F8]">
-                        <span className="font-mono text-[#DDD4FF]">{ev.repo}</span>
+                      <span className="truncate text-[#111111]">
+                        <span className="font-mono text-[#111111]">{ev.repo}</span>
                         {ev.commitMessage
                           ? ` — ${ev.commitMessage}`
                           : ev.prTitle
@@ -334,7 +334,7 @@ export default function GitHubWorkspace() {
                             : ` (${ev.type.replace("Event", "")})`}
                       </span>
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] text-[#8C90A4]">
+                    <span className="shrink-0 font-mono text-[11px] text-[#7B7B7B]">
                       {formatShortDate(ev.createdAt.slice(0, 10))}
                     </span>
                   </li>
@@ -348,12 +348,12 @@ export default function GitHubWorkspace() {
         <article className="glass-card flex flex-col justify-between gap-4 p-6 lg:col-span-5">
           <div>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-[#DEE1F8]">
+              <h2 className="text-lg font-semibold text-[#111111]">
                 Repositories
               </h2>
               <Link
                 href="/gsoc"
-                className="text-xs font-semibold text-[#DDD4FF] hover:underline"
+                className="text-xs font-semibold text-[#111111] hover:underline"
               >
                 GSoC Prep →
               </Link>
@@ -377,26 +377,26 @@ export default function GitHubWorkspace() {
                             href={safeRepoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sm font-semibold text-[#DEE1F8] hover:text-[#DDD4FF]"
+                            className="text-sm font-semibold text-[#111111] hover:text-[#111111]"
                           >
                             {repo.name}
                           </a>
                         ) : (
-                          <span className="text-sm font-semibold text-[#DEE1F8]">
+                          <span className="text-sm font-semibold text-[#111111]">
                             {repo.name}
                           </span>
                         );
                       })()}
-                      <span className="inline-flex items-center gap-1 font-mono text-xs text-[#E6C58D]">
+                      <span className="inline-flex items-center gap-1 font-mono text-xs text-[#B45309]">
                         <Star size={12} /> {repo.stars}
                       </span>
                     </div>
                     {repo.description && (
-                      <p className="mt-1 line-clamp-2 text-xs text-[#C2C5DB]">
+                      <p className="mt-1 line-clamp-2 text-xs text-[#5F5F5F]">
                         {repo.description}
                       </p>
                     )}
-                    <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-[#8C90A4]">
+                    <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-[#7B7B7B]">
                       <span>{repo.language || "Mixed"}</span>
                       <span>Updated {formatShortDate(repo.updatedAt.slice(0, 10))}</span>
                     </div>

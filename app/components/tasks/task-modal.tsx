@@ -90,7 +90,7 @@ export default function TaskModal({
         <div>
           <label
             htmlFor="task-title-input"
-            className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+            className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]"
           >
             Title
           </label>
@@ -105,15 +105,15 @@ export default function TaskModal({
               if (error) setError("");
             }}
             placeholder="e.g., Solve 3 Graph DP problems on LeetCode"
-            className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2.5 text-sm text-[#DEE1F8] outline-none transition focus:border-[#C6B8FF]"
+            className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2.5 text-sm text-[#111111] outline-none transition focus:border-[#111111]"
           />
-          {error && <p className="mt-1 text-xs text-[#FFB4AB]">{error}</p>}
+          {error && <p className="mt-1 text-xs text-[#DC2626]">{error}</p>}
         </div>
 
         <div>
           <label
             htmlFor="task-desc-input"
-            className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+            className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]"
           >
             Description / Context (optional)
           </label>
@@ -124,7 +124,7 @@ export default function TaskModal({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Specific deliverable or definition of done..."
-            className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8] outline-none transition focus:border-[#C6B8FF]"
+            className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-sm text-[#111111] outline-none transition focus:border-[#111111]"
           />
         </div>
 
@@ -132,7 +132,7 @@ export default function TaskModal({
           <div>
             <label
               htmlFor="task-category-select"
-              className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+              className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]"
             >
               Category
             </label>
@@ -140,7 +140,7 @@ export default function TaskModal({
               id="task-category-select"
               value={category}
               onChange={(e) => setCategory(e.target.value as TaskCategory)}
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2.5 text-sm text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111]"
             >
               {TASK_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -153,7 +153,7 @@ export default function TaskModal({
           <div>
             <label
               htmlFor="task-priority-select"
-              className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+              className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]"
             >
               Priority
             </label>
@@ -161,7 +161,7 @@ export default function TaskModal({
               id="task-priority-select"
               value={priority}
               onChange={(e) => setPriority(e.target.value as TaskPriority)}
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2.5 text-sm text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111]"
             >
               <option value="High">High</option>
               <option value="Medium">Medium</option>
@@ -174,7 +174,7 @@ export default function TaskModal({
           <div>
             <label
               htmlFor="task-due-input"
-              className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+              className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]"
             >
               Due Date
             </label>
@@ -183,14 +183,14 @@ export default function TaskModal({
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2.5 font-mono text-xs text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2.5 font-mono text-xs text-[#111111] outline-none focus:border-[#111111]"
             />
           </div>
 
           <div>
             <label
               htmlFor="task-scope-select"
-              className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+              className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]"
             >
               Timeframe
             </label>
@@ -198,7 +198,7 @@ export default function TaskModal({
               id="task-scope-select"
               value={scope}
               onChange={(e) => setScope(e.target.value as TaskScope)}
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2.5 text-sm text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111]"
             >
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
@@ -211,7 +211,7 @@ export default function TaskModal({
           <div>
             <label
               htmlFor="task-goal-select"
-              className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+              className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]"
             >
               Link to Goal
             </label>
@@ -219,7 +219,7 @@ export default function TaskModal({
               id="task-goal-select"
               value={goalId}
               onChange={(e) => setGoalId(e.target.value)}
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2.5 text-xs text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2.5 text-xs text-[#111111] outline-none focus:border-[#111111]"
             >
               <option value="">None</option>
               {state.goals.map((g) => (
@@ -233,7 +233,7 @@ export default function TaskModal({
           <div>
             <label
               htmlFor="task-project-select"
-              className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+              className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]"
             >
               Link to Project
             </label>
@@ -241,7 +241,7 @@ export default function TaskModal({
               id="task-project-select"
               value={projectId}
               onChange={(e) => setProjectId(e.target.value)}
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2.5 text-xs text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2.5 text-xs text-[#111111] outline-none focus:border-[#111111]"
             >
               <option value="">None</option>
               {state.projects.map((p) => (
@@ -257,13 +257,13 @@ export default function TaskModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full bg-[#25293A] px-5 py-2 text-xs font-semibold text-[#DEE1F8] transition hover:bg-[#303445]"
+            className="rounded-full bg-[#F1F1EE] px-5 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#E5E5E0]"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-full bg-[#C6B8FF] px-6 py-2 text-xs font-bold text-[#1D0E4D] transition hover:bg-[#DDD4FF]"
+            className="rounded-full bg-[#111111] px-6 py-2 text-xs font-bold text-[#FFFFFF] transition hover:bg-[#2A2A2A]"
           >
             {editingTask ? "Save Changes" : "Create Task"}
           </button>

@@ -184,12 +184,15 @@ function LoginContent() {
       <div className="glass-card p-7 md:p-8">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#C6B8FF] font-display text-lg font-bold text-[#1D0E4D]">
-              A
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111111] text-[#FFFFFF]">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3L20 19H16.2L12 10.4L7.8 19H4L12 3Z" fill="currentColor" />
+                <circle cx="12" cy="17.5" r="2" fill="currentColor" />
+              </svg>
             </span>
             <div>
-              <p className="text-sm font-semibold text-[#DEE1F8]">AKSHAT OS</p>
-              <p className="text-xs text-[#C2C5DB]">
+              <p className="text-sm font-semibold text-[#111111]">AKSHAT OS</p>
+              <p className="text-xs text-[#5F5F5F]">
                 Email Authentication & Cloud Sync
               </p>
             </div>
@@ -197,38 +200,38 @@ function LoginContent() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1 rounded-full bg-[#25293A] px-3 py-1.5 text-xs text-[#DEE1F8] hover:bg-[#303445]"
+            className="inline-flex items-center gap-1 rounded-full bg-[#F1F1EE] px-3 py-1.5 text-xs text-[#111111] hover:bg-[#E5E5E0]"
           >
             <ArrowLeft size={14} /> Command Center
           </Link>
         </div>
 
-        <h1 className="font-display text-3xl font-semibold text-[#DEE1F8]">
+        <h1 className="font-display text-3xl font-semibold text-[#111111]">
           {userEmail ? "Account Connected" : "Sign In with Email"}
         </h1>
-        <p className="mt-2 text-xs leading-6 text-[#C2C5DB]">
+        <p className="mt-2 text-xs leading-6 text-[#5F5F5F]">
           Your AKSHAT OS records are isolated with Row Level Security (
-          <code className="font-mono text-[#DDD4FF]">auth.uid() = user_id</code>
+          <code className="font-mono text-[#111111]">auth.uid() = user_id</code>
           ). Only your signed-in account can read or update your data.
         </p>
 
         {statusMsg && (
-          <div className="mt-4 rounded-xl border border-[#DDD4FF]/40 bg-[#003D5E]/45 px-4 py-2.5 text-xs text-[#CCE5FF]">
+          <div className="mt-4 rounded-xl border border-[#111111]/40 bg-[#E8EFF7]/45 px-4 py-2.5 text-xs text-[#1E3A5F]">
             {statusMsg}
           </div>
         )}
 
         {errorMsg && (
-          <div className="mt-4 rounded-xl border border-[#FFB4AB]/40 bg-[#93000A]/35 px-4 py-2.5 text-xs text-[#FFDAD6]">
+          <div className="mt-4 rounded-xl border border-[#DC2626]/40 bg-[#FEE2E2]/35 px-4 py-2.5 text-xs text-[#991B1B]">
             {errorMsg}
           </div>
         )}
 
         {!configured ? (
           <div className="mt-6 space-y-4">
-            <div className="rounded-2xl border border-[#FFB4AB]/40 bg-[#93000A]/30 p-4 text-xs leading-6 text-[#FFDAD6]">
-              <p className="mb-1.5 flex items-center gap-2 font-semibold text-[#DEE1F8]">
-                <Cloud size={15} className="text-[#DDD4FF]" />
+            <div className="rounded-2xl border border-[#DC2626]/40 bg-[#FEE2E2]/30 p-4 text-xs leading-6 text-[#991B1B]">
+              <p className="mb-1.5 flex items-center gap-2 font-semibold text-[#111111]">
+                <Cloud size={15} className="text-[#111111]" />
                 Authentication Service Not Configured
               </p>
               <p>
@@ -245,10 +248,10 @@ function LoginContent() {
           <div className="mt-6 space-y-4">
             <div className="glass-subcard flex items-center justify-between p-4">
               <div>
-                <p className="text-xs text-[#8C90A4]">Signed in as</p>
-                <p className="font-mono text-sm text-[#DDD4FF]">{userEmail}</p>
+                <p className="text-xs text-[#7B7B7B]">Signed in as</p>
+                <p className="font-mono text-sm text-[#111111]">{userEmail}</p>
               </div>
-              <ShieldCheck size={20} className="text-[#DDD4FF]" />
+              <ShieldCheck size={20} className="text-[#111111]" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -256,7 +259,7 @@ function LoginContent() {
                 type="button"
                 disabled={loading}
                 onClick={handlePush}
-                className="rounded-full bg-[#C6B8FF] px-4 py-2.5 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+                className="rounded-full bg-[#111111] px-4 py-2.5 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
               >
                 Push Local → Cloud
               </button>
@@ -264,7 +267,7 @@ function LoginContent() {
                 type="button"
                 disabled={loading}
                 onClick={handlePull}
-                className="rounded-full border border-[#424658]/70 bg-[#25293A] px-4 py-2.5 text-xs font-semibold text-[#DEE1F8] hover:bg-[#303445]"
+                className="rounded-full border border-[#D4D4CE]/70 bg-[#F1F1EE] px-4 py-2.5 text-xs font-semibold text-[#111111] hover:bg-[#E5E5E0]"
               >
                 Pull Cloud → Local
               </button>
@@ -272,7 +275,7 @@ function LoginContent() {
 
             <Link
               href="/"
-              className="inline-flex w-full items-center justify-center rounded-full bg-[#003D5E] px-4 py-2.5 text-xs font-semibold text-[#CCE5FF] hover:bg-[#004e78]"
+              className="inline-flex w-full items-center justify-center rounded-full bg-[#E8EFF7] px-4 py-2.5 text-xs font-semibold text-[#1E3A5F] hover:bg-[#DCE7F3]"
             >
               Open Dashboard
             </Link>
@@ -280,14 +283,14 @@ function LoginContent() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#FFB4AB]/40 bg-[#93000A]/25 px-4 py-2 text-xs font-semibold text-[#FFDAD6]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#DC2626]/40 bg-[#FEE2E2]/25 px-4 py-2 text-xs font-semibold text-[#991B1B]"
             >
               <LogOut size={14} /> Sign Out
             </button>
           </div>
         ) : (
           <div className="mt-6 space-y-4">
-            <div className="grid grid-cols-3 gap-1.5 rounded-full border border-[#424658]/60 bg-[#171B2B]/80 p-1">
+            <div className="grid grid-cols-3 gap-1.5 rounded-full border border-[#D4D4CE]/60 bg-[#F5F5F2]/80 p-1">
               {(
                 [
                   { id: "signin", label: "Sign In" },
@@ -305,8 +308,8 @@ function LoginContent() {
                   }}
                   className={`rounded-full py-1.5 text-xs font-semibold transition ${
                     mode === tab.id
-                      ? "bg-[#C6B8FF] text-[#1D0E4D]"
-                      : "text-[#C2C5DB] hover:text-[#DEE1F8]"
+                      ? "bg-[#111111] text-[#FFFFFF]"
+                      : "text-[#5F5F5F] hover:text-[#111111]"
                   }`}
                 >
                   {tab.label}
@@ -318,14 +321,14 @@ function LoginContent() {
               <div>
                 <label
                   htmlFor="login-email"
-                  className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+                  className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]"
                 >
                   Email Address
                 </label>
                 <div className="relative">
                   <Mail
                     size={15}
-                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C90A4]"
+                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#7B7B7B]"
                   />
                   <input
                     id="login-email"
@@ -334,7 +337,7 @@ function LoginContent() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] py-2.5 pr-4 pl-10 text-sm text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+                    className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] py-2.5 pr-4 pl-10 text-sm text-[#111111] outline-none focus:border-[#111111]"
                   />
                 </div>
               </div>
@@ -343,14 +346,14 @@ function LoginContent() {
                 <div>
                   <label
                     htmlFor="login-password"
-                    className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]"
+                    className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]"
                   >
                     Password
                   </label>
                   <div className="relative">
                     <KeyRound
                       size={15}
-                      className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C90A4]"
+                      className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#7B7B7B]"
                     />
                     <input
                       id="login-password"
@@ -360,25 +363,27 @@ function LoginContent() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="At least 6 characters"
-                      className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] py-2.5 pr-4 pl-10 text-sm text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+                      className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] py-2.5 pr-4 pl-10 text-sm text-[#111111] outline-none focus:border-[#111111]"
                     />
                   </div>
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="inline-flex w-full items-center justify-center rounded-full bg-[#C6B8FF] px-5 py-2.5 text-sm font-bold text-[#1D0E4D] transition hover:bg-[#DDD4FF] disabled:opacity-60"
-              >
-                {loading
-                  ? "Please wait..."
-                  : mode === "signin"
-                    ? "Sign In"
-                    : mode === "signup"
-                      ? "Create Account"
-                      : "Send Magic Link"}
-              </button>
+              <div className="rainbow-cta w-full">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex w-full items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition hover:-translate-y-px hover:bg-[#2A2A2A] disabled:opacity-60"
+                >
+                  {loading
+                    ? "Please wait..."
+                    : mode === "signin"
+                      ? "Sign In"
+                      : mode === "signup"
+                        ? "Create Account"
+                        : "Send Magic Link"}
+                </button>
+              </div>
             </form>
           </div>
         )}

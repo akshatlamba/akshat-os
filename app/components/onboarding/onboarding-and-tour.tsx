@@ -199,21 +199,21 @@ function SetupDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-setup-title"
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-[#090D1D]/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-[#111111]/35 p-4 backdrop-blur-md"
     >
       <div className="glass-card max-h-[90vh] w-full max-w-xl overflow-y-auto p-6 md:p-7">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#DDD4FF]">
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#111111]">
               <Sparkles size={13} /> Welcome Setup (Optional)
             </p>
             <h2
               id="onboarding-setup-title"
-              className="mt-1 font-display text-2xl font-semibold text-[#DEE1F8]"
+              className="mt-1 font-display text-2xl font-semibold text-[#111111]"
             >
               Personalize your workspace
             </h2>
-            <p className="mt-1 text-xs leading-5 text-[#C2C5DB]">
+            <p className="mt-1 text-xs leading-5 text-[#5F5F5F]">
               Answer what you like or skip anytime—your workspace starts completely
               clean and private to your account.
             </p>
@@ -222,7 +222,7 @@ function SetupDialog({
             type="button"
             onClick={() => finishSetup(true)}
             aria-label="Skip initial setup"
-            className="rounded-full p-1.5 text-[#8C90A4] hover:bg-[#25293A] hover:text-[#DEE1F8]"
+            className="rounded-full p-1.5 text-[#7B7B7B] hover:bg-[#F1F1EE] hover:text-[#111111]"
           >
             <X size={16} />
           </button>
@@ -239,7 +239,7 @@ function SetupDialog({
             <div>
               <label
                 htmlFor="setup-name"
-                className="mb-1 block text-xs font-semibold text-[#C2C5DB]"
+                className="mb-1 block text-xs font-semibold text-[#5F5F5F]"
               >
                 Your Name
               </label>
@@ -248,13 +248,13 @@ function SetupDialog({
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="How should we greet you?"
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 text-xs text-[#111111] outline-none focus:border-[#111111]"
               />
             </div>
             <div>
               <label
                 htmlFor="setup-github"
-                className="mb-1 block text-xs font-semibold text-[#C2C5DB]"
+                className="mb-1 block text-xs font-semibold text-[#5F5F5F]"
               >
                 GitHub Username (optional)
               </label>
@@ -263,13 +263,13 @@ function SetupDialog({
                 value={githubHandle}
                 onChange={(e) => setGithubHandle(e.target.value)}
                 placeholder="e.g., octocat"
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 font-mono text-xs text-[#111111] outline-none focus:border-[#111111]"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]">
               Main Goals (optional)
             </label>
             <div className="space-y-2">
@@ -287,7 +287,7 @@ function SetupDialog({
                       ? "Goal 1 (e.g., Land software internship)"
                       : "Goal 2 (e.g., Ship 5 portfolio projects)"
                   }
-                  className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8] outline-none focus:border-[#C6B8FF]"
+                  className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 text-xs text-[#111111] outline-none focus:border-[#111111]"
                 />
               ))}
             </div>
@@ -295,14 +295,14 @@ function SetupDialog({
 
           <div>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#C2C5DB]">
+              <span className="text-xs font-semibold text-[#5F5F5F]">
                 Sections You Want
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedSections([...ALL_SECTION_HREFS])}
-                  className="text-[11px] font-semibold text-[#DDD4FF] hover:underline"
+                  className="text-[11px] font-semibold text-[#111111] hover:underline"
                 >
                   Select all
                 </button>
@@ -320,7 +320,7 @@ function SetupDialog({
                       "/settings",
                     ])
                   }
-                  className="text-[11px] text-[#C2C5DB] hover:underline"
+                  className="text-[11px] text-[#5F5F5F] hover:underline"
                 >
                   Essentials
                 </button>
@@ -337,8 +337,8 @@ function SetupDialog({
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                       active
-                        ? "bg-[#C6B8FF] text-[#1D0E4D]"
-                        : "border border-[#424658]/60 bg-[#25293A] text-[#C2C5DB] hover:text-[#DEE1F8]"
+                        ? "bg-[#111111] text-[#FFFFFF]"
+                        : "border border-[#D4D4CE]/60 bg-[#F1F1EE] text-[#5F5F5F] hover:text-[#111111]"
                     }`}
                   >
                     {active && <CheckCircle2 size={12} />}
@@ -349,17 +349,17 @@ function SetupDialog({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#424658]/40 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D4D4CE]/40 pt-4">
             <button
               type="button"
               onClick={() => finishSetup(true)}
-              className="rounded-full border border-[#424658]/70 bg-[#25293A] px-4 py-2 text-xs font-semibold text-[#C2C5DB] hover:text-[#DEE1F8]"
+              className="rounded-full border border-[#D4D4CE]/70 bg-[#F1F1EE] px-4 py-2 text-xs font-semibold text-[#5F5F5F] hover:text-[#111111]"
             >
               Skip Setup
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
             >
               Save & Start Guided Tour <ArrowRight size={14} />
             </button>
@@ -442,22 +442,22 @@ function GuidedTourDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="guided-tour-title"
-      className="fixed inset-0 z-[90] flex items-end justify-center bg-[#090D1D]/70 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111111]/35 p-4 backdrop-blur-sm sm:items-center"
     >
       <div className="glass-card w-full max-w-lg p-6">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#C6B8FF]/20 text-[#DDD4FF] ring-1 ring-[#C6B8FF]/40">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#111111]/20 text-[#111111] ring-1 ring-[#111111]/40">
               <StepIcon size={18} />
             </span>
             <div>
-              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#8FCBFF]">
+              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#3B76B8]">
                 <Compass size={12} /> Guided Tour · Step {tourIndex + 1} of{" "}
                 {TOUR_STEPS.length}
               </p>
               <h2
                 id="guided-tour-title"
-                className="font-display text-2xl font-semibold text-[#DEE1F8]"
+                className="font-display text-2xl font-semibold text-[#111111]"
               >
                 {step.title}
               </h2>
@@ -468,19 +468,19 @@ function GuidedTourDialog({
             type="button"
             onClick={completeOrSkipTour}
             aria-label="Skip guided tour"
-            className="rounded-full p-1.5 text-[#8C90A4] hover:bg-[#25293A] hover:text-[#DEE1F8]"
+            className="rounded-full p-1.5 text-[#7B7B7B] hover:bg-[#F1F1EE] hover:text-[#111111]"
           >
             <X size={16} />
           </button>
         </div>
 
         <div className="space-y-3">
-          <p className="text-xs leading-6 text-[#DEE1F8]">{step.whatItDoes}</p>
+          <p className="text-xs leading-6 text-[#111111]">{step.whatItDoes}</p>
           <div className="glass-subcard p-3.5">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[#DDD4FF]">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#111111]">
               What to do first
             </p>
-            <p className="mt-1 text-xs leading-5 text-[#C2C5DB]">
+            <p className="mt-1 text-xs leading-5 text-[#5F5F5F]">
               {step.firstAction}
             </p>
           </div>
@@ -496,8 +496,8 @@ function GuidedTourDialog({
                 onClick={() => goToTourStep(idx)}
                 className={`h-2 rounded-full transition-all ${
                   idx === tourIndex
-                    ? "w-6 bg-[#C6B8FF]"
-                    : "w-2 bg-[#424658] hover:bg-[#8C90A4]"
+                    ? "w-6 bg-[#111111]"
+                    : "w-2 bg-[#D4D4CE] hover:bg-[#7B7B7B]"
                 }`}
               />
             ))}
@@ -506,17 +506,17 @@ function GuidedTourDialog({
           <button
             type="button"
             onClick={() => router.push(step.href)}
-            className="text-xs font-semibold text-[#8FCBFF] hover:underline"
+            className="text-xs font-semibold text-[#3B76B8] hover:underline"
           >
             Preview {step.sectionLabel} →
           </button>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#424658]/40 pt-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#D4D4CE]/40 pt-4">
           <button
             type="button"
             onClick={completeOrSkipTour}
-            className="rounded-full px-3 py-1.5 text-xs font-semibold text-[#C2C5DB] hover:bg-[#25293A] hover:text-[#DEE1F8]"
+            className="rounded-full px-3 py-1.5 text-xs font-semibold text-[#5F5F5F] hover:bg-[#F1F1EE] hover:text-[#111111]"
           >
             Skip
           </button>
@@ -526,7 +526,7 @@ function GuidedTourDialog({
               type="button"
               disabled={isFirst}
               onClick={() => goToTourStep(tourIndex - 1)}
-              className="inline-flex items-center gap-1 rounded-full border border-[#424658]/70 bg-[#25293A] px-4 py-1.5 text-xs font-semibold text-[#DEE1F8] hover:bg-[#303445] disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-full border border-[#D4D4CE]/70 bg-[#F1F1EE] px-4 py-1.5 text-xs font-semibold text-[#111111] hover:bg-[#E5E5E0] disabled:opacity-40"
             >
               <ArrowLeft size={13} /> Back
             </button>
@@ -539,7 +539,7 @@ function GuidedTourDialog({
                   goToTourStep(tourIndex + 1);
                 }
               }}
-              className="inline-flex items-center gap-1 rounded-full bg-[#C6B8FF] px-5 py-1.5 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+              className="inline-flex items-center gap-1 rounded-full bg-[#111111] px-5 py-1.5 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
             >
               {isLast ? "Finish Tour" : "Next"} <ArrowRight size={13} />
             </button>

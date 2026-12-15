@@ -35,20 +35,20 @@ function MorphNavItem({
       title={expanded ? undefined : item.label}
       aria-label={item.label}
       aria-current={active ? "page" : undefined}
-      className={`group flex h-[34px] w-full items-center overflow-hidden rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6B8FF] ${
+      className={`group flex h-[34px] w-full items-center overflow-hidden rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
         active
           ? expanded
-            ? "border border-[#C6B8FF]/30 bg-[#C6B8FF]/16 text-[#DDD4FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_20px_rgba(198,184,255,0.12)]"
-            : "text-[#1D0E4D]"
-          : "border border-transparent text-[#C2C5DB] hover:bg-white/[0.08] hover:text-[#DEE1F8] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+            ? "border border-[#111111]/14 bg-[#111111]/[0.07] text-[#111111] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]"
+            : "text-white"
+          : "border border-transparent text-[#5F5F5F] hover:bg-[#111111]/[0.06] hover:text-[#111111]"
       }`}
     >
       {/* Icon slot stays locked at identical X/Y across collapsed & expanded */}
       <span
         className={`flex h-[34px] w-[36px] shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
           active
-            ? "bg-[#C6B8FF] text-[#1D0E4D] shadow-[0_0_18px_rgba(198,184,255,0.45),inset_0_1px_0_rgba(255,255,255,0.45)]"
-            : "text-[#C2C5DB] group-hover:text-[#DDD4FF]"
+            ? "bg-[#111111] text-white shadow-[0_4px_14px_rgba(17,17,17,0.22)]"
+            : "text-[#5F5F5F] group-hover:text-[#111111]"
         }`}
       >
         <Icon size={16} strokeWidth={active ? 2.1 : 1.75} />
@@ -57,7 +57,7 @@ function MorphNavItem({
       {/* Label fades in slightly after width opens, and fades out fast on collapse */}
       <span
         className={`ml-2.5 whitespace-nowrap pr-3 text-xs transition-all ${
-          active ? "font-semibold text-[#DDD4FF]" : "font-medium"
+          active ? "font-semibold text-[#111111]" : "font-medium"
         } ${
           expanded
             ? "translate-x-0 opacity-100 delay-75 duration-200"
@@ -82,13 +82,13 @@ function GroupHeaderSlot({
       {/* Collapsed hairline divider */}
       <span
         aria-hidden="true"
-        className={`absolute left-1.5 h-px w-6 bg-[rgba(220,210,255,0.16)] transition-opacity duration-150 ${
+        className={`absolute left-1.5 h-px w-6 bg-[rgba(17,17,17,0.12)] transition-opacity duration-150 ${
           expanded ? "opacity-0" : "opacity-100 delay-75"
         }`}
       />
       {/* Expanded micro-heading in the exact same 16px vertical slot (zero jump!) */}
       <span
-        className={`whitespace-nowrap px-2 text-[10px] font-semibold tracking-wider text-[#A8ADBE] transition-all motion-reduce:transition-none ${
+        className={`whitespace-nowrap px-2 text-[10px] font-semibold tracking-wider text-[#8A8A86] transition-all motion-reduce:transition-none ${
           expanded
             ? "translate-x-0 opacity-100 delay-75 duration-200"
             : "-translate-x-1.5 opacity-0 delay-0 duration-100"
@@ -209,7 +209,7 @@ export default function Sidebar({
         {/* Specular top-edge reflection */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-white/25 via-white/15 to-transparent"
+          className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-white/80 via-white/40 to-transparent"
         />
 
         {/* Top Brand + Collapse Control (Pinned height, zero jump) */}
@@ -225,7 +225,7 @@ export default function Sidebar({
                   : "Expand AKSHAT OS Sidebar"
               }
               title={isExpanded ? "Collapse Sidebar" : "Expand AKSHAT OS Sidebar"}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C6B8FF] text-[#1D0E4D] shadow-[0_0_18px_rgba(198,184,255,0.42),inset_0_1px_0_rgba(255,255,255,0.45)] transition-transform duration-200 hover:scale-105 hover:bg-[#DDD4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDD4FF]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#111111] text-white shadow-[0_4px_14px_rgba(17,17,17,0.22)] transition-transform duration-200 hover:scale-105 hover:bg-[#2A2A2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 3L20 19H16.2L12 10.4L7.8 19H4L12 3Z" fill="currentColor" />
@@ -240,10 +240,10 @@ export default function Sidebar({
                   : "-translate-x-2 pointer-events-none opacity-0 delay-0 duration-100"
               }`}
             >
-              <p className="text-[13px] font-semibold tracking-wide text-[#DEE1F8]">
+              <p className="text-[13px] font-semibold tracking-wide text-[#111111]">
                 AKSHAT OS
               </p>
-              <p className="font-mono text-[10px] text-[#C2C5DB]">
+              <p className="font-mono text-[10px] text-[#7B7B7B]">
                 Command Center
               </p>
             </div>
@@ -254,7 +254,7 @@ export default function Sidebar({
             onClick={handleToggleExpanded}
             tabIndex={isExpanded ? 0 : -1}
             aria-label="Collapse sidebar"
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-[#C2C5DB] transition-all hover:bg-white/[0.12] hover:text-[#DDD4FF] ${
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#111111]/12 bg-[#111111]/[0.05] text-[#5F5F5F] transition-all hover:bg-[#111111]/[0.1] hover:text-[#111111] ${
               isExpanded
                 ? "scale-100 opacity-100 delay-100 duration-200"
                 : "pointer-events-none scale-75 opacity-0 delay-0 duration-100"
@@ -315,13 +315,13 @@ export default function Sidebar({
         </nav>
 
         {/* Bottom Profile Row */}
-        <div className="relative z-10 border-t border-white/10 pt-2">
+        <div className="relative z-10 border-t border-[#111111]/10 pt-2">
           <Link
             href="/settings"
             title={isExpanded ? undefined : `${userName} — Settings`}
-            className="group flex h-9 w-full items-center overflow-hidden rounded-full transition-colors duration-150 hover:bg-white/[0.07]"
+            className="group flex h-9 w-full items-center overflow-hidden rounded-full transition-colors duration-150 hover:bg-[#111111]/[0.06]"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#003D5E] font-display text-xs font-bold text-[#CCE5FF] ring-2 ring-[#C6B8FF]/45 transition group-hover:ring-[#DDD4FF]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#111111] font-display text-xs font-bold text-white ring-2 ring-[#111111]/15 transition group-hover:ring-[#111111]/40">
               {userInitial}
             </span>
             <div
@@ -331,10 +331,10 @@ export default function Sidebar({
                   : "-translate-x-2 pointer-events-none opacity-0 delay-0 duration-100"
               }`}
             >
-              <p className="truncate text-xs font-semibold text-[#DEE1F8]">
+              <p className="truncate text-xs font-semibold text-[#111111]">
                 {userName}
               </p>
-              <p className="truncate text-[10px] text-[#C2C5DB]">
+              <p className="truncate text-[10px] text-[#7B7B7B]">
                 {state.settings.subtitle}
               </p>
             </div>
@@ -356,8 +356,8 @@ export default function Sidebar({
               href={item.href}
               className={`flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                 active
-                  ? "bg-[#C6B8FF] text-[#1D0E4D]"
-                  : "text-[#C2C5DB] hover:text-[#DDD4FF]"
+                  ? "bg-[#111111] text-white"
+                  : "text-[#5F5F5F] hover:text-[#111111]"
               }`}
             >
               <Icon size={18} />
@@ -370,7 +370,7 @@ export default function Sidebar({
           type="button"
           onClick={onOpenMobileDrawer}
           aria-expanded={mobileDrawerOpen}
-          className="flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full px-3 py-1 text-[11px] font-semibold text-[#C2C5DB] transition hover:text-[#DDD4FF]"
+          className="flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full px-3 py-1 text-[11px] font-semibold text-[#5F5F5F] transition hover:text-[#111111]"
         >
           <AppsIcon />
           <span>More</span>
@@ -380,7 +380,7 @@ export default function Sidebar({
       {/* Mobile Click-to-Expand Navigation Drawer */}
       {mobileDrawerOpen && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#090D1D]/80 p-4 backdrop-blur-md md:hidden"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111111]/35 p-4 backdrop-blur-md md:hidden"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               onCloseMobileDrawer();
@@ -391,17 +391,17 @@ export default function Sidebar({
             role="dialog"
             aria-modal="true"
             aria-label="All Sections"
-            className="smoked-glass-sidebar max-h-[85vh] w-full max-w-xs overflow-y-auto rounded-[24px] p-5 text-[#DEE1F8] backdrop-blur-[28px] backdrop-saturate-[140%]"
+            className="smoked-glass-sidebar max-h-[85vh] w-full max-w-xs overflow-y-auto rounded-[24px] p-5 text-[#111111] backdrop-blur-[28px] backdrop-saturate-[140%]"
           >
-            <div className="mb-4 flex items-center justify-between border-b border-[rgba(220,210,255,0.14)] pb-3">
+            <div className="mb-4 flex items-center justify-between border-b border-[#111111]/10 pb-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C6B8FF] text-[#1D0E4D]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111111] text-white">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M12 3L20 19H16.2L12 10.4L7.8 19H4L12 3Z" fill="currentColor" />
                     <circle cx="12" cy="17.5" r="2" fill="currentColor" />
                   </svg>
                 </span>
-                <h2 className="text-sm font-semibold tracking-wide text-[#DEE1F8]">
+                <h2 className="text-sm font-semibold tracking-wide text-[#111111]">
                   AKSHAT OS
                 </h2>
               </div>
@@ -409,7 +409,7 @@ export default function Sidebar({
                 type="button"
                 onClick={onCloseMobileDrawer}
                 aria-label="Close navigation menu"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#25293A] text-[#C2C5DB] hover:text-[#DDD4FF]"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F1EE] text-[#5F5F5F] hover:text-[#111111]"
               >
                 <X size={16} />
               </button>
@@ -426,8 +426,8 @@ export default function Sidebar({
                     onClick={onCloseMobileDrawer}
                     className={`flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
                       active
-                        ? "border border-[#C6B8FF]/35 bg-[#C6B8FF]/20 font-semibold text-[#DDD4FF]"
-                        : "text-[#DEE1F8] hover:bg-[#25293A]"
+                        ? "bg-[#111111] font-semibold text-white"
+                        : "text-[#3A3A3A] hover:bg-[#111111]/[0.06] hover:text-[#111111]"
                     }`}
                   >
                     <Icon size={17} />

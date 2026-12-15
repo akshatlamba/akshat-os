@@ -1,37 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --background: #0f1322;
-  --foreground: #dee1f8;
+  --background: #f7f7f5;
+  --foreground: #111111;
 
-  --primary: #ddd4ff;
-  --primary-container: #c6b8ff;
-  --on-primary: #1d0e4d;
+  --primary: #111111;
+  --primary-container: #111111;
+  --on-primary: #ffffff;
 
-  --surface: #202333;
-  --surface-dim: #090d1d;
-  --surface-low: #171b2b;
-  --surface-high: #25293a;
-  --surface-highest: #303445;
+  --surface: #ffffff;
+  --surface-dim: #efefe9;
+  --surface-low: #f7f7f5;
+  --surface-high: #ededeb;
+  --surface-highest: #e4e4e0;
 
-  --secondary: #8fcbff;
-  --secondary-container: #003d5e;
-  --on-secondary-container: #cce5ff;
+  --secondary: #3b76b8;
+  --secondary-container: #e8eff7;
+  --on-secondary-container: #1e3a5f;
 
-  --tertiary: #e6c58d;
-  --tertiary-container: #4a360a;
-  --on-tertiary-container: #ffdea7;
+  --tertiary: #b45309;
+  --tertiary-container: #fef3c7;
+  --on-tertiary-container: #92400e;
 
-  --outline: #8c90a4;
-  --outline-variant: #424658;
-  --on-surface-variant: #c2c5db;
+  --outline: #7b7b7b;
+  --outline-variant: #d4d4ce;
+  --on-surface-variant: #5f5f5f;
 
-  --border: rgba(198, 184, 255, 0.16);
-  --glass: rgba(32, 35, 51, 0.68);
-
-  --dashboard-background: url("/images/background/hero-bg.webp");
+  --border: rgba(17, 17, 17, 0.08);
+  --glass: rgba(255, 255, 253, 0.84);
 }
 
 @theme inline {
@@ -59,12 +57,12 @@
   --color-outline: var(--outline);
   --color-outline-variant: var(--outline-variant);
 
-  --font-sans: var(--font-body), "Raleway", sans-serif;
-  --font-display: var(--font-display), "Playfair Display", serif;
-  --font-headline: var(--font-display), "Playfair Display", serif;
-  --font-title: var(--font-body), "Raleway", sans-serif;
-  --font-body: var(--font-body), "Raleway", sans-serif;
-  --font-label: var(--font-body), "Raleway", sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-headline: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-title: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-label: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-mono), "Spline Sans Mono", monospace;
 }
 
@@ -81,9 +79,9 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-  background: transparent;
+  background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-body), "Raleway", sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -99,91 +97,132 @@ button {
 }
 
 ::selection {
-  background: var(--primary-container);
-  color: #1d0e4d;
+  background: #111111;
+  color: #ffffff;
 }
 
-/* Main cinematic background — PRESERVED EXACTLY */
+/* Monochrome Editorial Artwork Background (public/images/background/hero-bg.jpeg) */
 
 .app-background {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-
-  background-color: #11150a;
-
+  background-color: #f7f7f5;
   background-image:
     linear-gradient(
-      rgba(12, 16, 7, 0.55),
-      rgba(12, 16, 7, 0.70)
+      to bottom,
+      rgba(247, 247, 245, 0.78) 0%,
+      rgba(247, 247, 245, 0.58) 45%,
+      rgba(247, 247, 245, 0.66) 100%
     ),
-    url("/images/background/hero-bg.webp");
-
+    url("/images/background/hero-bg.jpeg");
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
 }
 
-/* Glassmorphism (#202333 dark glass surface + Cosmic Lavender borders) */
+/* Light Frosted Glassmorphism */
 
 .glass-card {
   background: var(--glass);
-  border: 1px solid rgba(66, 70, 88, 0.52);
+  border: 1px solid rgba(17, 17, 17, 0.08);
   border-radius: 24px;
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 10px 30px rgba(17, 17, 17, 0.045);
   transition: border-color 180ms ease, background-color 180ms ease;
 }
 
 .glass-card:hover {
-  border-color: rgba(198, 184, 255, 0.28);
+  border-color: rgba(17, 17, 17, 0.16);
 }
 
 .glass-subcard {
-  background: rgba(37, 41, 58, 0.58);
-  border: 1px solid rgba(66, 70, 88, 0.42);
+  background: rgba(17, 17, 17, 0.03);
+  border: 1px solid rgba(17, 17, 17, 0.07);
   border-radius: 14px;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .glass-subcard:hover {
-  border-color: rgba(198, 184, 255, 0.3);
-  background: rgba(37, 41, 58, 0.78);
+  border-color: rgba(17, 17, 17, 0.16);
+  background: rgba(17, 17, 17, 0.055);
 }
 
-/* Frosted dark glass sidebar (pair with Tailwind backdrop-blur-[28px] backdrop-saturate-[140%]) */
+/* Frosted Alabaster Glass Floating Sidebar */
 
 .smoked-glass-sidebar {
-  background-color: rgba(14, 14, 24, 0.65);
+  background-color: rgba(255, 255, 253, 0.78);
   background-image: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.04) 0%,
-    rgba(255, 255, 255, 0) 45%,
-    rgba(0, 0, 0, 0.08) 100%
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.12) 55%,
+    rgba(17, 17, 17, 0.03) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(17, 17, 17, 0.1);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 24px 60px rgba(0, 0, 0, 0.45),
-    0 4px 16px rgba(0, 0, 0, 0.3);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 24px 60px rgba(17, 17, 17, 0.11),
+    0 4px 16px rgba(17, 17, 17, 0.05);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .smoked-glass-sidebar {
-    background-color: rgba(14, 14, 24, 0.95);
+    background-color: rgba(255, 255, 253, 0.96);
   }
+}
+
+/* Subtle rainbow spectrum underglow matching landing CTA */
+
+.rainbow-cta {
+  position: relative;
+  display: inline-flex;
+  z-index: 1;
+}
+
+.rainbow-cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 10%;
+  right: 10%;
+  bottom: -4px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    #ffcf5a,
+    #7dffa8,
+    #5ad7ff,
+    #9b7bff,
+    #ff6fd8,
+    #ffb36b
+  );
+  filter: blur(8px);
+  opacity: 0.72;
+  transition: opacity 0.25s ease, filter 0.25s ease, bottom 0.25s ease;
+  pointer-events: none;
+}
+
+.rainbow-cta:hover::before {
+  opacity: 0.95;
+  filter: blur(10px);
+  bottom: -6px;
 }
 
 /* Typography */
 
 .font-display {
-  font-family: var(--font-display), "Playfair Display", serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.028em;
 }
 
 .font-headline {
-  font-family: var(--font-display), "Playfair Display", serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.028em;
 }
 
 .font-mono {
@@ -232,10 +271,10 @@ button {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(198, 184, 255, 0.22);
+  background: rgba(17, 17, 17, 0.16);
   border-radius: 20px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(221, 212, 255, 0.42);
+  background: rgba(17, 17, 17, 0.3);
 }

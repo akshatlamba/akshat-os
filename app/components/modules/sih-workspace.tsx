@@ -112,7 +112,7 @@ export default function SihWorkspace() {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
           >
             <Plus size={15} />
             Add SIH Deliverable
@@ -130,10 +130,10 @@ export default function SihWorkspace() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <section className="glass-card p-6 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-[#DEE1F8]">
+            <h2 className="text-lg font-semibold text-[#111111]">
               SIH Execution Checklist
             </h2>
-            <span className="font-mono text-xs text-[#DDD4FF]">{pct}%</span>
+            <span className="font-mono text-xs text-[#111111]">{pct}%</span>
           </div>
           <div className="mb-4">
             <ProgressBar percent={pct} />
@@ -148,7 +148,7 @@ export default function SihWorkspace() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(true)}
-                  className="rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
+                  className="rounded-full bg-[#111111] px-4 py-2 text-xs font-bold text-[#FFFFFF]"
                 >
                   + Add Deliverable
                 </button>
@@ -167,29 +167,29 @@ export default function SihWorkspace() {
                     className="flex min-w-0 flex-1 items-start gap-3 text-left"
                   >
                     {item.completed ? (
-                      <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#DDD4FF]" />
+                      <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#111111]" />
                     ) : (
-                      <Circle size={18} className="mt-0.5 shrink-0 text-[#8C90A4]" />
+                      <Circle size={18} className="mt-0.5 shrink-0 text-[#7B7B7B]" />
                     )}
                     <div className="min-w-0">
                       <p
                         className={`text-sm font-medium ${
                           item.completed
-                            ? "text-[#8C90A4] line-through"
-                            : "text-[#DEE1F8]"
+                            ? "text-[#7B7B7B] line-through"
+                            : "text-[#111111]"
                         }`}
                       >
                         {item.title}
                       </p>
                       {item.notes && (
-                        <p className="mt-1 text-xs text-[#C2C5DB]">{item.notes}</p>
+                        <p className="mt-1 text-xs text-[#5F5F5F]">{item.notes}</p>
                       )}
                       <div className="mt-2 flex flex-wrap gap-2">
-                        <span className="rounded-full bg-[#4A360A] px-2.5 py-0.5 text-[10px] font-semibold text-[#FFDEA7]">
+                        <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[10px] font-semibold text-[#92400E]">
                           {item.category}
                         </span>
                         {item.deadline && (
-                          <span className="font-mono text-[11px] text-[#C2C5DB]">
+                          <span className="font-mono text-[11px] text-[#5F5F5F]">
                             Due {formatShortDate(item.deadline)}
                           </span>
                         )}
@@ -200,7 +200,7 @@ export default function SihWorkspace() {
                     type="button"
                     onClick={() => deleteItem(item.id)}
                     aria-label="Delete deliverable"
-                    className="text-[#8C90A4] hover:text-[#FFB4AB]"
+                    className="text-[#7B7B7B] hover:text-[#DC2626]"
                   >
                     <Trash2 size={15} />
                   </button>
@@ -212,8 +212,8 @@ export default function SihWorkspace() {
 
         <section className="glass-card flex flex-col gap-4 p-6 lg:col-span-5">
           <div className="flex items-center gap-2">
-            <Clock size={17} className="text-[#DDD4FF]" />
-            <h2 className="text-lg font-semibold text-[#DEE1F8]">
+            <Clock size={17} className="text-[#111111]" />
+            <h2 className="text-lg font-semibold text-[#111111]">
               Log SIH Build / Research Session
             </h2>
           </div>
@@ -223,7 +223,7 @@ export default function SihWorkspace() {
               value={studyTitle}
               onChange={(e) => setStudyTitle(e.target.value)}
               placeholder="e.g., Drafted hardware/software architecture & API spec"
-              className="rounded-xl border border-[#424658]/60 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
+              className="rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE] px-3.5 py-2 text-xs text-[#111111]"
             />
             <div className="flex gap-2">
               <input
@@ -232,23 +232,23 @@ export default function SihWorkspace() {
                 min="0.25"
                 value={studyHours}
                 onChange={(e) => setStudyHours(e.target.value)}
-                className="w-24 rounded-xl border border-[#424658]/60 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
+                className="w-24 rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE] px-3 py-2 font-mono text-xs text-[#111111]"
               />
               <button
                 type="submit"
-                className="flex-1 rounded-xl bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
+                className="flex-1 rounded-xl bg-[#111111] px-4 py-2 text-xs font-bold text-[#FFFFFF]"
               >
                 Log SIH Hours
               </button>
             </div>
           </form>
 
-          <div className="border-t border-[#424658]/40 pt-4">
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#C2C5DB]">
+          <div className="border-t border-[#D4D4CE]/40 pt-4">
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5F5F5F]">
               Recent SIH Sessions
             </h3>
             {sihLogs.length === 0 ? (
-              <p className="text-xs text-[#8C90A4]">No sessions logged yet.</p>
+              <p className="text-xs text-[#7B7B7B]">No sessions logged yet.</p>
             ) : (
               <ul className="space-y-2">
                 {sihLogs.slice(0, 6).map((l) => (
@@ -256,8 +256,8 @@ export default function SihWorkspace() {
                     key={l.id}
                     className="glass-subcard flex items-center justify-between px-3 py-2 text-xs"
                   >
-                    <span className="truncate text-[#DEE1F8]">{l.title}</span>
-                    <span className="shrink-0 font-mono text-[#DDD4FF]">
+                    <span className="truncate text-[#111111]">{l.title}</span>
+                    <span className="shrink-0 font-mono text-[#111111]">
                       {l.hours}h · {formatShortDate(l.date)}
                     </span>
                   </li>
@@ -275,7 +275,7 @@ export default function SihWorkspace() {
       >
         <form onSubmit={handleCreate} className="flex flex-col gap-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
               Title
             </label>
             <input
@@ -283,12 +283,12 @@ export default function SihWorkspace() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Shortlist top 3 SIH software problem statements"
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-sm text-[#111111]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Stage
               </label>
               <select
@@ -296,7 +296,7 @@ export default function SihWorkspace() {
                 onChange={(e) =>
                   setCategory(e.target.value as SihPrepItem["category"])
                 }
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 text-xs text-[#111111]"
               >
                 {SIH_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -306,39 +306,39 @@ export default function SihWorkspace() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Deadline
               </label>
               <input
                 type="date"
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 font-mono text-xs text-[#111111]"
               />
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
               Notes
             </label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-xs text-[#111111]"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-full bg-[#25293A] px-4 py-2 text-xs text-[#DEE1F8]"
+              className="rounded-full bg-[#F1F1EE] px-4 py-2 text-xs text-[#111111]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
+              className="rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF]"
             >
               Save
             </button>

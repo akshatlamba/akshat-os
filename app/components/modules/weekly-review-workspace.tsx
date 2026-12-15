@@ -252,23 +252,23 @@ export default function WeeklyReviewWorkspace() {
         title="Weekly Review"
         description="Brutally honest weekly summary generated strictly from your actual recorded execution across every module."
         actions={
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#424658]/60 bg-[#202333]/80 px-3 py-1.5 backdrop-blur-xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#D4D4CE]/60 bg-[#FFFFFF]/80 px-3 py-1.5 backdrop-blur-xl">
             <button
               type="button"
               onClick={() => selectWeek(addDaysIso(weekStart, -7))}
               aria-label="Previous week"
-              className="rounded-full p-1 text-[#C2C5DB] hover:bg-[#25293A] hover:text-[#DEE1F8]"
+              className="rounded-full p-1 text-[#5F5F5F] hover:bg-[#F1F1EE] hover:text-[#111111]"
             >
               <ChevronLeft size={16} />
             </button>
-            <span className="font-mono text-xs text-[#DDD4FF]">
+            <span className="font-mono text-xs text-[#111111]">
               {formatShortDate(weekStart)} – {formatShortDate(weekEnd)}
             </span>
             <button
               type="button"
               onClick={() => selectWeek(addDaysIso(weekStart, 7))}
               aria-label="Next week"
-              className="rounded-full p-1 text-[#C2C5DB] hover:bg-[#25293A] hover:text-[#DEE1F8]"
+              className="rounded-full p-1 text-[#5F5F5F] hover:bg-[#F1F1EE] hover:text-[#111111]"
             >
               <ChevronRight size={16} />
             </button>
@@ -322,51 +322,51 @@ export default function WeeklyReviewWorkspace() {
         {/* Computed Accountability Diagnosis */}
         <article className="glass-card space-y-5 p-6 lg:col-span-5">
           <div>
-            <h2 className="font-display text-2xl font-medium text-[#DEE1F8]">
+            <h2 className="font-display text-2xl font-medium text-[#111111]">
               Truth & Accountability Audit
             </h2>
-            <p className="mt-1 text-xs text-[#C2C5DB]">
+            <p className="mt-1 text-xs text-[#5F5F5F]">
               Where you improved and where discipline slipped this week.
             </p>
           </div>
 
           <div className="space-y-2.5">
             <div className="flex justify-between text-xs">
-              <span className="text-[#C2C5DB]">Habits Maintained</span>
-              <span className="font-mono text-[#DDD4FF]">{metrics.habitPct}%</span>
+              <span className="text-[#5F5F5F]">Habits Maintained</span>
+              <span className="font-mono text-[#111111]">{metrics.habitPct}%</span>
             </div>
             <ProgressBar percent={metrics.habitPct} />
           </div>
 
           <div className="grid grid-cols-2 gap-3 font-mono text-xs">
             <div className="glass-subcard p-3">
-              <p className="text-[#8C90A4]">Goals Completed</p>
-              <p className="mt-1 text-lg text-[#DDD4FF]">
+              <p className="text-[#7B7B7B]">Goals Completed</p>
+              <p className="mt-1 text-lg text-[#111111]">
                 {metrics.goalsCompleted} / {state.goals.length}
               </p>
             </div>
             <div className="glass-subcard p-3">
-              <p className="text-[#8C90A4]">Milestones Done</p>
-              <p className="mt-1 text-lg text-[#8FCBFF]">
+              <p className="text-[#7B7B7B]">Milestones Done</p>
+              <p className="mt-1 text-lg text-[#3B76B8]">
                 {metrics.milestonesCompleted}
               </p>
             </div>
           </div>
 
-          <ul className="space-y-2 border-t border-[#424658]/40 pt-4">
+          <ul className="space-y-2 border-t border-[#D4D4CE]/40 pt-4">
             {diagnostics.map((d, idx) => (
               <li
                 key={idx}
                 className={`flex items-start gap-2.5 rounded-xl px-3.5 py-2.5 text-xs ${
                   d.type === "good"
-                    ? "bg-[#003D5E]/45 text-[#CCE5FF]"
-                    : "bg-[#4A360A]/60 text-[#FFDEA7]"
+                    ? "bg-[#E8EFF7]/45 text-[#1E3A5F]"
+                    : "bg-[#FEF3C7]/60 text-[#92400E]"
                 }`}
               >
                 {d.type === "good" ? (
-                  <TrendingUp size={15} className="mt-0.5 shrink-0 text-[#DDD4FF]" />
+                  <TrendingUp size={15} className="mt-0.5 shrink-0 text-[#111111]" />
                 ) : (
-                  <TrendingDown size={15} className="mt-0.5 shrink-0 text-[#FFB4AB]" />
+                  <TrendingDown size={15} className="mt-0.5 shrink-0 text-[#DC2626]" />
                 )}
                 <span>{d.text}</span>
               </li>
@@ -376,16 +376,16 @@ export default function WeeklyReviewWorkspace() {
 
         {/* Weekly Reflection Form */}
         <article className="glass-card p-6 lg:col-span-7">
-          <h2 className="mb-1 font-display text-2xl font-medium text-[#DEE1F8]">
+          <h2 className="mb-1 font-display text-2xl font-medium text-[#111111]">
             Weekly Reflection Log
           </h2>
-          <p className="mb-5 text-xs text-[#C2C5DB]">
+          <p className="mb-5 text-xs text-[#5F5F5F]">
             Write down concrete wins, exact time leaks, and next week&apos;s non-negotiable focus.
           </p>
 
           <form onSubmit={saveReflection} className="flex flex-col gap-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#DDD4FF]">
+              <label className="mb-1.5 block text-xs font-semibold text-[#111111]">
                 Where I Improved / Real Wins
               </label>
               <textarea
@@ -393,12 +393,12 @@ export default function WeeklyReviewWorkspace() {
                 value={wins}
                 onChange={(e) => setWins(e.target.value)}
                 placeholder="e.g., Solved Graph DP consistently, hit 4 gym sessions, avoided late-night scrolling..."
-                className="w-full rounded-xl border border-[#424658]/60 bg-[#25293A]/70 p-3 text-xs text-[#DEE1F8] outline-none focus:border-[#DDD4FF]"
+                className="w-full rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE]/70 p-3 text-xs text-[#111111] outline-none focus:border-[#111111]"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#FFB4AB]">
+              <label className="mb-1.5 block text-xs font-semibold text-[#DC2626]">
                 Where I Wasted Time / Excuses Made
               </label>
               <textarea
@@ -406,12 +406,12 @@ export default function WeeklyReviewWorkspace() {
                 value={timeWasted}
                 onChange={(e) => setTimeWasted(e.target.value)}
                 placeholder="Be specific: hours lost, skipped workouts, impulse purchases, procrastination triggers..."
-                className="w-full rounded-xl border border-[#424658]/60 bg-[#25293A]/70 p-3 text-xs text-[#DEE1F8] outline-none focus:border-[#DDD4FF]"
+                className="w-full rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE]/70 p-3 text-xs text-[#111111] outline-none focus:border-[#111111]"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#8FCBFF]">
+              <label className="mb-1.5 block text-xs font-semibold text-[#3B76B8]">
                 Next Week&apos;s Top 3 Priorities
               </label>
               <textarea
@@ -419,13 +419,13 @@ export default function WeeklyReviewWorkspace() {
                 value={nextFocus}
                 onChange={(e) => setNextFocus(e.target.value)}
                 placeholder="1. ... 2. ... 3. ..."
-                className="w-full rounded-xl border border-[#424658]/60 bg-[#25293A]/70 p-3 text-xs text-[#DEE1F8] outline-none focus:border-[#DDD4FF]"
+                className="w-full rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE]/70 p-3 text-xs text-[#111111] outline-none focus:border-[#111111]"
               />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div className="flex items-center gap-3">
-                <label className="text-xs font-semibold text-[#C2C5DB]">
+                <label className="text-xs font-semibold text-[#5F5F5F]">
                   Execution Rating ({rating}/10)
                 </label>
                 <input
@@ -434,19 +434,19 @@ export default function WeeklyReviewWorkspace() {
                   max={10}
                   value={rating}
                   onChange={(e) => setRating(Number(e.target.value))}
-                  className="accent-[#C6B8FF]"
+                  className="accent-[#111111]"
                 />
               </div>
 
               <div className="flex items-center gap-3">
                 {savedNotice && (
-                  <span className="font-mono text-xs text-[#DDD4FF]">
+                  <span className="font-mono text-xs text-[#111111]">
                     Saved!
                   </span>
                 )}
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
                 >
                   <Save size={14} /> Save Review
                 </button>

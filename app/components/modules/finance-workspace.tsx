@@ -166,14 +166,14 @@ export default function FinanceWorkspace() {
             <button
               type="button"
               onClick={() => setGoalModal(true)}
-              className="rounded-full border border-[#424658]/60 bg-[#25293A] px-4 py-2 text-xs font-semibold text-[#DEE1F8]"
+              className="rounded-full border border-[#D4D4CE]/60 bg-[#F1F1EE] px-4 py-2 text-xs font-semibold text-[#111111]"
             >
               + Savings Goal
             </button>
             <button
               type="button"
               onClick={() => setTxModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
             >
               <Plus size={15} /> Log Expense / Income
             </button>
@@ -204,8 +204,8 @@ export default function FinanceWorkspace() {
       </section>
 
       {unnecessarySpent > 0 && (
-        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-[#FFB4AB]/40 bg-[#93000A]/25 px-5 py-3.5 text-xs text-[#FFDAD6]">
-          <AlertTriangle size={18} className="shrink-0 text-[#FFB4AB]" />
+        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-[#DC2626]/40 bg-[#FEE2E2]/25 px-5 py-3.5 text-xs text-[#991B1B]">
+          <AlertTriangle size={18} className="shrink-0 text-[#DC2626]" />
           <p>
             <strong>Leakage Alert:</strong> You have spent{" "}
             <span className="font-mono font-bold">
@@ -221,7 +221,7 @@ export default function FinanceWorkspace() {
         {/* Category Breakdown */}
         <article className="glass-card space-y-4 p-6 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-[#DEE1F8]">
+            <h2 className="text-lg font-semibold text-[#111111]">
               Category Breakdown & Limits
             </h2>
             <div className="flex items-center gap-2">
@@ -230,7 +230,7 @@ export default function FinanceWorkspace() {
                 value={budgetDraft}
                 onChange={(e) => setBudgetDraft(e.target.value)}
                 aria-label="Monthly budget INR"
-                className="w-24 rounded-lg border border-[#424658]/60 bg-[#25293A] px-2.5 py-1 font-mono text-xs text-[#DEE1F8]"
+                className="w-24 rounded-lg border border-[#D4D4CE]/60 bg-[#F1F1EE] px-2.5 py-1 font-mono text-xs text-[#111111]"
               />
               <button
                 type="button"
@@ -243,7 +243,7 @@ export default function FinanceWorkspace() {
                     },
                   }))
                 }
-                className="rounded-lg bg-[#303445] px-3 py-1 text-xs font-semibold text-[#DDD4FF]"
+                className="rounded-lg bg-[#E5E5E0] px-3 py-1 text-xs font-semibold text-[#111111]"
               >
                 Set Cap
               </button>
@@ -259,10 +259,10 @@ export default function FinanceWorkspace() {
               return (
                 <div key={cat}>
                   <div className="mb-1 flex justify-between text-xs">
-                    <span className={isLeak ? "font-semibold text-[#FFB4AB]" : "text-[#DEE1F8]"}>
+                    <span className={isLeak ? "font-semibold text-[#DC2626]" : "text-[#111111]"}>
                       {cat}
                     </span>
-                    <span className="font-mono text-[#C2C5DB]">
+                    <span className="font-mono text-[#5F5F5F]">
                       {formatInr(spent)} / {formatInr(limit)}
                     </span>
                   </div>
@@ -278,7 +278,7 @@ export default function FinanceWorkspace() {
 
         {/* Savings Goals */}
         <article className="glass-card space-y-4 p-6 lg:col-span-6">
-          <h2 className="text-lg font-semibold text-[#DEE1F8]">Savings Goals</h2>
+          <h2 className="text-lg font-semibold text-[#111111]">Savings Goals</h2>
           {state.savingsGoals.map((goal) => {
             const pct = goal.targetAmount
               ? Math.round((goal.currentAmount / goal.targetAmount) * 100)
@@ -286,10 +286,10 @@ export default function FinanceWorkspace() {
             return (
               <div key={goal.id} className="glass-subcard space-y-2 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#DEE1F8]">
+                  <span className="text-sm font-semibold text-[#111111]">
                     {goal.title}
                   </span>
-                  <span className="font-mono text-xs text-[#DDD4FF]">
+                  <span className="font-mono text-xs text-[#111111]">
                     {formatInr(goal.currentAmount)} / {formatInr(goal.targetAmount)}
                   </span>
                 </div>
@@ -299,14 +299,14 @@ export default function FinanceWorkspace() {
                     <button
                       type="button"
                       onClick={() => adjustSavingsGoal(goal.id, 500)}
-                      className="rounded-full bg-[#003D5E] px-3 py-1 font-mono text-[11px] text-[#CCE5FF]"
+                      className="rounded-full bg-[#E8EFF7] px-3 py-1 font-mono text-[11px] text-[#1E3A5F]"
                     >
                       +₹500
                     </button>
                     <button
                       type="button"
                       onClick={() => adjustSavingsGoal(goal.id, -500)}
-                      className="rounded-full bg-[#303445] px-3 py-1 font-mono text-[11px] text-[#C2C5DB]"
+                      className="rounded-full bg-[#E5E5E0] px-3 py-1 font-mono text-[11px] text-[#5F5F5F]"
                     >
                       -₹500
                     </button>
@@ -322,7 +322,7 @@ export default function FinanceWorkspace() {
                       }))
                     }
                     aria-label="Delete savings goal"
-                    className="text-[#8C90A4] hover:text-[#FFB4AB]"
+                    className="text-[#7B7B7B] hover:text-[#DC2626]"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -335,7 +335,7 @@ export default function FinanceWorkspace() {
 
       {/* Ledger */}
       <article className="glass-card p-6">
-        <h2 className="mb-4 text-lg font-semibold text-[#DEE1F8]">
+        <h2 className="mb-4 text-lg font-semibold text-[#111111]">
           Transaction Ledger
         </h2>
         {state.transactions.length === 0 ? (
@@ -347,7 +347,7 @@ export default function FinanceWorkspace() {
               <button
                 type="button"
                 onClick={() => setTxModal(true)}
-                className="rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
+                className="rounded-full bg-[#111111] px-4 py-2 text-xs font-bold text-[#FFFFFF]"
               >
                 + Log Transaction
               </button>
@@ -362,16 +362,16 @@ export default function FinanceWorkspace() {
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="truncate text-sm font-medium text-[#DEE1F8]">
+                    <p className="truncate text-sm font-medium text-[#111111]">
                       {t.title}
                     </p>
                     {t.unnecessary && (
-                      <span className="rounded-full bg-[#93000A]/80 px-2 py-0.5 text-[10px] font-semibold text-[#FFDAD6]">
+                      <span className="rounded-full bg-[#FEE2E2]/80 px-2 py-0.5 text-[10px] font-semibold text-[#991B1B]">
                         Unnecessary
                       </span>
                     )}
                   </div>
-                  <p className="font-mono text-xs text-[#8C90A4]">
+                  <p className="font-mono text-xs text-[#7B7B7B]">
                     {formatShortDate(t.date)} · {t.category}
                   </p>
                 </div>
@@ -380,10 +380,10 @@ export default function FinanceWorkspace() {
                   <span
                     className={`font-mono text-sm font-semibold tabular-nums ${
                       t.type === "income"
-                        ? "text-[#DDD4FF]"
+                        ? "text-[#111111]"
                         : t.unnecessary
-                          ? "text-[#FFB4AB]"
-                          : "text-[#E6C58D]"
+                          ? "text-[#DC2626]"
+                          : "text-[#B45309]"
                     }`}
                   >
                     {t.type === "income" ? "+" : "-"}
@@ -400,7 +400,7 @@ export default function FinanceWorkspace() {
                       }))
                     }
                     aria-label="Delete transaction"
-                    className="text-[#8C90A4] hover:text-[#FFB4AB]"
+                    className="text-[#7B7B7B] hover:text-[#DC2626]"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -430,8 +430,8 @@ export default function FinanceWorkspace() {
                 }}
                 className={`rounded-xl py-2 text-xs font-bold capitalize ${
                   txType === mode
-                    ? "bg-[#C6B8FF] text-[#1D0E4D]"
-                    : "bg-[#25293A] text-[#C2C5DB]"
+                    ? "bg-[#111111] text-[#FFFFFF]"
+                    : "bg-[#F1F1EE] text-[#5F5F5F]"
                 }`}
               >
                 {mode}
@@ -448,7 +448,7 @@ export default function FinanceWorkspace() {
                 ? "e.g., Mess meal / Oats / Late-night snacks"
                 : "e.g., Monthly allowance / Freelance gig"
             }
-            className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8]"
+            className="rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-sm text-[#111111]"
           />
 
           <div className="grid grid-cols-2 gap-3">
@@ -459,12 +459,12 @@ export default function FinanceWorkspace() {
               value={txAmount}
               onChange={(e) => setTxAmount(e.target.value)}
               placeholder="Amount (₹)"
-              className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
+              className="rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 font-mono text-xs text-[#111111]"
             />
             <select
               value={txCategory}
               onChange={(e) => setTxCategory(e.target.value)}
-              className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
+              className="rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 text-xs text-[#111111]"
             >
               {(txType === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES).map(
                 (c) => (
@@ -480,16 +480,16 @@ export default function FinanceWorkspace() {
             type="date"
             value={txDate || todayIso}
             onChange={(e) => setTxDate(e.target.value)}
-            className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
+            className="rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 font-mono text-xs text-[#111111]"
           />
 
           {txType === "expense" && (
-            <label className="flex items-center gap-2 text-xs text-[#FFB4AB]">
+            <label className="flex items-center gap-2 text-xs text-[#DC2626]">
               <input
                 type="checkbox"
                 checked={txUnnecessary}
                 onChange={(e) => setTxUnnecessary(e.target.checked)}
-                className="rounded border-[#424658] bg-[#25293A] text-[#FFB4AB]"
+                className="rounded border-[#D4D4CE] bg-[#F1F1EE] text-[#DC2626]"
               />
               Flag as unnecessary / impulse spending
             </label>
@@ -497,7 +497,7 @@ export default function FinanceWorkspace() {
 
           <button
             type="submit"
-            className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
+            className="rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF]"
           >
             Save Transaction
           </button>
@@ -515,7 +515,7 @@ export default function FinanceWorkspace() {
             value={sgTitle}
             onChange={(e) => setSgTitle(e.target.value)}
             placeholder="Goal title (e.g., Laptop RAM / Emergency Fund)"
-            className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8]"
+            className="rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-sm text-[#111111]"
           />
           <input
             required
@@ -524,11 +524,11 @@ export default function FinanceWorkspace() {
             value={sgTarget}
             onChange={(e) => setSgTarget(e.target.value)}
             placeholder="Target amount (₹)"
-            className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 font-mono text-xs text-[#DEE1F8]"
+            className="rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 font-mono text-xs text-[#111111]"
           />
           <button
             type="submit"
-            className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
+            className="rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF]"
           >
             Create Goal
           </button>

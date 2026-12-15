@@ -22,10 +22,10 @@ const PILLARS: Array<GoalPillar | "All"> = [
 ];
 
 function pillarBadge(pillar: GoalPillar) {
-  if (pillar === "Career") return "bg-[#003D5E] text-[#CCE5FF]";
-  if (pillar === "Programming") return "bg-[#303445] text-[#8FCBFF]";
-  if (pillar === "Competitions") return "bg-[#4A360A] text-[#FFDEA7]";
-  return "bg-[#25293A] text-[#DEE1F8]";
+  if (pillar === "Career") return "bg-[#E8EFF7] text-[#1E3A5F]";
+  if (pillar === "Programming") return "bg-[#E5E5E0] text-[#3B76B8]";
+  if (pillar === "Competitions") return "bg-[#FEF3C7] text-[#92400E]";
+  return "bg-[#F1F1EE] text-[#111111]";
 }
 
 export default function GoalsWorkspace() {
@@ -140,7 +140,7 @@ export default function GoalsWorkspace() {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
           >
             <Plus size={15} />
             Add Goal
@@ -177,8 +177,8 @@ export default function GoalsWorkspace() {
             onClick={() => setPillarFilter(p)}
             className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
               pillarFilter === p
-                ? "bg-[#DEE1F8] text-[#0F1322]"
-                : "border border-[#424658]/50 bg-[#25293A]/75 text-[#C2C5DB] hover:text-[#DEE1F8]"
+                ? "bg-[#111111] text-white"
+                : "border border-[#D4D4CE]/50 bg-[#F1F1EE]/75 text-[#5F5F5F] hover:text-[#111111]"
             }`}
           >
             {p}
@@ -195,7 +195,7 @@ export default function GoalsWorkspace() {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
             >
               <Plus size={14} /> Add Goal
             </button>
@@ -226,38 +226,38 @@ export default function GoalsWorkspace() {
                       >
                         {goal.pillar} · {goal.priority}
                       </span>
-                      <span className="rounded-full bg-[#25293A] px-2.5 py-1 font-mono text-[10px] text-[#C2C5DB]">
+                      <span className="rounded-full bg-[#F1F1EE] px-2.5 py-1 font-mono text-[10px] text-[#5F5F5F]">
                         {goal.horizon}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-[#DDD4FF] tabular-nums">
+                      <span className="font-mono text-sm font-semibold text-[#111111] tabular-nums">
                         {pct}%
                       </span>
                       <button
                         type="button"
                         onClick={() => deleteGoal(goal.id)}
                         aria-label={`Delete ${goal.title}`}
-                        className="rounded-full p-1.5 text-[#8C90A4] hover:bg-[#93000A]/60 hover:text-[#FFDAD6]"
+                        className="rounded-full p-1.5 text-[#7B7B7B] hover:bg-[#FEE2E2]/60 hover:text-[#991B1B]"
                       >
                         <Trash2 size={14} />
                       </button>
                     </div>
                   </div>
 
-                  <h2 className="font-display text-2xl font-medium text-[#DEE1F8]">
+                  <h2 className="font-display text-2xl font-medium text-[#111111]">
                     {goal.title}
                   </h2>
 
                   {goal.description && (
-                    <p className="text-xs leading-5 text-[#C2C5DB]">
+                    <p className="text-xs leading-5 text-[#5F5F5F]">
                       {goal.description}
                     </p>
                   )}
 
                   {goal.deadline && (
-                    <p className="font-mono text-xs text-[#E6C58D]">
+                    <p className="font-mono text-xs text-[#B45309]">
                       Target deadline: {formatShortDate(goal.deadline)}
                     </p>
                   )}
@@ -268,24 +268,24 @@ export default function GoalsWorkspace() {
                         <button
                           type="button"
                           onClick={() => toggleMilestone(goal.id, m.id)}
-                          className="flex w-full items-start gap-2.5 rounded-xl bg-[#25293A]/45 px-3 py-2 text-left text-xs transition hover:bg-[#25293A]"
+                          className="flex w-full items-start gap-2.5 rounded-xl bg-[#F1F1EE]/45 px-3 py-2 text-left text-xs transition hover:bg-[#F1F1EE]"
                         >
                           {m.completed ? (
                             <CheckCircle2
                               size={16}
-                              className="mt-0.5 shrink-0 text-[#DDD4FF]"
+                              className="mt-0.5 shrink-0 text-[#111111]"
                             />
                           ) : (
                             <Circle
                               size={16}
-                              className="mt-0.5 shrink-0 text-[#8C90A4]"
+                              className="mt-0.5 shrink-0 text-[#7B7B7B]"
                             />
                           )}
                           <span
                             className={
                               m.completed
-                                ? "text-[#8C90A4] line-through"
-                                : "text-[#DEE1F8]"
+                                ? "text-[#7B7B7B] line-through"
+                                : "text-[#111111]"
                             }
                           >
                             {m.title}
@@ -312,20 +312,20 @@ export default function GoalsWorkspace() {
                         }
                       }}
                       placeholder="Add milestone..."
-                      className="flex-1 rounded-xl border border-[#424658]/60 bg-[#25293A]/70 px-3 py-1.5 text-xs text-[#DEE1F8] outline-none focus:border-[#DDD4FF]"
+                      className="flex-1 rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE]/70 px-3 py-1.5 text-xs text-[#111111] outline-none focus:border-[#111111]"
                     />
                     <button
                       type="button"
                       onClick={() => addMilestoneToGoal(goal.id)}
-                      className="rounded-xl bg-[#303445] px-3 py-1.5 text-xs font-semibold text-[#DDD4FF] hover:bg-[#424658]"
+                      className="rounded-xl bg-[#E5E5E0] px-3 py-1.5 text-xs font-semibold text-[#111111] hover:bg-[#D4D4CE]"
                     >
                       Add
                     </button>
                   </div>
                 </div>
 
-                <div className="space-y-2 border-t border-[#424658]/35 pt-3">
-                  <div className="flex justify-between font-mono text-[11px] text-[#8C90A4]">
+                <div className="space-y-2 border-t border-[#D4D4CE]/35 pt-3">
+                  <div className="flex justify-between font-mono text-[11px] text-[#7B7B7B]">
                     <span>
                       {doneCount}/{goal.milestones.length} milestones
                     </span>
@@ -357,7 +357,7 @@ export default function GoalsWorkspace() {
       >
         <form onSubmit={handleCreateGoal} className="flex flex-col gap-4">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]">
               Goal Title
             </label>
             <input
@@ -365,19 +365,19 @@ export default function GoalsWorkspace() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Crack Google SWE Internship"
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2.5 text-sm text-[#DEE1F8] outline-none focus:border-[#DDD4FF]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111]"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Pillar
               </label>
               <select
                 value={pillar}
                 onChange={(e) => setPillar(e.target.value as GoalPillar)}
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-2.5 py-2 text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-2.5 py-2 text-xs text-[#111111]"
               >
                 <option value="Career">Career</option>
                 <option value="Programming">Programming</option>
@@ -386,13 +386,13 @@ export default function GoalsWorkspace() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Priority
               </label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as GoalPriority)}
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-2.5 py-2 text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-2.5 py-2 text-xs text-[#111111]"
               >
                 <option value="P0">P0</option>
                 <option value="P1">P1</option>
@@ -400,7 +400,7 @@ export default function GoalsWorkspace() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Horizon
               </label>
               <select
@@ -408,7 +408,7 @@ export default function GoalsWorkspace() {
                 onChange={(e) =>
                   setHorizon(e.target.value as "Long-Term" | "Short-Term")
                 }
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-2.5 py-2 text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-2.5 py-2 text-xs text-[#111111]"
               >
                 <option value="Long-Term">Long-Term</option>
                 <option value="Short-Term">Short-Term</option>
@@ -417,19 +417,19 @@ export default function GoalsWorkspace() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]">
               Deadline (optional)
             </label>
             <input
               type="date"
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 font-mono text-xs text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 font-mono text-xs text-[#111111]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]">
               Description
             </label>
             <textarea
@@ -437,12 +437,12 @@ export default function GoalsWorkspace() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Why this matters and definition of success..."
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-xs text-[#111111]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1.5 block text-xs font-semibold text-[#5F5F5F]">
               Milestones (one per line)
             </label>
             <textarea
@@ -450,7 +450,7 @@ export default function GoalsWorkspace() {
               value={milestonesText}
               onChange={(e) => setMilestonesText(e.target.value)}
               placeholder={"Finish 150 core DSA problems\nBuild 3 backend projects"}
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-xs text-[#111111]"
             />
           </div>
 
@@ -458,13 +458,13 @@ export default function GoalsWorkspace() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-full bg-[#25293A] px-4 py-2 text-xs font-semibold text-[#DEE1F8]"
+              className="rounded-full bg-[#F1F1EE] px-4 py-2 text-xs font-semibold text-[#111111]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
+              className="rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF]"
             >
               Save Goal
             </button>

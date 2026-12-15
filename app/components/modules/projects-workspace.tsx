@@ -31,10 +31,10 @@ const STATUSES: Array<ProjectStatus | "All"> = [
 ];
 
 function statusBadge(status: ProjectStatus) {
-  if (status === "Shipped") return "bg-[#003D5E] text-[#CCE5FF]";
-  if (status === "In Progress") return "bg-[#4A360A] text-[#FFDEA7]";
-  if (status === "Paused") return "bg-[#303445] text-[#C2C5DB]";
-  return "bg-[#25293A] text-[#8FCBFF]";
+  if (status === "Shipped") return "bg-[#E8EFF7] text-[#1E3A5F]";
+  if (status === "In Progress") return "bg-[#FEF3C7] text-[#92400E]";
+  if (status === "Paused") return "bg-[#E5E5E0] text-[#5F5F5F]";
+  return "bg-[#F1F1EE] text-[#3B76B8]";
 }
 
 export default function ProjectsWorkspace() {
@@ -171,7 +171,7 @@ export default function ProjectsWorkspace() {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
           >
             <Plus size={15} />
             New Project
@@ -204,18 +204,18 @@ export default function ProjectsWorkspace() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <Flame size={18} className="text-[#DDD4FF]" />
-              <h2 className="text-lg font-semibold text-[#DEE1F8]">
+              <Flame size={18} className="text-[#111111]" />
+              <h2 className="text-lg font-semibold text-[#111111]">
                 10 Projects in 21 Days Challenge
               </h2>
             </div>
-            <p className="mt-1 text-xs text-[#C2C5DB]">
+            <p className="mt-1 text-xs text-[#5F5F5F]">
               Started {sprintStart ? formatShortDate(sprintStart) : "Today"} ·{" "}
               {sprintShipped} shipped out of 10 slots
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <label className="text-xs text-[#C2C5DB]">Sprint Start:</label>
+            <label className="text-xs text-[#5F5F5F]">Sprint Start:</label>
             <input
               type="date"
               value={sprintStart}
@@ -228,7 +228,7 @@ export default function ProjectsWorkspace() {
                   },
                 }))
               }
-              className="rounded-xl border border-[#424658]/60 bg-[#25293A] px-3 py-1 font-mono text-xs text-[#DEE1F8]"
+              className="rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE] px-3 py-1 font-mono text-xs text-[#111111]"
             />
           </div>
         </div>
@@ -243,19 +243,19 @@ export default function ProjectsWorkspace() {
                 key={`slot-${idx + 1}`}
                 className={`rounded-xl border p-3 text-center transition ${
                   shipped
-                    ? "border-[#C6B8FF]/60 bg-[#003D5E]/70"
+                    ? "border-[#111111]/60 bg-[#E8EFF7]/70"
                     : active
-                      ? "border-[#E6C58D]/60 bg-[#4A360A]/60"
-                      : "border-[#424658]/40 bg-[#171B2B]/60"
+                      ? "border-[#B45309]/60 bg-[#FEF3C7]/60"
+                      : "border-[#D4D4CE]/40 bg-[#F5F5F2]/60"
                 }`}
               >
-                <p className="font-mono text-[10px] text-[#8C90A4]">
+                <p className="font-mono text-[10px] text-[#7B7B7B]">
                   #{String(idx + 1).padStart(2, "0")}
                 </p>
-                <p className="mt-1 truncate text-xs font-semibold text-[#DEE1F8]">
+                <p className="mt-1 truncate text-xs font-semibold text-[#111111]">
                   {proj ? proj.name : "Open Slot"}
                 </p>
-                <p className="mt-1 font-mono text-[10px] text-[#DDD4FF]">
+                <p className="mt-1 font-mono text-[10px] text-[#111111]">
                   {proj ? proj.status : "Unassigned"}
                 </p>
               </div>
@@ -273,8 +273,8 @@ export default function ProjectsWorkspace() {
             onClick={() => setFilterStatus(s)}
             className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
               filterStatus === s
-                ? "bg-[#DEE1F8] text-[#0F1322]"
-                : "border border-[#424658]/50 bg-[#25293A]/75 text-[#C2C5DB] hover:text-[#DEE1F8]"
+                ? "bg-[#111111] text-white"
+                : "border border-[#D4D4CE]/50 bg-[#F1F1EE]/75 text-[#5F5F5F] hover:text-[#111111]"
             }`}
           >
             {s}
@@ -291,7 +291,7 @@ export default function ProjectsWorkspace() {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-xs font-bold text-[#FFFFFF]"
             >
               <Plus size={14} />
               Create Project
@@ -318,7 +318,7 @@ export default function ProjectsWorkspace() {
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-lg font-semibold text-[#DEE1F8]">
+                    <h3 className="text-lg font-semibold text-[#111111]">
                       {project.name}
                     </h3>
                     <div className="flex items-center gap-1">
@@ -333,7 +333,7 @@ export default function ProjectsWorkspace() {
                         type="button"
                         onClick={() => deleteProject(project.id)}
                         aria-label={`Delete ${project.name}`}
-                        className="rounded-full p-1 text-[#8C90A4] hover:text-[#FFB4AB]"
+                        className="rounded-full p-1 text-[#7B7B7B] hover:text-[#DC2626]"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -341,7 +341,7 @@ export default function ProjectsWorkspace() {
                   </div>
 
                   {project.description && (
-                    <p className="text-xs leading-5 text-[#C2C5DB]">
+                    <p className="text-xs leading-5 text-[#5F5F5F]">
                       {project.description}
                     </p>
                   )}
@@ -351,7 +351,7 @@ export default function ProjectsWorkspace() {
                       {project.technologies.map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-full bg-[#25293A] px-2.5 py-0.5 font-mono text-[11px] text-[#C2C5DB]"
+                          className="rounded-full bg-[#F1F1EE] px-2.5 py-0.5 font-mono text-[11px] text-[#5F5F5F]"
                         >
                           {tech}
                         </span>
@@ -359,17 +359,17 @@ export default function ProjectsWorkspace() {
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#8C90A4]">
+                  <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#7B7B7B]">
                     {project.startDate && (
                       <span>Start: {formatShortDate(project.startDate)}</span>
                     )}
                     {project.deadline && (
-                      <span className="text-[#E6C58D]">
+                      <span className="text-[#B45309]">
                         Due: {formatShortDate(project.deadline)}
                       </span>
                     )}
                     {project.sprint21Day && (
-                      <span className="text-[#DDD4FF]">21d Sprint</span>
+                      <span className="text-[#111111]">21d Sprint</span>
                     )}
                   </div>
 
@@ -380,24 +380,24 @@ export default function ProjectsWorkspace() {
                         key={m.id}
                         type="button"
                         onClick={() => toggleMilestone(project.id, m.id)}
-                        className="flex w-full items-start gap-2 rounded-lg bg-[#25293A]/45 px-2.5 py-1.5 text-left text-xs hover:bg-[#25293A]"
+                        className="flex w-full items-start gap-2 rounded-lg bg-[#F1F1EE]/45 px-2.5 py-1.5 text-left text-xs hover:bg-[#F1F1EE]"
                       >
                         {m.completed ? (
                           <CheckCircle2
                             size={15}
-                            className="mt-0.5 shrink-0 text-[#DDD4FF]"
+                            className="mt-0.5 shrink-0 text-[#111111]"
                           />
                         ) : (
                           <Circle
                             size={15}
-                            className="mt-0.5 shrink-0 text-[#8C90A4]"
+                            className="mt-0.5 shrink-0 text-[#7B7B7B]"
                           />
                         )}
                         <span
                           className={
                             m.completed
-                              ? "text-[#8C90A4] line-through"
-                              : "text-[#DEE1F8]"
+                              ? "text-[#7B7B7B] line-through"
+                              : "text-[#111111]"
                           }
                         >
                           {m.title}
@@ -421,12 +421,12 @@ export default function ProjectsWorkspace() {
                           }
                         }}
                         placeholder="Add milestone..."
-                        className="flex-1 rounded-lg border border-[#424658]/50 bg-[#25293A]/60 px-2.5 py-1 text-xs text-[#DEE1F8] outline-none focus:border-[#DDD4FF]"
+                        className="flex-1 rounded-lg border border-[#D4D4CE]/50 bg-[#F1F1EE]/60 px-2.5 py-1 text-xs text-[#111111] outline-none focus:border-[#111111]"
                       />
                       <button
                         type="button"
                         onClick={() => addMilestone(project.id)}
-                        className="rounded-lg bg-[#303445] px-2.5 py-1 text-xs font-semibold text-[#DDD4FF]"
+                        className="rounded-lg bg-[#E5E5E0] px-2.5 py-1 text-xs font-semibold text-[#111111]"
                       >
                         +
                       </button>
@@ -434,13 +434,13 @@ export default function ProjectsWorkspace() {
                   </div>
 
                   {project.notes && (
-                    <p className="rounded-xl bg-[#171B2B]/60 p-2.5 text-[11px] leading-5 text-[#C2C5DB]">
+                    <p className="rounded-xl bg-[#F5F5F2]/60 p-2.5 text-[11px] leading-5 text-[#5F5F5F]">
                       {project.notes}
                     </p>
                   )}
                 </div>
 
-                <div className="space-y-3 border-t border-[#424658]/40 pt-3">
+                <div className="space-y-3 border-t border-[#D4D4CE]/40 pt-3">
                   <div className="flex items-center justify-between gap-2">
                     <select
                       value={project.status}
@@ -451,7 +451,7 @@ export default function ProjectsWorkspace() {
                         )
                       }
                       aria-label="Project status"
-                      className="rounded-lg border border-[#424658]/60 bg-[#25293A] px-2.5 py-1 text-xs text-[#DEE1F8]"
+                      className="rounded-lg border border-[#D4D4CE]/60 bg-[#F1F1EE] px-2.5 py-1 text-xs text-[#111111]"
                     >
                       <option value="Planning">Planning</option>
                       <option value="In Progress">In Progress</option>
@@ -459,7 +459,7 @@ export default function ProjectsWorkspace() {
                       <option value="Paused">Paused</option>
                     </select>
 
-                    <span className="font-mono text-xs text-[#DDD4FF] tabular-nums">
+                    <span className="font-mono text-xs text-[#111111] tabular-nums">
                       {pct}% · {linkedTasks.length} tasks
                     </span>
                   </div>
@@ -476,7 +476,7 @@ export default function ProjectsWorkspace() {
                         href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#8FCBFF] hover:underline"
+                        className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#3B76B8] hover:underline"
                       >
                         <ExternalLink size={12} />
                         {safeUrl.replace(/^https?:\/\//, "")}
@@ -498,7 +498,7 @@ export default function ProjectsWorkspace() {
       >
         <form onSubmit={handleCreateProject} className="flex flex-col gap-3.5">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
               Project Name
             </label>
             <input
@@ -506,12 +506,12 @@ export default function ProjectsWorkspace() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Distributed Rate Limiter in Go"
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-sm text-[#111111]"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
               Description
             </label>
             <textarea
@@ -519,30 +519,30 @@ export default function ProjectsWorkspace() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Core architecture and problem solved..."
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-xs text-[#111111]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Technologies (comma-separated)
               </label>
               <input
                 value={techInput}
                 onChange={(e) => setTechInput(e.target.value)}
                 placeholder="Next.js, TypeScript, Postgres"
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 text-xs text-[#111111]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ProjectStatus)}
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 text-xs text-[#111111]"
               >
                 <option value="Planning">Planning</option>
                 <option value="In Progress">In Progress</option>
@@ -554,31 +554,31 @@ export default function ProjectsWorkspace() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Start Date
               </label>
               <input
                 type="date"
                 value={startDate || todayIso}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 font-mono text-xs text-[#111111]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Deadline
               </label>
               <input
                 type="date"
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 font-mono text-xs text-[#111111]"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
               GitHub Repository URL
             </label>
             <input
@@ -586,12 +586,12 @@ export default function ProjectsWorkspace() {
               value={githubUrl}
               onChange={(e) => setGithubUrl(e.target.value)}
               placeholder="https://github.com/username/repository"
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 font-mono text-xs text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 font-mono text-xs text-[#111111]"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
               Milestones (one per line)
             </label>
             <textarea
@@ -599,28 +599,28 @@ export default function ProjectsWorkspace() {
               value={milestonesText}
               onChange={(e) => setMilestonesText(e.target.value)}
               placeholder={"Design schema\nDeploy MVP\nWrite README"}
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-xs text-[#111111]"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
               Notes
             </label>
             <input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Architecture decisions or next step..."
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-xs text-[#111111]"
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-[#DEE1F8]">
+          <label className="flex items-center gap-2 text-xs text-[#111111]">
             <input
               type="checkbox"
               checked={sprint21Day}
               onChange={(e) => setSprint21Day(e.target.checked)}
-              className="rounded border-[#424658] bg-[#25293A] text-[#C6B8FF]"
+              className="rounded border-[#D4D4CE] bg-[#F1F1EE] text-[#111111]"
             />
             Count toward &ldquo;10 Projects in 21 Days&rdquo; sprint
           </label>
@@ -629,13 +629,13 @@ export default function ProjectsWorkspace() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-full bg-[#25293A] px-4 py-2 text-xs font-semibold text-[#DEE1F8]"
+              className="rounded-full bg-[#F1F1EE] px-4 py-2 text-xs font-semibold text-[#111111]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
+              className="rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF]"
             >
               Save Project
             </button>

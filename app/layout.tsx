@@ -54,7 +54,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${playfairDisplay.variable} ${raleway.variable} ${splineSansMono.variable} ${inter.variable}`}
+      className={`${playfairDisplay.variable} ${raleway.variable} ${splineSansMono.variable} ${inter.variable}`}
     >
       <body>
         <div className="app-background" aria-hidden="true" />

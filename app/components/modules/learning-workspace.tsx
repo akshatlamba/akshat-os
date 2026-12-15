@@ -215,7 +215,7 @@ export default function LearningWorkspace() {
           <button
             type="button"
             onClick={() => setNewSkillModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
           >
             <Plus size={15} />
             Add Skill Track
@@ -251,7 +251,7 @@ export default function LearningWorkspace() {
             <button
               type="button"
               onClick={() => setNewSkillModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
             >
               <Plus size={14} /> Add Skill Track
             </button>
@@ -261,7 +261,7 @@ export default function LearningWorkspace() {
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         {/* Left List of Skills */}
         <section className="glass-card space-y-2.5 p-5 lg:col-span-5">
-          <h2 className="mb-3 text-base font-semibold text-[#DEE1F8]">
+          <h2 className="mb-3 text-base font-semibold text-[#111111]">
             Skill Matrix
           </h2>
           {state.skills.map((skill) => {
@@ -278,19 +278,19 @@ export default function LearningWorkspace() {
                 onClick={() => setSelectedSkillId(skill.id)}
                 className={`w-full rounded-2xl border p-4 text-left transition ${
                   active
-                    ? "border-[#DDD4FF]/60 bg-[#25293A]/90"
-                    : "border-[#424658]/40 bg-[#202333]/60 hover:border-[#DDD4FF]/30"
+                    ? "border-[#111111]/60 bg-[#F1F1EE]/90"
+                    : "border-[#D4D4CE]/40 bg-[#FFFFFF]/60 hover:border-[#111111]/30"
                 }`}
               >
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#DEE1F8]">
+                  <span className="text-sm font-semibold text-[#111111]">
                     {skill.name}
                   </span>
-                  <span className="font-mono text-xs text-[#DDD4FF]">
+                  <span className="font-mono text-xs text-[#111111]">
                     {pct}% · {skill.hoursLogged}h
                   </span>
                 </div>
-                <div className="mb-2 flex items-center justify-between text-[11px] text-[#8C90A4]">
+                <div className="mb-2 flex items-center justify-between text-[11px] text-[#7B7B7B]">
                   <span>
                     {skill.category} · {skill.level}
                   </span>
@@ -307,12 +307,12 @@ export default function LearningWorkspace() {
         {/* Selected Skill Detail Workspace */}
         {selectedSkill && (
           <section className="glass-card space-y-5 p-6 lg:col-span-7">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#424658]/40 pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D4D4CE]/40 pb-4">
               <div>
-                <p className="font-mono text-xs uppercase tracking-wider text-[#8FCBFF]">
+                <p className="font-mono text-xs uppercase tracking-wider text-[#3B76B8]">
                   {selectedSkill.category}
                 </p>
-                <h2 className="font-display text-3xl font-medium text-[#DEE1F8]">
+                <h2 className="font-display text-3xl font-medium text-[#111111]">
                   {selectedSkill.name}
                 </h2>
               </div>
@@ -327,7 +327,7 @@ export default function LearningWorkspace() {
                     )
                   }
                   aria-label="Skill level"
-                  className="rounded-xl border border-[#424658]/60 bg-[#25293A] px-3 py-1.5 text-xs text-[#DEE1F8]"
+                  className="rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE] px-3 py-1.5 text-xs text-[#111111]"
                 >
                   <option value="Beginner">Beginner</option>
                   <option value="Intermediate">Intermediate</option>
@@ -342,7 +342,7 @@ export default function LearningWorkspace() {
                     }))
                   }
                   aria-label="Delete skill track"
-                  className="rounded-full p-2 text-[#8C90A4] hover:bg-[#93000A]/50 hover:text-[#FFDAD6]"
+                  className="rounded-full p-2 text-[#7B7B7B] hover:bg-[#FEE2E2]/50 hover:text-[#991B1B]"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -352,11 +352,11 @@ export default function LearningWorkspace() {
             {/* Log Study Hours */}
             <div className="glass-subcard p-4">
               <div className="mb-2 flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#DEE1F8]">
-                  <Clock size={14} className="text-[#DDD4FF]" />
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#111111]">
+                  <Clock size={14} className="text-[#111111]" />
                   Log Learning Session
                 </span>
-                <span className="font-mono text-xs text-[#DDD4FF]">
+                <span className="font-mono text-xs text-[#111111]">
                   {selectedSkill.hoursLogged}h / {selectedSkill.targetHours}h target
                 </span>
               </div>
@@ -366,7 +366,7 @@ export default function LearningWorkspace() {
                   value={logTitleInput}
                   onChange={(e) => setLogTitleInput(e.target.value)}
                   placeholder="What did you study or practice?"
-                  className="min-w-[180px] flex-1 rounded-xl border border-[#424658]/60 bg-[#171B2B] px-3 py-1.5 text-xs text-[#DEE1F8]"
+                  className="min-w-[180px] flex-1 rounded-xl border border-[#D4D4CE]/60 bg-[#F5F5F2] px-3 py-1.5 text-xs text-[#111111]"
                 />
                 <input
                   type="number"
@@ -374,12 +374,12 @@ export default function LearningWorkspace() {
                   min="0.25"
                   value={logHoursInput}
                   onChange={(e) => setLogHoursInput(e.target.value)}
-                  className="w-20 rounded-xl border border-[#424658]/60 bg-[#171B2B] px-3 py-1.5 font-mono text-xs text-[#DEE1F8]"
+                  className="w-20 rounded-xl border border-[#D4D4CE]/60 bg-[#F5F5F2] px-3 py-1.5 font-mono text-xs text-[#111111]"
                 />
                 <button
                   type="button"
                   onClick={() => logStudyHours(selectedSkill.id)}
-                  className="rounded-xl bg-[#C6B8FF] px-4 py-1.5 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
+                  className="rounded-xl bg-[#111111] px-4 py-1.5 text-xs font-bold text-[#FFFFFF] hover:bg-[#2A2A2A]"
                 >
                   + Log Hours
                 </button>
@@ -388,7 +388,7 @@ export default function LearningWorkspace() {
 
             {/* Topics Completed / Pending */}
             <div>
-              <h3 className="mb-2.5 text-sm font-semibold text-[#DEE1F8]">
+              <h3 className="mb-2.5 text-sm font-semibold text-[#111111]">
                 Topics Checklist
               </h3>
               <ul className="mb-2.5 space-y-1.5">
@@ -397,18 +397,18 @@ export default function LearningWorkspace() {
                     <button
                       type="button"
                       onClick={() => toggleTopic(selectedSkill.id, topic.id)}
-                      className="flex w-full items-center gap-2.5 rounded-xl bg-[#25293A]/55 px-3 py-2 text-left text-xs hover:bg-[#25293A]"
+                      className="flex w-full items-center gap-2.5 rounded-xl bg-[#F1F1EE]/55 px-3 py-2 text-left text-xs hover:bg-[#F1F1EE]"
                     >
                       {topic.completed ? (
-                        <CheckCircle2 size={16} className="text-[#DDD4FF]" />
+                        <CheckCircle2 size={16} className="text-[#111111]" />
                       ) : (
-                        <Circle size={16} className="text-[#8C90A4]" />
+                        <Circle size={16} className="text-[#7B7B7B]" />
                       )}
                       <span
                         className={
                           topic.completed
-                            ? "text-[#8C90A4] line-through"
-                            : "text-[#DEE1F8]"
+                            ? "text-[#7B7B7B] line-through"
+                            : "text-[#111111]"
                         }
                       >
                         {topic.title}
@@ -428,12 +428,12 @@ export default function LearningWorkspace() {
                     }
                   }}
                   placeholder="Add topic (e.g., Dijkstra & Bellman-Ford)..."
-                  className="flex-1 rounded-xl border border-[#424658]/60 bg-[#25293A]/70 px-3 py-2 text-xs text-[#DEE1F8]"
+                  className="flex-1 rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE]/70 px-3 py-2 text-xs text-[#111111]"
                 />
                 <button
                   type="button"
                   onClick={() => addTopic(selectedSkill.id)}
-                  className="rounded-xl bg-[#303445] px-4 py-2 text-xs font-semibold text-[#DDD4FF]"
+                  className="rounded-xl bg-[#E5E5E0] px-4 py-2 text-xs font-semibold text-[#111111]"
                 >
                   Add Topic
                 </button>
@@ -442,7 +442,7 @@ export default function LearningWorkspace() {
 
             {/* Learning Resources */}
             <div>
-              <h3 className="mb-2 text-sm font-semibold text-[#DEE1F8]">
+              <h3 className="mb-2 text-sm font-semibold text-[#111111]">
                 Learning Resources
               </h3>
               {selectedSkill.resources.length > 0 && (
@@ -450,9 +450,9 @@ export default function LearningWorkspace() {
                   {selectedSkill.resources.map((res) => (
                     <li
                       key={res.id}
-                      className="flex items-center justify-between rounded-xl bg-[#25293A]/45 px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-xl bg-[#F1F1EE]/45 px-3 py-2 text-xs"
                     >
-                      <span className="text-[#DEE1F8]">{res.title}</span>
+                      <span className="text-[#111111]">{res.title}</span>
                       {(() => {
                         const safeUrl = toSafeExternalUrl(res.url);
                         return safeUrl ? (
@@ -460,7 +460,7 @@ export default function LearningWorkspace() {
                             href={safeUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-mono text-[11px] text-[#8FCBFF] hover:underline"
+                            className="inline-flex items-center gap-1 font-mono text-[11px] text-[#3B76B8] hover:underline"
                           >
                             Open <ExternalLink size={12} />
                           </a>
@@ -475,18 +475,18 @@ export default function LearningWorkspace() {
                   value={resourceTitle}
                   onChange={(e) => setResourceTitle(e.target.value)}
                   placeholder="Resource title (e.g., Striver A2Z / Java Docs)"
-                  className="rounded-xl border border-[#424658]/60 bg-[#25293A]/70 px-3 py-2 text-xs text-[#DEE1F8] sm:col-span-5"
+                  className="rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE]/70 px-3 py-2 text-xs text-[#111111] sm:col-span-5"
                 />
                 <input
                   value={resourceUrl}
                   onChange={(e) => setResourceUrl(e.target.value)}
                   placeholder="https://..."
-                  className="rounded-xl border border-[#424658]/60 bg-[#25293A]/70 px-3 py-2 font-mono text-xs text-[#DEE1F8] sm:col-span-5"
+                  className="rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE]/70 px-3 py-2 font-mono text-xs text-[#111111] sm:col-span-5"
                 />
                 <button
                   type="button"
                   onClick={() => addResource(selectedSkill.id)}
-                  className="rounded-xl bg-[#303445] px-3 py-2 text-xs font-semibold text-[#DDD4FF] sm:col-span-2"
+                  className="rounded-xl bg-[#E5E5E0] px-3 py-2 text-xs font-semibold text-[#111111] sm:col-span-2"
                 >
                   Add
                 </button>
@@ -496,11 +496,11 @@ export default function LearningWorkspace() {
             {/* Linked Projects + Notes */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#C2C5DB]">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5F5F5F]">
                   Linked Projects
                 </h3>
                 {state.projects.length === 0 ? (
-                  <p className="text-xs text-[#8C90A4]">
+                  <p className="text-xs text-[#7B7B7B]">
                     Create projects in the Projects tab to link them here.
                   </p>
                 ) : (
@@ -514,8 +514,8 @@ export default function LearningWorkspace() {
                           onClick={() => toggleLinkedProject(selectedSkill.id, p.id)}
                           className={`rounded-full px-3 py-1 text-xs transition ${
                             linked
-                              ? "bg-[#003D5E] text-[#CCE5FF]"
-                              : "border border-[#424658]/60 bg-[#25293A] text-[#C2C5DB]"
+                              ? "bg-[#E8EFF7] text-[#1E3A5F]"
+                              : "border border-[#D4D4CE]/60 bg-[#F1F1EE] text-[#5F5F5F]"
                           }`}
                         >
                           {p.name}
@@ -527,7 +527,7 @@ export default function LearningWorkspace() {
               </div>
 
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#C2C5DB]">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5F5F5F]">
                   Notes
                 </h3>
                 <textarea
@@ -535,7 +535,7 @@ export default function LearningWorkspace() {
                   value={selectedSkill.notes}
                   onChange={(e) => updateNotes(selectedSkill.id, e.target.value)}
                   placeholder="Key takeaways, pitfalls, revision cues..."
-                  className="w-full rounded-xl border border-[#424658]/60 bg-[#25293A]/70 p-3 text-xs text-[#DEE1F8] outline-none focus:border-[#DDD4FF]"
+                  className="w-full rounded-xl border border-[#D4D4CE]/60 bg-[#F1F1EE]/70 p-3 text-xs text-[#111111] outline-none focus:border-[#111111]"
                 />
               </div>
             </div>
@@ -551,7 +551,7 @@ export default function LearningWorkspace() {
       >
         <form onSubmit={createSkill} className="flex flex-col gap-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+            <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
               Skill Name
             </label>
             <input
@@ -559,22 +559,22 @@ export default function LearningWorkspace() {
               value={skillName}
               onChange={(e) => setSkillName(e.target.value)}
               placeholder="e.g., Rust / SQL / Docker"
-              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8]"
+              className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3.5 py-2 text-sm text-[#111111]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Category
               </label>
               <input
                 value={skillCategory}
                 onChange={(e) => setSkillCategory(e.target.value)}
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 text-xs text-[#111111]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
+              <label className="mb-1 block text-xs font-semibold text-[#5F5F5F]">
                 Target Hours
               </label>
               <input
@@ -582,7 +582,7 @@ export default function LearningWorkspace() {
                 min={5}
                 value={targetHours}
                 onChange={(e) => setTargetHours(Number(e.target.value))}
-                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
+                className="w-full rounded-xl border border-[#D4D4CE]/70 bg-[#F1F1EE] px-3 py-2 font-mono text-xs text-[#111111]"
               />
             </div>
           </div>
@@ -590,13 +590,13 @@ export default function LearningWorkspace() {
             <button
               type="button"
               onClick={() => setNewSkillModal(false)}
-              className="rounded-full bg-[#25293A] px-4 py-2 text-xs text-[#DEE1F8]"
+              className="rounded-full bg-[#F1F1EE] px-4 py-2 text-xs text-[#111111]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
+              className="rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF]"
             >
               Create Track
             </button>
