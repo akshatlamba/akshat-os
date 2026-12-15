@@ -136,14 +136,16 @@ export default function Header({
             <span>Weekly Review</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={openQuickAdd}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-[13px] font-semibold text-[#FFFFFF] transition hover:-translate-y-px hover:bg-[#2A2A2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
-          >
-            <Plus size={16} />
-            <span>Add Task</span>
-          </button>
+          <div className="rainbow-cta">
+            <button
+              type="button"
+              onClick={openQuickAdd}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-[13px] font-semibold text-[#FFFFFF] transition hover:-translate-y-px hover:bg-[#2A2A2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+            >
+              <Plus size={16} />
+              <span>Add Task</span>
+            </button>
+          </div>
 
           <div className="relative">
             <button

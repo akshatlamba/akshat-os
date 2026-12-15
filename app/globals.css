@@ -175,39 +175,7 @@ button {
   }
 }
 
-/* Subtle rainbow spectrum underglow + single-orbit hover sweep */
-
-@property --orb-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes rainbowOrbit {
-  0% {
-    --orb-angle: 0deg;
-  }
-  100% {
-    --orb-angle: 360deg;
-  }
-}
-
-@keyframes rainbowRimOrbit {
-  0% {
-    --orb-angle: 0deg;
-    opacity: 0;
-  }
-  14% {
-    opacity: 0.95;
-  }
-  82% {
-    opacity: 0.95;
-  }
-  100% {
-    --orb-angle: 360deg;
-    opacity: 0;
-  }
-}
+/* Subtle rainbow spectrum underglow matching landing CTA */
 
 .rainbow-cta {
   position: relative;
@@ -219,145 +187,30 @@ button {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -3px -4px -7px -4px;
-  border-radius: 9999px;
-  background: conic-gradient(
-    from var(--orb-angle) at 50% 50%,
-    transparent 0deg 108deg,
-    #ffcf5a 128deg,
-    #7dffa8 152deg,
-    #5ad7ff 176deg,
-    #9b7bff 198deg,
-    #ff6fd8 220deg,
-    #ffb36b 242deg,
-    transparent 262deg 360deg
+  left: 10%;
+  right: 10%;
+  bottom: -4px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    #ffcf5a,
+    #7dffa8,
+    #5ad7ff,
+    #9b7bff,
+    #ff6fd8,
+    #ffb36b
   );
-  filter: blur(9px);
-  opacity: 0.78;
-  transition: opacity 0.25s ease, filter 0.25s ease;
+  filter: blur(8px);
+  opacity: 0.72;
+  transition: opacity 0.25s ease, filter 0.25s ease, bottom 0.25s ease;
   pointer-events: none;
 }
 
-.rainbow-cta::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: -1.5px;
-  padding: 1.5px;
-  border-radius: 9999px;
-  background: conic-gradient(
-    from var(--orb-angle) at 50% 50%,
-    transparent 0deg 112deg,
-    #ffcf5a 134deg,
-    #7dffa8 158deg,
-    #5ad7ff 180deg,
-    #9b7bff 202deg,
-    #ff6fd8 224deg,
-    #ffb36b 244deg,
-    transparent 264deg 360deg
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.rainbow-cta:hover::before,
-.rainbow-cta:focus-within::before {
-  opacity: 0.96;
-  filter: blur(11px);
-  animation: rainbowOrbit 1.8s cubic-bezier(0.37, 0, 0.2, 1) forwards;
-}
-
-.rainbow-cta:hover::after,
-.rainbow-cta:focus-within::after {
-  animation: rainbowRimOrbit 1.8s cubic-bezier(0.37, 0, 0.2, 1) forwards;
-}
-
-/* Floating sidebar single-orbit rainbow light on hover */
-
-.sidebar-rainbow-orbit::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -4px -5px -8px -5px;
-  border-radius: inherit;
-  background: conic-gradient(
-    from var(--orb-angle) at 50% 50%,
-    transparent 0deg 108deg,
-    #ffcf5a 128deg,
-    #7dffa8 152deg,
-    #5ad7ff 176deg,
-    #9b7bff 198deg,
-    #ff6fd8 220deg,
-    #ffb36b 242deg,
-    transparent 262deg 360deg
-  );
-  filter: blur(12px);
-  opacity: 0.45;
-  transition: opacity 0.3s ease, filter 0.3s ease;
-  pointer-events: none;
-}
-
-.sidebar-rainbow-orbit::after {
-  content: "";
-  position: absolute;
-  z-index: 20;
-  inset: -1.5px;
-  padding: 1.5px;
-  border-radius: inherit;
-  background: conic-gradient(
-    from var(--orb-angle) at 50% 50%,
-    transparent 0deg 112deg,
-    #ffcf5a 134deg,
-    #7dffa8 158deg,
-    #5ad7ff 180deg,
-    #9b7bff 202deg,
-    #ff6fd8 224deg,
-    #ffb36b 244deg,
-    transparent 264deg 360deg
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.sidebar-rainbow-orbit:hover::before,
-.sidebar-rainbow-orbit:focus-within::before {
-  opacity: 0.85;
-  filter: blur(14px);
-  animation: rainbowOrbit 1.8s cubic-bezier(0.37, 0, 0.2, 1) forwards;
-}
-
-.sidebar-rainbow-orbit:hover::after,
-.sidebar-rainbow-orbit:focus-within::after {
-  animation: rainbowRimOrbit 1.8s cubic-bezier(0.37, 0, 0.2, 1) forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rainbow-cta:hover::before,
-  .rainbow-cta:focus-within::before,
-  .rainbow-cta:hover::after,
-  .rainbow-cta:focus-within::after,
-  .sidebar-rainbow-orbit:hover::before,
-  .sidebar-rainbow-orbit:focus-within::before,
-  .sidebar-rainbow-orbit:hover::after,
-  .sidebar-rainbow-orbit:focus-within::after {
-    animation: none;
-  }
+.rainbow-cta:hover::before {
+  opacity: 0.95;
+  filter: blur(10px);
+  bottom: -6px;
 }
 
 /* Typography */

@@ -257,14 +257,16 @@ export default function Overview() {
           >
             Weekly Performance: {weeklyConsistencyPct}%
           </Link>
-          <button
-            type="button"
-            onClick={openQuickAdd}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF] transition hover:-translate-y-px hover:bg-[#2A2A2A]"
-          >
-            <Plus size={15} />
-            New Commitment
-          </button>
+          <div className="rainbow-cta">
+            <button
+              type="button"
+              onClick={openQuickAdd}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-xs font-bold text-[#FFFFFF] transition hover:-translate-y-px hover:bg-[#2A2A2A]"
+            >
+              <Plus size={15} />
+              New Commitment
+            </button>
+          </div>
         </div>
       </section>
 
