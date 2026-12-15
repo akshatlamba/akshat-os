@@ -23,7 +23,7 @@ export interface NavItemConfig {
   href: string;
   subtitle: string;
   icon: LucideIcon;
-  group: "core" | "engineering" | "prep" | "life";
+  group: "workspace" | "growth" | "lifestyle" | "insights";
 }
 
 export const navigationItems: NavItemConfig[] = [
@@ -33,7 +33,7 @@ export const navigationItems: NavItemConfig[] = [
     href: "/",
     subtitle: "Personal Command Center",
     icon: LayoutDashboard,
-    group: "core",
+    group: "workspace",
   },
   {
     label: "Daily Tasks",
@@ -41,7 +41,7 @@ export const navigationItems: NavItemConfig[] = [
     href: "/tasks",
     subtitle: "Daily Tasks & Execution",
     icon: CheckSquare,
-    group: "core",
+    group: "workspace",
   },
   {
     label: "Goals",
@@ -49,7 +49,7 @@ export const navigationItems: NavItemConfig[] = [
     href: "/goals",
     subtitle: "Long-Term Roadmap",
     icon: Flag,
-    group: "core",
+    group: "workspace",
   },
   {
     label: "Projects",
@@ -57,7 +57,7 @@ export const navigationItems: NavItemConfig[] = [
     href: "/projects",
     subtitle: "Builds & 21-Day Sprint",
     icon: FolderKanban,
-    group: "engineering",
+    group: "workspace",
   },
   {
     label: "Learning & Skills",
@@ -65,15 +65,15 @@ export const navigationItems: NavItemConfig[] = [
     href: "/learning",
     subtitle: "Core CS & Engineering Stack",
     icon: BookOpen,
-    group: "engineering",
+    group: "growth",
   },
   {
-    label: "GitHub & Contributions",
+    label: "GitHub & Open Source",
     shortLabel: "GitHub",
     href: "/github",
     subtitle: "Live Activity & Open Source",
     icon: GitBranch,
-    group: "engineering",
+    group: "growth",
   },
   {
     label: "SIH Preparation",
@@ -81,7 +81,7 @@ export const navigationItems: NavItemConfig[] = [
     href: "/sih",
     subtitle: "Smart India Hackathon Prep",
     icon: Trophy,
-    group: "prep",
+    group: "growth",
   },
   {
     label: "GSoC Preparation",
@@ -89,7 +89,7 @@ export const navigationItems: NavItemConfig[] = [
     href: "/gsoc",
     subtitle: "Google Summer of Code Prep",
     icon: Code2,
-    group: "prep",
+    group: "growth",
   },
   {
     label: "Polity Preparation",
@@ -97,7 +97,7 @@ export const navigationItems: NavItemConfig[] = [
     href: "/polity",
     subtitle: "Polity Syllabus & Revision",
     icon: Landmark,
-    group: "prep",
+    group: "growth",
   },
   {
     label: "Academics",
@@ -105,7 +105,7 @@ export const navigationItems: NavItemConfig[] = [
     href: "/academics",
     subtitle: "B.Tech CSE · Semester Tracker",
     icon: GraduationCap,
-    group: "prep",
+    group: "growth",
   },
   {
     label: "Fitness",
@@ -113,15 +113,7 @@ export const navigationItems: NavItemConfig[] = [
     href: "/fitness",
     subtitle: "Physique & Progressive Overload",
     icon: Dumbbell,
-    group: "life",
-  },
-  {
-    label: "Finance",
-    shortLabel: "Finance",
-    href: "/finance",
-    subtitle: "Student Budget & Savings (₹)",
-    icon: Wallet,
-    group: "life",
+    group: "lifestyle",
   },
   {
     label: "Habits & Routine",
@@ -129,15 +121,23 @@ export const navigationItems: NavItemConfig[] = [
     href: "/habits",
     subtitle: "Consistency, Streaks & Sleep",
     icon: Target,
-    group: "life",
+    group: "lifestyle",
+  },
+  {
+    label: "Finance",
+    shortLabel: "Finance",
+    href: "/finance",
+    subtitle: "Student Budget & Savings (₹)",
+    icon: Wallet,
+    group: "lifestyle",
   },
   {
     label: "Weekly Review",
-    shortLabel: "Review",
+    shortLabel: "Weekly",
     href: "/weekly-review",
     subtitle: "Weekly Audit & Accountability",
     icon: CalendarRange,
-    group: "life",
+    group: "insights",
   },
 ];
 
@@ -147,7 +147,7 @@ export const settingsItem: NavItemConfig = {
   href: "/settings",
   subtitle: "System Preferences & Auth",
   icon: Settings,
-  group: "life",
+  group: "insights",
 };
 
 export function findNavItemByPath(pathname: string): NavItemConfig {

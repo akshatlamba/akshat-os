@@ -35,8 +35,9 @@ import { ProgressBar, StatTile } from "../ui/glass-primitives";
 interface GitHubSummary {
   configured: boolean;
   username: string;
-  publicRepos?: number;
+  publicRepos?: number | null;
   recentCommits?: number;
+  totalContributions?: number | null;
   recentEventsCount?: number;
   error?: string;
 }
@@ -69,14 +70,23 @@ export default function Overview() {
     if (!username) return;
     let active = true;
     fetch(`/api/github?username=${encodeURIComponent(username)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json();
         if (!active || !data) return;
+        if (!res.ok || data.error) {
+          setGithubSummary({
+            configured: true,
+            username,
+            error: res.status === 403 ? "Rate-limited" : "Unavailable",
+          });
+          return;
+        }
         setGithubSummary({
           configured: true,
           username,
-          publicRepos: data.profile?.publicRepos ?? 0,
+          publicRepos: data.profile?.publicRepos ?? null,
           recentCommits: data.stats?.recentCommits ?? 0,
+          totalContributions: data.stats?.totalContributions ?? null,
           recentEventsCount: data.stats?.recentEvents ?? 0,
         });
       })
@@ -85,7 +95,7 @@ export default function Overview() {
           setGithubSummary({
             configured: true,
             username,
-            error: "Unavailable offline",
+            error: "Unavailable",
           });
         }
       });
@@ -217,13 +227,13 @@ export default function Overview() {
       {/* Editorial Hero */}
       <section className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="mb-2 font-mono text-xs uppercase tracking-[0.22em] text-[#CCFF80]">
+          <p className="mb-2 font-mono text-xs uppercase tracking-[0.22em] text-[#DDD4FF]">
             {fullDate || "Command Center"} · {greeting}, {state.settings.name || "Akshat"}
           </p>
-          <h1 className="font-display text-4xl font-semibold tracking-tight text-[#E0E4D2] md:text-5xl">
-            Build your <span className="italic text-[#CCFF80]">best self.</span>
+          <h1 className="font-display text-4xl font-semibold tracking-tight text-[#DEE1F8] md:text-5xl">
+            Build your <span className="italic text-[#DDD4FF]">best self.</span>
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#C2CAB0]">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#C2C5DB]">
             No fake productivity. Every metric below is calculated strictly from
             your recorded tasks, goals, workouts, skills, finances, and GitHub activity.
           </p>
@@ -232,14 +242,14 @@ export default function Overview() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/weekly-review"
-            className="rounded-full border border-[#424936]/60 bg-[#272C1F]/80 px-4 py-2 text-xs font-semibold text-[#E0E4D2] transition hover:bg-[#32362A]"
+            className="rounded-full border border-[#424658]/60 bg-[#25293A]/80 px-4 py-2 text-xs font-semibold text-[#DEE1F8] transition hover:bg-[#303445]"
           >
             Weekly Performance: {weeklyConsistencyPct}%
           </Link>
           <button
             type="button"
             onClick={openQuickAdd}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600] transition hover:bg-[#CCFF80]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] transition hover:bg-[#DDD4FF]"
           >
             <Plus size={15} />
             New Commitment
@@ -284,16 +294,16 @@ export default function Overview() {
         <article className="glass-card p-6 xl:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="font-display text-2xl font-medium text-[#E0E4D2]">
+              <h2 className="font-display text-2xl font-medium text-[#DEE1F8]">
                 Today&apos;s Priorities
               </h2>
-              <p className="mt-0.5 text-xs text-[#C2CAB0]">
+              <p className="mt-0.5 text-xs text-[#C2C5DB]">
                 {totalTasks} total · {completedTasks} completed · {remainingTasks} remaining
               </p>
             </div>
             <Link
               href="/tasks"
-              className="inline-flex items-center gap-1 rounded-full bg-[#272C1F] px-3 py-1.5 text-xs font-semibold text-[#CCFF80] transition hover:bg-[#32362A]"
+              className="inline-flex items-center gap-1 rounded-full bg-[#25293A] px-3 py-1.5 text-xs font-semibold text-[#DDD4FF] transition hover:bg-[#303445]"
             >
               Open Tasks
               <ArrowUpRight size={14} />
@@ -301,18 +311,18 @@ export default function Overview() {
           </div>
 
           {todaysPriorities.length === 0 ? (
-            <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-[#424936]/70 bg-[#191D12]/40 p-6 text-center">
-              <CheckCircle2 size={28} className="mb-2 text-[#CCFF80]/70" />
-              <p className="text-sm font-semibold text-[#E0E4D2]">
+            <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-[#424658]/70 bg-[#171B2B]/40 p-6 text-center">
+              <CheckCircle2 size={28} className="mb-2 text-[#DDD4FF]/70" />
+              <p className="text-sm font-semibold text-[#DEE1F8]">
                 No pending daily or high-priority tasks.
               </p>
-              <p className="mt-1 max-w-xs text-xs text-[#C2CAB0]">
+              <p className="mt-1 max-w-xs text-xs text-[#C2C5DB]">
                 Add your next commitment to turn your long-term goals into daily execution.
               </p>
               <button
                 type="button"
                 onClick={openQuickAdd}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
               >
                 <Plus size={14} />
                 Add First Task
@@ -330,16 +340,16 @@ export default function Overview() {
                     onClick={() => toggleTask(task.id)}
                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                   >
-                    <Circle size={18} className="shrink-0 text-[#8C947C] hover:text-[#CCFF80]" />
-                    <span className="truncate text-sm text-[#E0E4D2]">
+                    <Circle size={18} className="shrink-0 text-[#8C90A4] hover:text-[#DDD4FF]" />
+                    <span className="truncate text-sm text-[#DEE1F8]">
                       {task.title}
                     </span>
                   </button>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="rounded-full bg-[#355102]/75 px-2.5 py-0.5 text-[10px] font-semibold text-[#D8FE9E]">
+                    <span className="rounded-full bg-[#003D5E]/75 px-2.5 py-0.5 text-[10px] font-semibold text-[#CCE5FF]">
                       {task.category}
                     </span>
-                    <span className="font-mono text-[11px] text-[#C2CAB0]">
+                    <span className="font-mono text-[11px] text-[#C2C5DB]">
                       {task.priority}
                     </span>
                   </div>
@@ -353,12 +363,12 @@ export default function Overview() {
         <article className="glass-card flex flex-col justify-between gap-5 p-6 xl:col-span-5">
           <div>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display text-2xl font-medium text-[#E0E4D2]">
+              <h2 className="font-display text-2xl font-medium text-[#DEE1F8]">
                 Current Goals
               </h2>
               <Link
                 href="/goals"
-                className="text-xs font-semibold text-[#CCFF80] hover:underline"
+                className="text-xs font-semibold text-[#DDD4FF] hover:underline"
               >
                 Manage →
               </Link>
@@ -373,10 +383,10 @@ export default function Overview() {
                 return (
                   <div key={goal.id} className="glass-subcard p-3">
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-semibold text-[#E0E4D2]">
+                      <span className="truncate text-xs font-semibold text-[#DEE1F8]">
                         {goal.title}
                       </span>
-                      <span className="font-mono text-xs text-[#CCFF80] tabular-nums">
+                      <span className="font-mono text-xs text-[#DDD4FF] tabular-nums">
                         {pct}%
                       </span>
                     </div>
@@ -387,15 +397,15 @@ export default function Overview() {
             </div>
           </div>
 
-          <div className="border-t border-[#424936]/40 pt-4">
+          <div className="border-t border-[#424658]/40 pt-4">
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#C2CAB0]">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#C2C5DB]">
                 Upcoming Deadlines
               </h3>
-              <CalendarDays size={14} className="text-[#CCFF80]" />
+              <CalendarDays size={14} className="text-[#DDD4FF]" />
             </div>
             {upcomingDeadlines.length === 0 ? (
-              <p className="text-xs text-[#8C947C]">
+              <p className="text-xs text-[#8C90A4]">
                 No upcoming dated tasks, projects, or exams logged.
               </p>
             ) : (
@@ -406,15 +416,15 @@ export default function Overview() {
                     <li key={d.id}>
                       <Link
                         href={d.href}
-                        className="flex items-center justify-between rounded-lg px-2 py-1 text-xs hover:bg-[#272C1F]/60"
+                        className="flex items-center justify-between rounded-lg px-2 py-1 text-xs hover:bg-[#25293A]/60"
                       >
-                        <span className="truncate text-[#E0E4D2]">
-                          <span className="mr-1.5 font-mono text-[10px] text-[#AED278]">
+                        <span className="truncate text-[#DEE1F8]">
+                          <span className="mr-1.5 font-mono text-[10px] text-[#8FCBFF]">
                             [{d.kind}]
                           </span>
                           {d.title}
                         </span>
-                        <span className="shrink-0 font-mono text-[11px] text-[#C4A47C]">
+                        <span className="shrink-0 font-mono text-[11px] text-[#E6C58D]">
                           {formatShortDate(d.date)}
                           {left !== null ? ` (${left}d)` : ""}
                         </span>
@@ -430,90 +440,96 @@ export default function Overview() {
 
       {/* Bottom Life & Engineering Modules Snapshot */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Link href="/github" className="glass-card block p-5 transition hover:border-[#CCFF80]/40">
+        <Link href="/github" className="glass-card block p-5 transition hover:border-[#DDD4FF]/40">
           <div className="mb-3 flex items-center justify-between">
-            <span className="flex items-center gap-2 text-xs font-semibold text-[#E0E4D2]">
-              <GitBranch size={16} className="text-[#CCFF80]" />
+            <span className="flex items-center gap-2 text-xs font-semibold text-[#DEE1F8]">
+              <GitBranch size={16} className="text-[#DDD4FF]" />
               GitHub Activity
             </span>
-            <ArrowUpRight size={15} className="text-[#8C947C]" />
+            <ArrowUpRight size={15} className="text-[#8C90A4]" />
           </div>
-          <p className="font-mono text-xs text-[#AED278]">
+          <p className="font-mono text-xs text-[#8FCBFF]">
             @{state.settings.githubUsername || "akshatlamba"}
           </p>
-          <p className="mt-2 font-display text-2xl text-[#E0E4D2] tabular-nums">
+          <p className="mt-2 font-display text-2xl text-[#DEE1F8] tabular-nums">
             {githubSummary?.error
-              ? "Offline"
+              ? githubSummary.error
               : githubSummary
-                ? `${githubSummary.recentCommits ?? 0} commits`
+                ? githubSummary.totalContributions != null
+                  ? `${githubSummary.totalContributions} contribs`
+                  : `${githubSummary.recentCommits ?? 0} commits`
                 : "Syncing..."}
           </p>
-          <p className="mt-1 text-xs text-[#8C947C]">
-            {githubSummary && !githubSummary.error
-              ? `${githubSummary.publicRepos ?? 0} public repos · live API`
-              : "Live GitHub integration"}
+          <p className="mt-1 text-xs text-[#8C90A4]">
+            {githubSummary?.error
+              ? "GitHub temporarily unavailable"
+              : githubSummary
+                ? githubSummary.publicRepos != null
+                  ? `${githubSummary.publicRepos} public repos · live GitHub`
+                  : "Public contribution calendar (1Y)"
+                : "Live GitHub integration"}
           </p>
         </Link>
 
-        <Link href="/fitness" className="glass-card block p-5 transition hover:border-[#CCFF80]/40">
+        <Link href="/fitness" className="glass-card block p-5 transition hover:border-[#DDD4FF]/40">
           <div className="mb-3 flex items-center justify-between">
-            <span className="flex items-center gap-2 text-xs font-semibold text-[#E0E4D2]">
-              <Dumbbell size={16} className="text-[#CCFF80]" />
+            <span className="flex items-center gap-2 text-xs font-semibold text-[#DEE1F8]">
+              <Dumbbell size={16} className="text-[#DDD4FF]" />
               Fitness Progress
             </span>
-            <ArrowUpRight size={15} className="text-[#8C947C]" />
+            <ArrowUpRight size={15} className="text-[#8C90A4]" />
           </div>
-          <p className="font-display text-2xl text-[#E0E4D2] tabular-nums">
+          <p className="font-display text-2xl text-[#DEE1F8] tabular-nums">
             {latestMeasurement.weightKg} kg
-            <span className="ml-1.5 font-mono text-xs text-[#C2CAB0]">
+            <span className="ml-1.5 font-mono text-xs text-[#C2C5DB]">
               → {state.fitnessProfile.targetWeightKg} kg
             </span>
           </p>
-          <p className="mt-1 text-xs text-[#8C947C]">
+          <p className="mt-1 text-xs text-[#8C90A4]">
             {workoutsThisWeek}/{state.fitnessProfile.weeklyTargetSessions} sessions this week · V-taper focus
           </p>
         </Link>
 
-        <Link href="/finance" className="glass-card block p-5 transition hover:border-[#CCFF80]/40">
+        <Link href="/finance" className="glass-card block p-5 transition hover:border-[#DDD4FF]/40">
           <div className="mb-3 flex items-center justify-between">
-            <span className="flex items-center gap-2 text-xs font-semibold text-[#E0E4D2]">
-              <Wallet size={16} className="text-[#C4A47C]" />
+            <span className="flex items-center gap-2 text-xs font-semibold text-[#DEE1F8]">
+              <Wallet size={16} className="text-[#E6C58D]" />
               Monthly Budget
             </span>
-            <ArrowUpRight size={15} className="text-[#8C947C]" />
+            <ArrowUpRight size={15} className="text-[#8C90A4]" />
           </div>
-          <p className="font-display text-2xl text-[#C4A47C] tabular-nums">
+          <p className="font-display text-2xl text-[#E6C58D] tabular-nums">
             {formatInr(monthlySpent)}
           </p>
-          <p className="mt-1 text-xs text-[#8C947C]">
+          <p className="mt-1 text-xs text-[#8C90A4]">
             of {formatInr(state.financeConfig.monthlyBudget)} monthly cap
           </p>
         </Link>
 
         <div className="glass-card flex flex-col justify-between p-5">
-          <p className="text-xs font-semibold text-[#E0E4D2]">
+          <p className="text-xs font-semibold text-[#DEE1F8]">
             Preparation Tracks
           </p>
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
             <Link
               href="/sih"
-              className="glass-subcard flex flex-col items-center gap-1 p-2.5 text-[11px] text-[#E0E4D2]"
+              className="glass-subcard flex flex-col items-center gap-1 p-2.5 text-[11px] text-[#DEE1F8]"
             >
-              <Trophy size={15} className="text-[#C4A47C]" />
+              <Trophy size={15} className="text-[#E6C58D]" />
               SIH
             </Link>
             <Link
               href="/gsoc"
-              className="glass-subcard flex flex-col items-center gap-1 p-2.5 text-[11px] text-[#E0E4D2]"
+              className="glass-subcard flex flex-col items-center gap-1 p-2.5 text-[11px] text-[#DEE1F8]"
             >
-              <Target size={15} className="text-[#CCFF80]" />
+              <Target size={15} className="text-[#DDD4FF]" />
               GSoC
             </Link>
             <Link
               href="/polity"
-              className="glass-subcard flex flex-col items-center gap-1 p-2.5 text-[11px] text-[#E0E4D2]"
+              className="glass-subcard flex flex-col items-center gap-1 p-2.5 text-[11px] text-[#DEE1F8]"
             >
-              <Landmark size={15} className="text-[#AED278]" />
+              <Landmark size={15} className="text-[#8FCBFF]" />
               Polity
             </Link>
           </div>

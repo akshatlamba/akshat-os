@@ -183,14 +183,14 @@ export default function FitnessWorkspace() {
             <button
               type="button"
               onClick={() => setMeasureModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#424936]/60 bg-[#272C1F] px-4 py-2 text-xs font-semibold text-[#E0E4D2]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#424658]/60 bg-[#25293A] px-4 py-2 text-xs font-semibold text-[#DEE1F8]"
             >
               <Scale size={14} /> Log Weight & Measurements
             </button>
             <button
               type="button"
               onClick={() => setWorkoutModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
             >
               <Plus size={15} /> Log Workout
             </button>
@@ -229,47 +229,47 @@ export default function FitnessWorkspace() {
       <div className="mb-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
         <article className="glass-card flex flex-col justify-between gap-4 p-6 lg:col-span-5">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-[#CCFF80]">
+            <p className="font-mono text-xs uppercase tracking-wider text-[#DDD4FF]">
               Physique Blueprint
             </p>
-            <h2 className="mt-1 font-display text-2xl font-medium text-[#E0E4D2]">
+            <h2 className="mt-1 font-display text-2xl font-medium text-[#DEE1F8]">
               {state.fitnessProfile.splitName}
             </h2>
             <ul className="mt-3 space-y-1.5">
               {state.fitnessProfile.physiqueGoals.map((goal) => (
                 <li
                   key={goal}
-                  className="glass-subcard flex items-center gap-2 px-3 py-2 text-xs text-[#E0E4D2]"
+                  className="glass-subcard flex items-center gap-2 px-3 py-2 text-xs text-[#DEE1F8]"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#CCFF80]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#DDD4FF]" />
                   {goal}
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 border-t border-[#424936]/35 pt-3 font-mono text-xs tabular-nums">
+          <div className="grid grid-cols-4 gap-2 border-t border-[#424658]/35 pt-3 font-mono text-xs tabular-nums">
             <div>
-              <p className="text-[10px] text-[#8C947C]">Shoulders</p>
-              <p className="text-[#E0E4D2]">
+              <p className="text-[10px] text-[#8C90A4]">Shoulders</p>
+              <p className="text-[#DEE1F8]">
                 {latestMeas?.shouldersCm ? `${latestMeas.shouldersCm} cm` : "--"}
               </p>
             </div>
             <div>
-              <p className="text-[10px] text-[#8C947C]">Chest</p>
-              <p className="text-[#E0E4D2]">
+              <p className="text-[10px] text-[#8C90A4]">Chest</p>
+              <p className="text-[#DEE1F8]">
                 {latestMeas?.chestCm ? `${latestMeas.chestCm} cm` : "--"}
               </p>
             </div>
             <div>
-              <p className="text-[10px] text-[#8C947C]">Waist</p>
-              <p className="text-[#CCFF80]">
+              <p className="text-[10px] text-[#8C90A4]">Waist</p>
+              <p className="text-[#DDD4FF]">
                 {latestMeas?.waistCm ? `${latestMeas.waistCm} cm` : "--"}
               </p>
             </div>
             <div>
-              <p className="text-[10px] text-[#8C947C]">Arms</p>
-              <p className="text-[#AED278]">
+              <p className="text-[10px] text-[#8C90A4]">Arms</p>
+              <p className="text-[#8FCBFF]">
                 {latestMeas?.armsCm ? `${latestMeas.armsCm} cm` : "--"}
               </p>
             </div>
@@ -279,14 +279,14 @@ export default function FitnessWorkspace() {
         <article className="glass-card flex flex-col justify-between gap-4 p-6 lg:col-span-7">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-[#E0E4D2]">
+              <h2 className="text-lg font-semibold text-[#DEE1F8]">
                 Weight Progression & Progressive Overload
               </h2>
-              <p className="text-xs text-[#C2CAB0]">
+              <p className="text-xs text-[#C2C5DB]">
                 {weightHistory.length} recorded weigh-ins
               </p>
             </div>
-            <span className="font-mono text-xs text-[#CCFF80]">
+            <span className="font-mono text-xs text-[#DDD4FF]">
               {Math.max(0, state.fitnessProfile.targetWeightKg - currentWeight).toFixed(1)} kg to target
             </span>
           </div>
@@ -297,7 +297,7 @@ export default function FitnessWorkspace() {
               y1="95"
               x2="520"
               y2="95"
-              stroke="#424936"
+              stroke="#424658"
               strokeDasharray="4 4"
               strokeWidth="1"
             />
@@ -312,7 +312,7 @@ export default function FitnessWorkspace() {
                   })
                   .join(" ")}
                 fill="none"
-                stroke="#A3E635"
+                stroke="#C6B8FF"
                 strokeWidth="3"
                 strokeLinecap="round"
               />
@@ -325,12 +325,12 @@ export default function FitnessWorkspace() {
               const y = 90 - ((m.weightKg - minW) / rangeW) * 70;
               return (
                 <g key={m.id}>
-                  <circle cx={x} cy={y} r="4.5" fill="#CCFF80" />
+                  <circle cx={x} cy={y} r="4.5" fill="#DDD4FF" />
                   <text
                     x={x}
                     y="112"
                     textAnchor="middle"
-                    fill="#8C947C"
+                    fill="#8C90A4"
                     fontSize="10"
                     fontFamily="monospace"
                   >
@@ -341,23 +341,23 @@ export default function FitnessWorkspace() {
             })}
           </svg>
 
-          <div className="border-t border-[#424936]/35 pt-3">
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[#C2CAB0]">
-              <TrendingUp size={14} className="text-[#CCFF80]" />
+          <div className="border-t border-[#424658]/35 pt-3">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[#C2C5DB]">
+              <TrendingUp size={14} className="text-[#DDD4FF]" />
               Best Logged Lifts (Progressive Overload)
             </p>
             {personalBests.length === 0 ? (
-              <p className="text-xs text-[#8C947C]">
+              <p className="text-xs text-[#8C90A4]">
                 Log your first workout to track strength PRs automatically.
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {personalBests.slice(0, 3).map(([ex, best]) => (
                   <div key={ex} className="glass-subcard p-2.5">
-                    <p className="truncate text-xs font-semibold text-[#E0E4D2]">
+                    <p className="truncate text-xs font-semibold text-[#DEE1F8]">
                       {ex}
                     </p>
-                    <p className="mt-0.5 font-mono text-xs text-[#CCFF80]">
+                    <p className="mt-0.5 font-mono text-xs text-[#DDD4FF]">
                       {best.weightKg} kg × {best.reps}
                     </p>
                   </div>
@@ -371,7 +371,7 @@ export default function FitnessWorkspace() {
       {/* Workout History + Exercise Library */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <article className="glass-card p-6 lg:col-span-6">
-          <h2 className="mb-4 text-lg font-semibold text-[#E0E4D2]">
+          <h2 className="mb-4 text-lg font-semibold text-[#DEE1F8]">
             Workout History
           </h2>
           {state.workouts.length === 0 ? (
@@ -383,7 +383,7 @@ export default function FitnessWorkspace() {
                 <button
                   type="button"
                   onClick={() => setWorkoutModal(true)}
-                  className="rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600]"
+                  className="rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
                 >
                   + Log First Session
                 </button>
@@ -395,10 +395,10 @@ export default function FitnessWorkspace() {
                 <li key={w.id} className="glass-subcard space-y-2 p-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-sm font-semibold text-[#E0E4D2]">
+                      <p className="text-sm font-semibold text-[#DEE1F8]">
                         {w.splitDay}
                       </p>
-                      <p className="font-mono text-xs text-[#8C947C]">
+                      <p className="font-mono text-xs text-[#8C90A4]">
                         {formatShortDate(w.date)} · {w.durationMin} min
                       </p>
                     </div>
@@ -411,20 +411,20 @@ export default function FitnessWorkspace() {
                         }))
                       }
                       aria-label="Delete workout"
-                      className="text-[#8C947C] hover:text-[#FFB4AB]"
+                      className="text-[#8C90A4] hover:text-[#FFB4AB]"
                     >
                       <Trash2 size={14} />
                     </button>
                   </div>
                   {w.exercises.length > 0 && (
-                    <div className="space-y-1 border-t border-[#424936]/30 pt-2">
+                    <div className="space-y-1 border-t border-[#424658]/30 pt-2">
                       {w.exercises.map((ex) => (
                         <div
                           key={ex.id}
                           className="flex justify-between font-mono text-xs"
                         >
-                          <span className="text-[#C2CAB0]">{ex.name}</span>
-                          <span className="text-[#CCFF80]">
+                          <span className="text-[#C2C5DB]">{ex.name}</span>
+                          <span className="text-[#DDD4FF]">
                             {ex.sets} × {ex.reps} · {ex.weightKg} kg
                           </span>
                         </div>
@@ -439,7 +439,7 @@ export default function FitnessWorkspace() {
 
         <article className="glass-card p-6 lg:col-span-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-[#E0E4D2]">
+            <h2 className="text-lg font-semibold text-[#DEE1F8]">
               Exercise Library (V-Taper Focus)
             </h2>
           </div>
@@ -452,8 +452,8 @@ export default function FitnessWorkspace() {
                 onClick={() => setLibraryFilter(g)}
                 className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
                   libraryFilter === g
-                    ? "bg-[#E0E4D2] text-[#11150A]"
-                    : "border border-[#424936]/50 bg-[#272C1F] text-[#C2CAB0]"
+                    ? "bg-[#DEE1F8] text-[#0F1322]"
+                    : "border border-[#424658]/50 bg-[#25293A] text-[#C2C5DB]"
                 }`}
               >
                 {g}
@@ -465,12 +465,12 @@ export default function FitnessWorkspace() {
             {filteredLibrary.map((ex) => (
               <li key={ex.id} className="glass-subcard p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#E0E4D2]">{ex.name}</p>
-                  <span className="rounded-full bg-[#355102]/70 px-2 py-0.5 text-[10px] text-[#D8FE9E]">
+                  <p className="text-xs font-semibold text-[#DEE1F8]">{ex.name}</p>
+                  <span className="rounded-full bg-[#003D5E]/70 px-2 py-0.5 text-[10px] text-[#CCE5FF]">
                     {ex.muscleGroup}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-[#C2CAB0]">
+                <p className="mt-1 text-[11px] text-[#C2C5DB]">
                   {ex.equipment} · {ex.cues}
                 </p>
               </li>
@@ -489,13 +489,13 @@ export default function FitnessWorkspace() {
         <form onSubmit={saveWorkout} className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                 Split Day
               </label>
               <select
                 value={splitDay}
                 onChange={(e) => setSplitDay(e.target.value)}
-                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 text-xs text-[#E0E4D2]"
+                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
               >
                 {SPLIT_OPTIONS.map((s) => (
                   <option key={s} value={s}>
@@ -505,7 +505,7 @@ export default function FitnessWorkspace() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                 Duration (min)
               </label>
               <input
@@ -514,13 +514,13 @@ export default function FitnessWorkspace() {
                 max={240}
                 value={durationMin}
                 onChange={(e) => setDurationMin(Number(e.target.value))}
-                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
               />
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#424936]/60 bg-[#272C1F]/60 p-3">
-            <p className="mb-2 text-xs font-semibold text-[#CCFF80]">
+          <div className="rounded-xl border border-[#424658]/60 bg-[#25293A]/60 p-3">
+            <p className="mb-2 text-xs font-semibold text-[#DDD4FF]">
               Add Exercises to Session
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -533,7 +533,7 @@ export default function FitnessWorkspace() {
                   setExName(e.target.value);
                   if (chosen) setExGroup(chosen.muscleGroup);
                 }}
-                className="col-span-2 rounded-lg border border-[#424936]/60 bg-[#191D12] px-2.5 py-1.5 text-xs text-[#E0E4D2]"
+                className="col-span-2 rounded-lg border border-[#424658]/60 bg-[#171B2B] px-2.5 py-1.5 text-xs text-[#DEE1F8]"
               >
                 {state.exerciseLibrary.map((item) => (
                   <option key={item.id} value={item.name}>
@@ -547,7 +547,7 @@ export default function FitnessWorkspace() {
                 value={exSets}
                 onChange={(e) => setExSets(Number(e.target.value))}
                 placeholder="Sets"
-                className="rounded-lg border border-[#424936]/60 bg-[#191D12] px-2.5 py-1.5 font-mono text-xs text-[#E0E4D2]"
+                className="rounded-lg border border-[#424658]/60 bg-[#171B2B] px-2.5 py-1.5 font-mono text-xs text-[#DEE1F8]"
               />
               <input
                 type="number"
@@ -555,7 +555,7 @@ export default function FitnessWorkspace() {
                 value={exReps}
                 onChange={(e) => setExReps(Number(e.target.value))}
                 placeholder="Reps"
-                className="rounded-lg border border-[#424936]/60 bg-[#191D12] px-2.5 py-1.5 font-mono text-xs text-[#E0E4D2]"
+                className="rounded-lg border border-[#424658]/60 bg-[#171B2B] px-2.5 py-1.5 font-mono text-xs text-[#DEE1F8]"
               />
               <input
                 type="number"
@@ -564,12 +564,12 @@ export default function FitnessWorkspace() {
                 value={exWeight}
                 onChange={(e) => setExWeight(Number(e.target.value))}
                 placeholder="Weight (kg)"
-                className="rounded-lg border border-[#424936]/60 bg-[#191D12] px-2.5 py-1.5 font-mono text-xs text-[#E0E4D2]"
+                className="rounded-lg border border-[#424658]/60 bg-[#171B2B] px-2.5 py-1.5 font-mono text-xs text-[#DEE1F8]"
               />
               <button
                 type="button"
                 onClick={addExerciseToDraft}
-                className="rounded-lg bg-[#355102] px-3 py-1.5 text-xs font-semibold text-[#D8FE9E]"
+                className="rounded-lg bg-[#003D5E] px-3 py-1.5 text-xs font-semibold text-[#CCE5FF]"
               >
                 + Add Lift
               </button>
@@ -580,10 +580,10 @@ export default function FitnessWorkspace() {
                 {draftExercises.map((ex) => (
                   <li
                     key={ex.id}
-                    className="flex justify-between font-mono text-xs text-[#E0E4D2]"
+                    className="flex justify-between font-mono text-xs text-[#DEE1F8]"
                   >
                     <span>{ex.name}</span>
-                    <span className="text-[#CCFF80]">
+                    <span className="text-[#DDD4FF]">
                       {ex.sets} × {ex.reps} · {ex.weightKg} kg
                     </span>
                   </li>
@@ -596,12 +596,12 @@ export default function FitnessWorkspace() {
             value={workoutNotes}
             onChange={(e) => setWorkoutNotes(e.target.value)}
             placeholder="Session notes (pump, energy, form cues)..."
-            className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-xs text-[#E0E4D2]"
+            className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
           />
 
           <button
             type="submit"
-            className="rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600]"
+            className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
           >
             Save Workout
           </button>
@@ -616,7 +616,7 @@ export default function FitnessWorkspace() {
       >
         <form onSubmit={saveMeasurement} className="flex flex-col gap-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
               Bodyweight (kg)
             </label>
             <input
@@ -625,7 +625,7 @@ export default function FitnessWorkspace() {
               step="0.1"
               value={mWeight}
               onChange={(e) => setMWeight(e.target.value)}
-              className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 font-mono text-sm text-[#E0E4D2]"
+              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 font-mono text-sm text-[#DEE1F8]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -635,7 +635,7 @@ export default function FitnessWorkspace() {
               value={mShoulders}
               onChange={(e) => setMShoulders(e.target.value)}
               placeholder="Shoulders (cm)"
-              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
             />
             <input
               type="number"
@@ -643,7 +643,7 @@ export default function FitnessWorkspace() {
               value={mChest}
               onChange={(e) => setMChest(e.target.value)}
               placeholder="Chest (cm)"
-              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
             />
             <input
               type="number"
@@ -651,7 +651,7 @@ export default function FitnessWorkspace() {
               value={mWaist}
               onChange={(e) => setMWaist(e.target.value)}
               placeholder="Waist (cm)"
-              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
             />
             <input
               type="number"
@@ -659,12 +659,12 @@ export default function FitnessWorkspace() {
               value={mArms}
               onChange={(e) => setMArms(e.target.value)}
               placeholder="Arms / Biceps (cm)"
-              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
             />
           </div>
           <button
             type="submit"
-            className="rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600]"
+            className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
           >
             Save Entry
           </button>

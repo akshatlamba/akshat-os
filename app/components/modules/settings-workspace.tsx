@@ -114,7 +114,7 @@ export default function SettingsWorkspace({
       />
 
       {savedBanner && (
-        <div className="mb-5 rounded-2xl border border-[#CCFF80]/40 bg-[#355102]/50 px-5 py-3 text-xs font-semibold text-[#D8FE9E]">
+        <div className="mb-5 rounded-2xl border border-[#DDD4FF]/40 bg-[#003D5E]/50 px-5 py-3 text-xs font-semibold text-[#CCE5FF]">
           {savedBanner}
         </div>
       )}
@@ -123,14 +123,14 @@ export default function SettingsWorkspace({
         {/* Profile & Targets */}
         <article className="glass-card p-6 lg:col-span-6">
           <div className="mb-5 flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#CCFF80]/50 bg-[#355102] font-display text-2xl font-bold text-[#D8FE9E]">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#DDD4FF]/50 bg-[#003D5E] font-display text-2xl font-bold text-[#CCE5FF]">
               {(state.settings.name || "A").charAt(0).toUpperCase()}
             </div>
             <div>
-              <h2 className="font-display text-2xl font-medium text-[#E0E4D2]">
+              <h2 className="font-display text-2xl font-medium text-[#DEE1F8]">
                 {state.settings.name || "Akshat"}
               </h2>
-              <p className="text-xs text-[#C2CAB0]">
+              <p className="text-xs text-[#C2C5DB]">
                 {state.settings.subtitle}
               </p>
             </div>
@@ -139,40 +139,40 @@ export default function SettingsWorkspace({
           <form onSubmit={handleSaveProfile} className="space-y-3.5">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+                <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                   Display Name
                 </label>
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 text-xs text-[#E0E4D2]"
+                  className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+                <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                   GitHub Username
                 </label>
                 <input
                   value={githubUsername}
                   onChange={(e) => setGithubUsername(e.target.value)}
-                  className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+                  className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                 Subtitle / Degree Track
               </label>
               <input
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
-                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 text-xs text-[#E0E4D2]"
+                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                 Email
               </label>
               <input
@@ -180,13 +180,13 @@ export default function SettingsWorkspace({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@gmail.com"
-                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+                <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                   Target Weight (kg)
                 </label>
                 <input
@@ -194,24 +194,24 @@ export default function SettingsWorkspace({
                   step="0.5"
                   value={targetWeight}
                   onChange={(e) => setTargetWeight(e.target.value)}
-                  className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+                  className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+                <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                   Monthly Budget Cap (₹)
                 </label>
                 <input
                   type="number"
                   value={monthlyBudget}
                   onChange={(e) => setMonthlyBudget(e.target.value)}
-                  className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+                  className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
                 />
               </div>
             </div>
 
             <div className="space-y-2 pt-1">
-              <label className="flex items-center justify-between rounded-xl bg-[#272C1F]/60 px-3.5 py-2.5 text-xs text-[#E0E4D2]">
+              <label className="flex items-center justify-between rounded-xl bg-[#25293A]/60 px-3.5 py-2.5 text-xs text-[#DEE1F8]">
                 <span>Daily Execution Reminders</span>
                 <input
                   type="checkbox"
@@ -225,10 +225,10 @@ export default function SettingsWorkspace({
                       },
                     }))
                   }
-                  className="rounded border-[#424936] bg-[#191D12] text-[#A3E635]"
+                  className="rounded border-[#424658] bg-[#171B2B] text-[#C6B8FF]"
                 />
               </label>
-              <label className="flex items-center justify-between rounded-xl bg-[#272C1F]/60 px-3.5 py-2.5 text-xs text-[#E0E4D2]">
+              <label className="flex items-center justify-between rounded-xl bg-[#25293A]/60 px-3.5 py-2.5 text-xs text-[#DEE1F8]">
                 <span>Weekly Review Digest (Sundays)</span>
                 <input
                   type="checkbox"
@@ -242,14 +242,14 @@ export default function SettingsWorkspace({
                       },
                     }))
                   }
-                  className="rounded border-[#424936] bg-[#191D12] text-[#A3E635]"
+                  className="rounded border-[#424658] bg-[#171B2B] text-[#C6B8FF]"
                 />
               </label>
             </div>
 
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
             >
               <Save size={14} /> Save Preferences
             </button>
@@ -259,17 +259,17 @@ export default function SettingsWorkspace({
         {/* Auth, Theme & Data Management */}
         <article className="glass-card flex flex-col justify-between gap-5 p-6 lg:col-span-6">
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold text-[#E0E4D2]">
+            <h2 className="text-lg font-semibold text-[#DEE1F8]">
               Authentication, Security & Cloud Sync
             </h2>
 
             <div className="glass-subcard flex items-center justify-between gap-3 p-4">
               <div className="min-w-0">
-                <p className="flex items-center gap-2 text-sm font-semibold text-[#E0E4D2]">
-                  <Cloud size={16} className="text-[#CCFF80]" />
+                <p className="flex items-center gap-2 text-sm font-semibold text-[#DEE1F8]">
+                  <Cloud size={16} className="text-[#DDD4FF]" />
                   Supabase & Google Auth
                 </p>
-                <p className="mt-1 font-mono text-xs text-[#C2CAB0]">
+                <p className="mt-1 font-mono text-xs text-[#C2C5DB]">
                   {userEmail
                     ? `Signed in as ${userEmail}`
                     : supabaseReady
@@ -279,7 +279,7 @@ export default function SettingsWorkspace({
               </div>
               <Link
                 href="/login"
-                className="shrink-0 rounded-full bg-[#355102] px-3.5 py-1.5 text-xs font-semibold text-[#D8FE9E] hover:bg-[#A3E635] hover:text-[#213600]"
+                className="shrink-0 rounded-full bg-[#003D5E] px-3.5 py-1.5 text-xs font-semibold text-[#CCE5FF] hover:bg-[#C6B8FF] hover:text-[#1D0E4D]"
               >
                 {userEmail ? "Account" : "Setup / Sign In"}
               </Link>
@@ -287,40 +287,40 @@ export default function SettingsWorkspace({
 
             <div className="glass-subcard flex items-center justify-between p-4">
               <div>
-                <p className="text-sm font-semibold text-[#E0E4D2]">
+                <p className="text-sm font-semibold text-[#DEE1F8]">
                   Visual Theme & Backdrop
                 </p>
-                <p className="mt-0.5 text-xs text-[#C2CAB0]">
-                  Dark Editorial Olive · Preserved{" "}
+                <p className="mt-0.5 text-xs text-[#C2C5DB]">
+                  Cosmic Lavender · Preserved{" "}
                   <code className="font-mono">/images/background/hero-bg.webp</code>
                 </p>
               </div>
-              <span className="rounded-full bg-[#A3E635] px-3 py-1 text-xs font-bold text-[#213600]">
+              <span className="rounded-full bg-[#C6B8FF] px-3 py-1 text-xs font-bold text-[#1D0E4D]">
                 Active
               </span>
             </div>
 
             <div className="glass-subcard flex items-center justify-between p-4">
               <div>
-                <p className="flex items-center gap-2 text-sm font-semibold text-[#E0E4D2]">
-                  <ShieldCheck size={16} className="text-[#CCFF80]" />
+                <p className="flex items-center gap-2 text-sm font-semibold text-[#DEE1F8]">
+                  <ShieldCheck size={16} className="text-[#DDD4FF]" />
                   Row Level Security (RLS)
                 </p>
-                <p className="mt-0.5 text-xs text-[#C2CAB0]">
+                <p className="mt-0.5 text-xs text-[#C2C5DB]">
                   User-owned tables scoped by <code className="font-mono">auth.uid() = user_id</code> in{" "}
                   <code className="font-mono">supabase/schema.sql</code>.
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#CCFF80]">Ready</span>
+              <span className="font-mono text-xs text-[#DDD4FF]">Ready</span>
             </div>
           </div>
 
-          <div className="space-y-3 border-t border-[#424936]/40 pt-4">
+          <div className="space-y-3 border-t border-[#424658]/40 pt-4">
             <div>
-              <p className="text-sm font-semibold text-[#E0E4D2]">
+              <p className="text-sm font-semibold text-[#DEE1F8]">
                 Data Backup & Restore
               </p>
-              <p className="text-xs text-[#C2CAB0]">
+              <p className="text-xs text-[#C2C5DB]">
                 {state.tasks.length} tasks · {state.projects.length} projects ·{" "}
                 {state.workouts.length} workouts · {state.transactions.length}{" "}
                 finance logs
@@ -331,7 +331,7 @@ export default function SettingsWorkspace({
               <button
                 type="button"
                 onClick={exportJsonBackup}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#424936]/70 bg-[#32362A] px-4 py-2 text-xs font-semibold text-[#E0E4D2] hover:border-[#CCFF80]/50"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#424658]/70 bg-[#303445] px-4 py-2 text-xs font-semibold text-[#DEE1F8] hover:border-[#DDD4FF]/50"
               >
                 <Download size={14} /> Export JSON
               </button>
@@ -339,7 +339,7 @@ export default function SettingsWorkspace({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#424936]/70 bg-[#272C1F] px-4 py-2 text-xs font-semibold text-[#E0E4D2] hover:border-[#CCFF80]/50"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#424658]/70 bg-[#25293A] px-4 py-2 text-xs font-semibold text-[#DEE1F8] hover:border-[#DDD4FF]/50"
               >
                 <Upload size={14} /> Import JSON
               </button>

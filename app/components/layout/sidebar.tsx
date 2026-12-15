@@ -2,42 +2,100 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AppsIcon } from "./sidebar-icons";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, X } from "lucide-react";
 import {
   navigationItems,
   settingsItem,
   type NavItemConfig,
 } from "@/app/lib/navigation";
-import { X } from "lucide-react";
+import { useOsStore } from "@/app/lib/os-store";
+import { AppsIcon } from "./sidebar-icons";
 
 function isActiveRoute(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function RailLink({
+function MorphNavItem({
   item,
   active,
+  expanded,
 }: {
   item: NavItemConfig;
   active: boolean;
+  expanded: boolean;
 }) {
   const Icon = item.icon;
 
   return (
     <Link
       href={item.href}
-      title={item.label}
+      title={expanded ? undefined : item.label}
       aria-label={item.label}
       aria-current={active ? "page" : undefined}
-      className={`group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${
+      className={`group flex h-[34px] w-full items-center overflow-hidden rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6B8FF] ${
         active
-          ? "bg-[#E0E4D2] text-[#11150A] shadow-sm"
-          : "text-[#C2CAB0] hover:bg-[#272C1F] hover:text-[#E0E4D2]"
+          ? expanded
+            ? "border border-[#C6B8FF]/30 bg-[#C6B8FF]/16 text-[#DDD4FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_20px_rgba(198,184,255,0.12)]"
+            : "text-[#1D0E4D]"
+          : "border border-transparent text-[#C2C5DB] hover:bg-white/[0.08] hover:text-[#DEE1F8] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
       }`}
     >
-      <Icon size={18} strokeWidth={1.85} />
+      {/* Icon slot stays locked at identical X/Y across collapsed & expanded */}
+      <span
+        className={`flex h-[34px] w-[36px] shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
+          active
+            ? "bg-[#C6B8FF] text-[#1D0E4D] shadow-[0_0_18px_rgba(198,184,255,0.45),inset_0_1px_0_rgba(255,255,255,0.45)]"
+            : "text-[#C2C5DB] group-hover:text-[#DDD4FF]"
+        }`}
+      >
+        <Icon size={16} strokeWidth={active ? 2.1 : 1.75} />
+      </span>
+
+      {/* Label fades in slightly after width opens, and fades out fast on collapse */}
+      <span
+        className={`ml-2.5 whitespace-nowrap pr-3 text-xs transition-all ${
+          active ? "font-semibold text-[#DDD4FF]" : "font-medium"
+        } ${
+          expanded
+            ? "translate-x-0 opacity-100 delay-75 duration-200"
+            : "-translate-x-2 pointer-events-none opacity-0 delay-0 duration-100"
+        }`}
+      >
+        {item.label}
+      </span>
     </Link>
+  );
+}
+
+function GroupHeaderSlot({
+  label,
+  expanded,
+}: {
+  label: string;
+  expanded: boolean;
+}) {
+  return (
+    <div className="relative flex h-4 w-full shrink-0 items-center overflow-hidden">
+      {/* Collapsed hairline divider */}
+      <span
+        aria-hidden="true"
+        className={`absolute left-1.5 h-px w-6 bg-[rgba(220,210,255,0.16)] transition-opacity duration-150 ${
+          expanded ? "opacity-0" : "opacity-100 delay-75"
+        }`}
+      />
+      {/* Expanded micro-heading in the exact same 16px vertical slot (zero jump!) */}
+      <span
+        className={`whitespace-nowrap px-2 text-[10px] font-semibold tracking-wider text-[#A8ADBE] transition-all motion-reduce:transition-none ${
+          expanded
+            ? "translate-x-0 opacity-100 delay-75 duration-200"
+            : "-translate-x-1.5 opacity-0 delay-0 duration-100"
+        }`}
+      >
+        {label}
+      </span>
+    </div>
   );
 }
 
@@ -51,84 +109,238 @@ export default function Sidebar({
   onCloseMobileDrawer: () => void;
 }) {
   const pathname = usePathname();
+  const { state } = useOsStore();
+
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const collapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const isExpanded = hovered || pinned;
+
+  const userName = state.settings.name || "Akshat";
+  const userInitial = userName.charAt(0).toUpperCase();
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && (hovered || pinned)) {
+        setPinned(false);
+        setHovered(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [hovered, pinned]);
+
+  useEffect(() => {
+    return () => {
+      if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+    };
+  }, []);
+
+  function handleMouseEnter() {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: none)").matches
+    ) {
+      return;
+    }
+    if (collapseTimerRef.current) {
+      clearTimeout(collapseTimerRef.current);
+      collapseTimerRef.current = null;
+    }
+    setHovered(true);
+  }
+
+  function handleMouseLeave() {
+    if (pinned) return;
+    if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+    collapseTimerRef.current = setTimeout(() => {
+      setHovered(false);
+    }, 160);
+  }
+
+  function handleToggleExpanded() {
+    if (collapseTimerRef.current) {
+      clearTimeout(collapseTimerRef.current);
+      collapseTimerRef.current = null;
+    }
+    if (isExpanded) {
+      setPinned(false);
+      setHovered(false);
+    } else {
+      setPinned(true);
+    }
+  }
+
+  const workspaceItems = navigationItems.filter((i) => i.group === "workspace");
+  const growthItems = navigationItems.filter((i) => i.group === "growth");
+  const lifestyleItems = navigationItems.filter((i) => i.group === "lifestyle");
+  const weeklyItem = navigationItems.find((i) => i.href === "/weekly-review");
 
   const mobileBottomItems = [
-    navigationItems[0], // Overview
-    navigationItems[1], // Daily Tasks
-    navigationItems[3], // Projects
-    navigationItems[12], // Habits
+    navigationItems[0],
+    navigationItems[1],
+    navigationItems[3],
+    navigationItems[11],
   ];
-
-  const coreItems = navigationItems.filter((i) => i.group === "core");
-  const engItems = navigationItems.filter((i) => i.group === "engineering");
-  const prepItems = navigationItems.filter((i) => i.group === "prep");
-  const lifeItems = navigationItems.filter((i) => i.group === "life");
 
   return (
     <>
-      {/* Desktop Slim Vertical Left Sidebar (Stitch 80px rail) */}
+      {/* Desktop & Tablet Unified Dynamic Island Floating Sidebar (Single frosted-glass layer) */}
       <aside
-        aria-label="Primary Navigation"
-        className="hidden lg:sticky lg:top-0 lg:z-30 lg:flex lg:h-screen lg:w-[80px] lg:shrink-0 lg:flex-col lg:items-center lg:justify-between lg:border-r lg:border-[#424936]/30 lg:bg-[#0B1006]/75 lg:px-2 lg:py-5 lg:backdrop-blur-xl"
+        aria-label={
+          isExpanded
+            ? "Expanded Floating Navigation"
+            : "Floating Navigation Dock"
+        }
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        className={`smoked-glass-sidebar fixed left-4 top-1/2 z-50 hidden max-h-[calc(100vh-24px)] -translate-y-1/2 flex-col overflow-hidden px-2.5 py-3 backdrop-blur-[28px] backdrop-saturate-[140%] transition-[width,border-radius] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:left-5 md:flex ${
+          isExpanded
+            ? "w-[260px] rounded-[24px]"
+            : "w-[56px] rounded-[28px]"
+        }`}
       >
-        <Link
-          href="/"
-          title="AKSHAT OS"
-          aria-label="AKSHAT OS Home"
-          className="mb-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#213600] shadow-sm transition hover:bg-[#CCFF80]"
+        {/* Specular top-edge reflection */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-white/25 via-white/15 to-transparent"
+        />
+
+        {/* Top Brand + Collapse Control (Pinned height, zero jump) */}
+        <div className="relative z-10 flex h-10 w-full shrink-0 items-center justify-between">
+          <div className="flex min-w-0 items-center">
+            <button
+              type="button"
+              onClick={handleToggleExpanded}
+              aria-expanded={isExpanded}
+              aria-label={
+                isExpanded
+                  ? "Collapse AKSHAT OS Sidebar"
+                  : "Expand AKSHAT OS Sidebar"
+              }
+              title={isExpanded ? "Collapse Sidebar" : "Expand AKSHAT OS Sidebar"}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C6B8FF] text-[#1D0E4D] shadow-[0_0_18px_rgba(198,184,255,0.42),inset_0_1px_0_rgba(255,255,255,0.45)] transition-transform duration-200 hover:scale-105 hover:bg-[#DDD4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDD4FF]"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3L20 19H16.2L12 10.4L7.8 19H4L12 3Z" fill="currentColor" />
+                <circle cx="12" cy="17.5" r="2" fill="currentColor" />
+              </svg>
+            </button>
+
+            <div
+              className={`ml-2.5 min-w-0 whitespace-nowrap transition-all ${
+                isExpanded
+                  ? "translate-x-0 opacity-100 delay-75 duration-200"
+                  : "-translate-x-2 pointer-events-none opacity-0 delay-0 duration-100"
+              }`}
+            >
+              <p className="text-[13px] font-semibold tracking-wide text-[#DEE1F8]">
+                AKSHAT OS
+              </p>
+              <p className="font-mono text-[10px] text-[#C2C5DB]">
+                Command Center
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleToggleExpanded}
+            tabIndex={isExpanded ? 0 : -1}
+            aria-label="Collapse sidebar"
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-[#C2C5DB] transition-all hover:bg-white/[0.12] hover:text-[#DDD4FF] ${
+              isExpanded
+                ? "scale-100 opacity-100 delay-100 duration-200"
+                : "pointer-events-none scale-75 opacity-0 delay-0 duration-100"
+            }`}
+          >
+            <ChevronLeft size={15} />
+          </button>
+        </div>
+
+        {/* Unified Scrollable Navigation (Icons never unmount or move vertically) */}
+        <nav
+          className="no-scrollbar relative z-10 my-1.5 flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden"
+          aria-label="Primary Sections"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 3L20 19H16.2L12 10.4L7.8 19H4L12 3Z" fill="currentColor" />
-            <circle cx="12" cy="17.5" r="2" fill="currentColor" />
-          </svg>
-        </Link>
+          <GroupHeaderSlot label="WORKSPACE" expanded={isExpanded} />
+          {workspaceItems.map((item) => (
+            <MorphNavItem
+              key={item.href}
+              item={item}
+              expanded={isExpanded}
+              active={isActiveRoute(pathname, item.href)}
+            />
+          ))}
 
-        <nav className="no-scrollbar flex flex-1 flex-col items-center gap-1.5 overflow-y-auto py-1">
-          {coreItems.map((item) => (
-            <RailLink
+          <GroupHeaderSlot label="GROWTH" expanded={isExpanded} />
+          {growthItems.map((item) => (
+            <MorphNavItem
               key={item.href}
               item={item}
+              expanded={isExpanded}
               active={isActiveRoute(pathname, item.href)}
             />
           ))}
-          <div className="my-1 h-px w-6 bg-[#424936]/50" />
-          {engItems.map((item) => (
-            <RailLink
-              key={item.href}
-              item={item}
-              active={isActiveRoute(pathname, item.href)}
-            />
-          ))}
-          <div className="my-1 h-px w-6 bg-[#424936]/50" />
-          {prepItems.map((item) => (
-            <RailLink
-              key={item.href}
-              item={item}
-              active={isActiveRoute(pathname, item.href)}
-            />
-          ))}
-          <div className="my-1 h-px w-6 bg-[#424936]/50" />
-          {lifeItems.map((item) => (
-            <RailLink
-              key={item.href}
-              item={item}
-              active={isActiveRoute(pathname, item.href)}
-            />
-          ))}
-        </nav>
 
-        <div className="mt-3 pt-2 border-t border-[#424936]/30">
-          <RailLink
+          <GroupHeaderSlot label="LIFESTYLE" expanded={isExpanded} />
+          {lifestyleItems.map((item) => (
+            <MorphNavItem
+              key={item.href}
+              item={item}
+              expanded={isExpanded}
+              active={isActiveRoute(pathname, item.href)}
+            />
+          ))}
+
+          <GroupHeaderSlot label="INSIGHTS & SYSTEM" expanded={isExpanded} />
+          {weeklyItem && (
+            <MorphNavItem
+              item={weeklyItem}
+              expanded={isExpanded}
+              active={isActiveRoute(pathname, weeklyItem.href)}
+            />
+          )}
+          <MorphNavItem
             item={settingsItem}
+            expanded={isExpanded}
             active={isActiveRoute(pathname, settingsItem.href)}
           />
+        </nav>
+
+        {/* Bottom Profile Row */}
+        <div className="relative z-10 border-t border-white/10 pt-2">
+          <Link
+            href="/settings"
+            title={isExpanded ? undefined : `${userName} — Settings`}
+            className="group flex h-9 w-full items-center overflow-hidden rounded-full transition-colors duration-150 hover:bg-white/[0.07]"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#003D5E] font-display text-xs font-bold text-[#CCE5FF] ring-2 ring-[#C6B8FF]/45 transition group-hover:ring-[#DDD4FF]">
+              {userInitial}
+            </span>
+            <div
+              className={`ml-2.5 min-w-0 whitespace-nowrap transition-all ${
+                isExpanded
+                  ? "translate-x-0 opacity-100 delay-75 duration-200"
+                  : "-translate-x-2 pointer-events-none opacity-0 delay-0 duration-100"
+              }`}
+            >
+              <p className="truncate text-xs font-semibold text-[#DEE1F8]">
+                {userName}
+              </p>
+              <p className="truncate text-[10px] text-[#C2C5DB]">
+                {state.settings.subtitle}
+              </p>
+            </div>
+          </Link>
         </div>
       </aside>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Compact Floating Bottom Dock */}
       <nav
-        aria-label="Mobile Bottom Navigation"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-[#424936]/40 bg-[#0B1006]/95 px-2 py-2 backdrop-blur-xl lg:hidden"
+        aria-label="Mobile Floating Navigation"
+        className="smoked-glass-sidebar fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-[28px] px-2 py-1.5 backdrop-blur-[28px] backdrop-saturate-[140%] md:hidden"
       >
         {mobileBottomItems.map((item) => {
           const Icon = item.icon;
@@ -137,11 +349,13 @@ export default function Sidebar({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold transition ${
-                active ? "text-[#CCFF80]" : "text-[#C2CAB0]"
+              className={`flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                active
+                  ? "bg-[#C6B8FF] text-[#1D0E4D]"
+                  : "text-[#C2C5DB] hover:text-[#DDD4FF]"
               }`}
             >
-              <Icon size={19} />
+              <Icon size={18} />
               <span>{item.shortLabel}</span>
             </Link>
           );
@@ -150,17 +364,18 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onOpenMobileDrawer}
-          className="flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold text-[#C2CAB0] hover:text-[#CCFF80]"
+          aria-expanded={mobileDrawerOpen}
+          className="flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full px-3 py-1 text-[11px] font-semibold text-[#C2C5DB] transition hover:text-[#DDD4FF]"
         >
           <AppsIcon />
           <span>More</span>
         </button>
       </nav>
 
-      {/* Mobile Full Navigation Drawer */}
+      {/* Mobile Click-to-Expand Navigation Drawer */}
       {mobileDrawerOpen && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B1006]/80 p-4 backdrop-blur-md lg:hidden"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#090D1D]/80 p-4 backdrop-blur-md md:hidden"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               onCloseMobileDrawer();
@@ -171,17 +386,25 @@ export default function Sidebar({
             role="dialog"
             aria-modal="true"
             aria-label="All Sections"
-            className="max-h-[85vh] w-full max-w-xs overflow-y-auto rounded-2xl border border-[#424936]/60 bg-[#191D12]/95 p-5 text-[#E0E4D2] shadow-2xl backdrop-blur-xl"
+            className="smoked-glass-sidebar max-h-[85vh] w-full max-w-xs overflow-y-auto rounded-[24px] p-5 text-[#DEE1F8] backdrop-blur-[28px] backdrop-saturate-[140%]"
           >
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold tracking-wide text-[#E0E4D2]">
-                AKSHAT OS
-              </h2>
+            <div className="mb-4 flex items-center justify-between border-b border-[rgba(220,210,255,0.14)] pb-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C6B8FF] text-[#1D0E4D]">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3L20 19H16.2L12 10.4L7.8 19H4L12 3Z" fill="currentColor" />
+                    <circle cx="12" cy="17.5" r="2" fill="currentColor" />
+                  </svg>
+                </span>
+                <h2 className="text-sm font-semibold tracking-wide text-[#DEE1F8]">
+                  AKSHAT OS
+                </h2>
+              </div>
               <button
                 type="button"
                 onClick={onCloseMobileDrawer}
                 aria-label="Close navigation menu"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#272C1F] text-[#C2CAB0]"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#25293A] text-[#C2C5DB] hover:text-[#DDD4FF]"
               >
                 <X size={16} />
               </button>
@@ -196,10 +419,10 @@ export default function Sidebar({
                     key={item.href}
                     href={item.href}
                     onClick={onCloseMobileDrawer}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
+                    className={`flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
                       active
-                        ? "bg-[#A3E635] font-semibold text-[#213600]"
-                        : "text-[#E0E4D2] hover:bg-[#272C1F]"
+                        ? "border border-[#C6B8FF]/35 bg-[#C6B8FF]/20 font-semibold text-[#DDD4FF]"
+                        : "text-[#DEE1F8] hover:bg-[#25293A]"
                     }`}
                   >
                     <Icon size={17} />

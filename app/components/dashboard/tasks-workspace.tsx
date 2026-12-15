@@ -32,8 +32,8 @@ const scopes: Array<{ label: string; value: TaskScope | "all" }> = [
 
 function priorityBadge(priority: Task["priority"]) {
   if (priority === "High") return "bg-[#93000A]/75 text-[#FFDAD6]";
-  if (priority === "Medium") return "bg-[#463522] text-[#F2DEC4]";
-  return "bg-[#32362A] text-[#C2CAB0]";
+  if (priority === "Medium") return "bg-[#4A360A] text-[#FFDEA7]";
+  return "bg-[#303445] text-[#C2C5DB]";
 }
 
 export default function TasksWorkspace() {
@@ -146,7 +146,7 @@ export default function TasksWorkspace() {
 
   if (!isLoaded) {
     return (
-      <div className="py-20 text-center text-sm text-[#C2CAB0]">
+      <div className="py-20 text-center text-sm text-[#C2C5DB]">
         Loading your tasks...
       </div>
     );
@@ -158,7 +158,7 @@ export default function TasksWorkspace() {
         title="Daily Tasks"
         description="Execute the highest-leverage work first. Every statistic reflects the exact tasks in your active view."
         actions={
-          <div className="inline-flex items-center rounded-full border border-[#424936]/50 bg-[#1D2116]/75 p-1 backdrop-blur-xl">
+          <div className="inline-flex items-center rounded-full border border-[#424658]/50 bg-[#202333]/75 p-1 backdrop-blur-xl">
             {scopes.map((scope) => (
               <button
                 key={scope.value}
@@ -166,8 +166,8 @@ export default function TasksWorkspace() {
                 onClick={() => setActiveScope(scope.value)}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                   activeScope === scope.value
-                    ? "bg-[#A3E635] text-[#213600]"
-                    : "text-[#C2CAB0] hover:text-[#E0E4D2]"
+                    ? "bg-[#C6B8FF] text-[#1D0E4D]"
+                    : "text-[#C2C5DB] hover:text-[#DEE1F8]"
                 }`}
               >
                 {scope.label}
@@ -213,10 +213,10 @@ export default function TasksWorkspace() {
         <section className="glass-card p-5 md:p-6 xl:col-span-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-[#E0E4D2]">
+              <h2 className="text-lg font-semibold text-[#DEE1F8]">
                 Active Queue
               </h2>
-              <p className="mt-0.5 text-xs text-[#8C947C]">
+              <p className="mt-0.5 text-xs text-[#8C90A4]">
                 {activeTasks.length} pending{" "}
                 {selectedDate ? `on ${formatShortDate(selectedDate)}` : `in ${activeScope}`}
               </p>
@@ -227,7 +227,7 @@ export default function TasksWorkspace() {
                 <button
                   type="button"
                   onClick={() => setSelectedDate(null)}
-                  className="rounded-full border border-[#CCFF80]/40 bg-[#355102]/60 px-3 py-1.5 font-mono text-[11px] text-[#D8FE9E]"
+                  className="rounded-full border border-[#DDD4FF]/40 bg-[#003D5E]/60 px-3 py-1.5 font-mono text-[11px] text-[#CCE5FF]"
                 >
                   Date: {formatShortDate(selectedDate)} ×
                 </button>
@@ -235,7 +235,7 @@ export default function TasksWorkspace() {
               <button
                 type="button"
                 onClick={openAddModal}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600] transition hover:bg-[#CCFF80]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D] transition hover:bg-[#DDD4FF]"
               >
                 <Plus size={15} />
                 Add Task
@@ -248,14 +248,14 @@ export default function TasksWorkspace() {
             <div className="relative">
               <Search
                 size={15}
-                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C947C]"
+                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C90A4]"
               />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tasks by title or notes..."
-                className="w-full rounded-xl border border-[#424936]/50 bg-[#272C1F]/70 py-2 pr-4 pl-9 text-xs text-[#E0E4D2] outline-none transition focus:border-[#CCFF80]"
+                className="w-full rounded-xl border border-[#424658]/50 bg-[#25293A]/70 py-2 pr-4 pl-9 text-xs text-[#DEE1F8] outline-none transition focus:border-[#DDD4FF]"
               />
             </div>
 
@@ -267,8 +267,8 @@ export default function TasksWorkspace() {
                   onClick={() => setActiveCategory(category)}
                   className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                     activeCategory === category
-                      ? "bg-[#E0E4D2] text-[#11150A]"
-                      : "border border-[#424936]/50 bg-[#272C1F]/80 text-[#C2CAB0] hover:text-[#E0E4D2]"
+                      ? "bg-[#DEE1F8] text-[#0F1322]"
+                      : "border border-[#424658]/50 bg-[#25293A]/80 text-[#C2C5DB] hover:text-[#DEE1F8]"
                   }`}
                 >
                   {category}
@@ -286,7 +286,7 @@ export default function TasksWorkspace() {
                 <button
                   type="button"
                   onClick={openAddModal}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
                 >
                   <Plus size={14} />
                   Create Task
@@ -313,22 +313,22 @@ export default function TasksWorkspace() {
                         type="button"
                         onClick={() => toggleTask(task.id)}
                         aria-label="Mark task complete"
-                        className="mt-0.5 text-[#8C947C] transition hover:text-[#CCFF80]"
+                        className="mt-0.5 text-[#8C90A4] transition hover:text-[#DDD4FF]"
                       >
                         <Circle size={20} />
                       </button>
 
                       <div className="min-w-0">
-                        <p className="break-words text-sm font-medium text-[#E0E4D2]">
+                        <p className="break-words text-sm font-medium text-[#DEE1F8]">
                           {task.title}
                         </p>
                         {task.description && (
-                          <p className="mt-1 break-words text-xs leading-5 text-[#C2CAB0]">
+                          <p className="mt-1 break-words text-xs leading-5 text-[#C2C5DB]">
                             {task.description}
                           </p>
                         )}
                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                          <span className="rounded-full bg-[#355102]/75 px-2.5 py-0.5 text-[11px] font-semibold text-[#D8FE9E]">
+                          <span className="rounded-full bg-[#003D5E]/75 px-2.5 py-0.5 text-[11px] font-semibold text-[#CCE5FF]">
                             {task.category}
                           </span>
                           <span
@@ -338,21 +338,21 @@ export default function TasksWorkspace() {
                           >
                             {task.priority}
                           </span>
-                          <span className="rounded-full bg-[#32362A] px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#C2CAB0]">
+                          <span className="rounded-full bg-[#303445] px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#C2C5DB]">
                             {task.scope}
                           </span>
                           {task.dueDate && (
-                            <span className="font-mono text-[11px] text-[#C2CAB0]">
+                            <span className="font-mono text-[11px] text-[#C2C5DB]">
                               {formatShortDate(task.dueDate)}
                             </span>
                           )}
                           {linkedGoal && (
-                            <span className="rounded-full border border-[#424936]/70 px-2 py-0.5 text-[10px] text-[#AED278]">
+                            <span className="rounded-full border border-[#424658]/70 px-2 py-0.5 text-[10px] text-[#8FCBFF]">
                               Goal: {linkedGoal}
                             </span>
                           )}
                           {linkedProject && (
-                            <span className="rounded-full border border-[#424936]/70 px-2 py-0.5 text-[10px] text-[#C4A47C]">
+                            <span className="rounded-full border border-[#424658]/70 px-2 py-0.5 text-[10px] text-[#E6C58D]">
                               Project: {linkedProject}
                             </span>
                           )}
@@ -365,7 +365,7 @@ export default function TasksWorkspace() {
                         type="button"
                         onClick={() => openEditModal(task)}
                         aria-label="Edit task"
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#C2CAB0] transition hover:bg-[#32362A] hover:text-[#CCFF80]"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#C2C5DB] transition hover:bg-[#303445] hover:text-[#DDD4FF]"
                       >
                         <Pencil size={15} />
                       </button>
@@ -373,7 +373,7 @@ export default function TasksWorkspace() {
                         type="button"
                         onClick={() => deleteTask(task.id)}
                         aria-label="Delete task"
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#C2CAB0] transition hover:bg-[#93000A]/70 hover:text-[#FFDAD6]"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#C2C5DB] transition hover:bg-[#93000A]/70 hover:text-[#FFDAD6]"
                       >
                         <Trash2 size={15} />
                       </button>
@@ -390,15 +390,15 @@ export default function TasksWorkspace() {
           {/* Interactive Calendar View */}
           <article className="glass-card p-5 md:p-6">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-[#E0E4D2]">
+              <h2 className="text-[15px] font-semibold text-[#DEE1F8]">
                 {currentYearMonth.label}
               </h2>
-              <span className="font-mono text-xs text-[#CCFF80]">
+              <span className="font-mono text-xs text-[#DDD4FF]">
                 {selectedDate ? formatShortDate(selectedDate) : "All Dates"}
               </span>
             </div>
 
-            <div className="mb-1 grid grid-cols-7 gap-1 text-center font-mono text-[11px] text-[#8C947C]">
+            <div className="mb-1 grid grid-cols-7 gap-1 text-center font-mono text-[11px] text-[#8C90A4]">
               <span>M</span>
               <span>T</span>
               <span>W</span>
@@ -427,17 +427,17 @@ export default function TasksWorkspace() {
                     }
                     className={`relative rounded-lg py-1.5 transition ${
                       isSelected
-                        ? "bg-[#E0E4D2] font-bold text-[#11150A]"
+                        ? "bg-[#DEE1F8] font-bold text-[#0F1322]"
                         : isToday
-                          ? "bg-[#A3E635] font-semibold text-[#213600]"
+                          ? "bg-[#C6B8FF] font-semibold text-[#1D0E4D]"
                           : hasDue
-                            ? "bg-[#272C1F] text-[#E0E4D2] hover:bg-[#32362A]"
-                            : "text-[#C2CAB0] hover:bg-[#272C1F]/70"
+                            ? "bg-[#25293A] text-[#DEE1F8] hover:bg-[#303445]"
+                            : "text-[#C2C5DB] hover:bg-[#25293A]/70"
                     }`}
                   >
                     {dayNum}
                     {hasDue && !isToday && !isSelected && (
-                      <span className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#CCFF80]" />
+                      <span className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#DDD4FF]" />
                     )}
                   </button>
                 );
@@ -448,16 +448,16 @@ export default function TasksWorkspace() {
           {/* Progress */}
           <article className="glass-card p-5 md:p-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-[#E0E4D2]">
+              <h2 className="text-[15px] font-semibold text-[#DEE1F8]">
                 Execution Progress
               </h2>
-              <CalendarDays size={16} className="text-[#CCFF80]" />
+              <CalendarDays size={16} className="text-[#DDD4FF]" />
             </div>
             <div className="mb-3 flex items-end justify-between">
-              <span className="font-display text-4xl font-medium text-[#CCFF80] tabular-nums">
+              <span className="font-display text-4xl font-medium text-[#DDD4FF] tabular-nums">
                 {completionRate}%
               </span>
-              <span className="pb-1 font-mono text-xs text-[#C2CAB0]">
+              <span className="pb-1 font-mono text-xs text-[#C2C5DB]">
                 {completedCount}/{total} done
               </span>
             </div>
@@ -467,16 +467,16 @@ export default function TasksWorkspace() {
           {/* Completed */}
           <article className="glass-card p-5 md:p-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-[#E0E4D2]">
+              <h2 className="text-[15px] font-semibold text-[#DEE1F8]">
                 Completed
               </h2>
-              <span className="font-mono text-xs text-[#CCFF80] tabular-nums">
+              <span className="font-mono text-xs text-[#DDD4FF] tabular-nums">
                 {completedTasks.length} done
               </span>
             </div>
 
             {completedTasks.length === 0 ? (
-              <p className="py-4 text-center text-xs text-[#8C947C]">
+              <p className="py-4 text-center text-xs text-[#8C90A4]">
                 Completed tasks in this view appear here.
               </p>
             ) : (
@@ -484,15 +484,15 @@ export default function TasksWorkspace() {
                 {completedTasks.map((task) => (
                   <li
                     key={task.id}
-                    className="flex items-center justify-between gap-2 rounded-xl bg-[#272C1F]/45 px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-xl bg-[#25293A]/45 px-3 py-2"
                   >
                     <button
                       type="button"
                       onClick={() => toggleTask(task.id)}
                       className="flex min-w-0 flex-1 items-center gap-2 text-left"
                     >
-                      <CheckCircle2 size={17} className="shrink-0 text-[#CCFF80]" />
-                      <span className="truncate text-xs text-[#8C947C] line-through">
+                      <CheckCircle2 size={17} className="shrink-0 text-[#DDD4FF]" />
+                      <span className="truncate text-xs text-[#8C90A4] line-through">
                         {task.title}
                       </span>
                     </button>
@@ -500,7 +500,7 @@ export default function TasksWorkspace() {
                       type="button"
                       onClick={() => deleteTask(task.id)}
                       aria-label="Delete completed task"
-                      className="text-[#8C947C] transition hover:text-[#FFB4AB]"
+                      className="text-[#8C90A4] transition hover:text-[#FFB4AB]"
                     >
                       <Trash2 size={14} />
                     </button>

@@ -145,7 +145,7 @@ export default function GsocWorkspace() {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
           >
             <Plus size={15} />
             Add Target Org
@@ -169,7 +169,7 @@ export default function GsocWorkspace() {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600]"
+              className="rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
             >
               + Add Target Org
             </button>
@@ -187,7 +187,7 @@ export default function GsocWorkspace() {
               <article key={org.id} className="glass-card flex flex-col gap-4 p-6">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h2 className="font-display text-2xl font-medium text-[#E0E4D2]">
+                    <h2 className="font-display text-2xl font-medium text-[#DEE1F8]">
                       {org.name}
                     </h2>
                     {org.repoUrl && (
@@ -195,7 +195,7 @@ export default function GsocWorkspace() {
                         href={org.repoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-[#AED278] hover:underline"
+                        className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-[#8FCBFF] hover:underline"
                       >
                         {org.repoUrl.replace(/^https?:\/\//, "")}
                         <ExternalLink size={12} />
@@ -209,7 +209,7 @@ export default function GsocWorkspace() {
                         updateStatus(org.id, e.target.value as GsocOrg["status"])
                       }
                       aria-label="Organization status"
-                      className="rounded-full border border-[#424936]/60 bg-[#272C1F] px-3 py-1 text-xs text-[#CCFF80]"
+                      className="rounded-full border border-[#424658]/60 bg-[#25293A] px-3 py-1 text-xs text-[#DDD4FF]"
                     >
                       <option value="Exploring">Exploring</option>
                       <option value="Shortlist">Shortlist</option>
@@ -220,7 +220,7 @@ export default function GsocWorkspace() {
                       type="button"
                       onClick={() => deleteOrg(org.id)}
                       aria-label="Delete org"
-                      className="rounded-full p-1.5 text-[#8C947C] hover:text-[#FFB4AB]"
+                      className="rounded-full p-1.5 text-[#8C90A4] hover:text-[#FFB4AB]"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -232,7 +232,7 @@ export default function GsocWorkspace() {
                     {org.techStack.map((t) => (
                       <span
                         key={t}
-                        className="rounded-full bg-[#272C1F] px-2.5 py-0.5 font-mono text-[11px] text-[#C2CAB0]"
+                        className="rounded-full bg-[#25293A] px-2.5 py-0.5 font-mono text-[11px] text-[#C2C5DB]"
                       >
                         {t}
                       </span>
@@ -242,40 +242,40 @@ export default function GsocWorkspace() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="glass-subcard flex items-center justify-between px-3 py-2.5">
-                    <span className="text-xs text-[#C2CAB0]">Merged PRs</span>
+                    <span className="text-xs text-[#C2C5DB]">Merged PRs</span>
                     <div className="flex items-center gap-2 font-mono text-sm">
                       <button
                         type="button"
                         onClick={() => adjustPrs(org.id, "prsMerged", -1)}
-                        className="h-6 w-6 rounded-full bg-[#32362A] text-xs"
+                        className="h-6 w-6 rounded-full bg-[#303445] text-xs"
                       >
                         -
                       </button>
-                      <span className="text-[#CCFF80]">{org.prsMerged}</span>
+                      <span className="text-[#DDD4FF]">{org.prsMerged}</span>
                       <button
                         type="button"
                         onClick={() => adjustPrs(org.id, "prsMerged", 1)}
-                        className="h-6 w-6 rounded-full bg-[#355102] text-xs text-[#D8FE9E]"
+                        className="h-6 w-6 rounded-full bg-[#003D5E] text-xs text-[#CCE5FF]"
                       >
                         +
                       </button>
                     </div>
                   </div>
                   <div className="glass-subcard flex items-center justify-between px-3 py-2.5">
-                    <span className="text-xs text-[#C2CAB0]">Open PRs</span>
+                    <span className="text-xs text-[#C2C5DB]">Open PRs</span>
                     <div className="flex items-center gap-2 font-mono text-sm">
                       <button
                         type="button"
                         onClick={() => adjustPrs(org.id, "prsOpen", -1)}
-                        className="h-6 w-6 rounded-full bg-[#32362A] text-xs"
+                        className="h-6 w-6 rounded-full bg-[#303445] text-xs"
                       >
                         -
                       </button>
-                      <span className="text-[#C4A47C]">{org.prsOpen}</span>
+                      <span className="text-[#E6C58D]">{org.prsOpen}</span>
                       <button
                         type="button"
                         onClick={() => adjustPrs(org.id, "prsOpen", 1)}
-                        className="h-6 w-6 rounded-full bg-[#463522] text-xs text-[#F2DEC4]"
+                        className="h-6 w-6 rounded-full bg-[#4A360A] text-xs text-[#FFDEA7]"
                       >
                         +
                       </button>
@@ -289,18 +289,18 @@ export default function GsocWorkspace() {
                       <button
                         type="button"
                         onClick={() => toggleMilestone(org.id, m.id)}
-                        className="flex w-full items-center gap-2 rounded-lg bg-[#272C1F]/45 px-3 py-1.5 text-left text-xs hover:bg-[#272C1F]"
+                        className="flex w-full items-center gap-2 rounded-lg bg-[#25293A]/45 px-3 py-1.5 text-left text-xs hover:bg-[#25293A]"
                       >
                         {m.completed ? (
-                          <CheckCircle2 size={15} className="text-[#CCFF80]" />
+                          <CheckCircle2 size={15} className="text-[#DDD4FF]" />
                         ) : (
-                          <Circle size={15} className="text-[#8C947C]" />
+                          <Circle size={15} className="text-[#8C90A4]" />
                         )}
                         <span
                           className={
                             m.completed
-                              ? "text-[#8C947C] line-through"
-                              : "text-[#E0E4D2]"
+                              ? "text-[#8C90A4] line-through"
+                              : "text-[#DEE1F8]"
                           }
                         >
                           {m.title}
@@ -326,21 +326,21 @@ export default function GsocWorkspace() {
                       }
                     }}
                     placeholder="Add GSoC milestone..."
-                    className="flex-1 rounded-xl border border-[#424936]/50 bg-[#272C1F]/60 px-3 py-1.5 text-xs text-[#E0E4D2]"
+                    className="flex-1 rounded-xl border border-[#424658]/50 bg-[#25293A]/60 px-3 py-1.5 text-xs text-[#DEE1F8]"
                   />
                   <button
                     type="button"
                     onClick={() => addMilestone(org.id)}
-                    className="rounded-xl bg-[#32362A] px-3 py-1.5 text-xs font-semibold text-[#CCFF80]"
+                    className="rounded-xl bg-[#303445] px-3 py-1.5 text-xs font-semibold text-[#DDD4FF]"
                   >
                     Add
                   </button>
                 </div>
 
-                <div className="space-y-1.5 border-t border-[#424936]/35 pt-3">
-                  <div className="flex justify-between font-mono text-[11px] text-[#8C947C]">
+                <div className="space-y-1.5 border-t border-[#424658]/35 pt-3">
+                  <div className="flex justify-between font-mono text-[11px] text-[#8C90A4]">
                     <span>Readiness</span>
-                    <span className="text-[#CCFF80]">{pct}%</span>
+                    <span className="text-[#DDD4FF]">{pct}%</span>
                   </div>
                   <ProgressBar percent={pct} />
                 </div>
@@ -357,7 +357,7 @@ export default function GsocWorkspace() {
       >
         <form onSubmit={createOrg} className="flex flex-col gap-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
               Organization Name
             </label>
             <input
@@ -365,23 +365,23 @@ export default function GsocWorkspace() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., CNCF / Apache / Jenkins"
-              className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-sm text-[#E0E4D2]"
+              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8]"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
               Tech Stack (comma-separated)
             </label>
             <input
               value={techStack}
               onChange={(e) => setTechStack(e.target.value)}
               placeholder="Java, TypeScript, Docker"
-              className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-xs text-[#E0E4D2]"
+              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                 Repository URL
               </label>
               <input
@@ -389,17 +389,17 @@ export default function GsocWorkspace() {
                 value={repoUrl}
                 onChange={(e) => setRepoUrl(e.target.value)}
                 placeholder="https://github.com/..."
-                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                 Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as GsocOrg["status"])}
-                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 text-xs text-[#E0E4D2]"
+                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
               >
                 <option value="Exploring">Exploring</option>
                 <option value="Shortlist">Shortlist</option>
@@ -409,27 +409,27 @@ export default function GsocWorkspace() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
               Notes
             </label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-xs text-[#E0E4D2]"
+              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-full bg-[#272C1F] px-4 py-2 text-xs text-[#E0E4D2]"
+              className="rounded-full bg-[#25293A] px-4 py-2 text-xs text-[#DEE1F8]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600]"
+              className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
             >
               Add Org
             </button>

@@ -77,12 +77,12 @@ export default function LoginPage() {
       <div className="glass-card p-7 md:p-8">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#A3E635] font-display text-lg font-bold text-[#213600]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#C6B8FF] font-display text-lg font-bold text-[#1D0E4D]">
               A
             </span>
             <div>
-              <p className="text-sm font-semibold text-[#E0E4D2]">AKSHAT OS</p>
-              <p className="text-xs text-[#C2CAB0]">
+              <p className="text-sm font-semibold text-[#DEE1F8]">AKSHAT OS</p>
+              <p className="text-xs text-[#C2C5DB]">
                 Supabase Authentication & Cloud Sync
               </p>
             </div>
@@ -90,32 +90,32 @@ export default function LoginPage() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1 rounded-full bg-[#272C1F] px-3 py-1.5 text-xs text-[#E0E4D2] hover:bg-[#32362A]"
+            className="inline-flex items-center gap-1 rounded-full bg-[#25293A] px-3 py-1.5 text-xs text-[#DEE1F8] hover:bg-[#303445]"
           >
             <ArrowLeft size={14} /> Command Center
           </Link>
         </div>
 
-        <h1 className="font-display text-3xl font-semibold text-[#E0E4D2]">
+        <h1 className="font-display text-3xl font-semibold text-[#DEE1F8]">
           {userEmail ? "Account Connected" : "Private Account Access"}
         </h1>
-        <p className="mt-2 text-xs leading-6 text-[#C2CAB0]">
+        <p className="mt-2 text-xs leading-6 text-[#C2C5DB]">
           Your AKSHAT OS data is protected by Row Level Security (
-          <code className="font-mono text-[#CCFF80]">auth.uid() = user_id</code>
+          <code className="font-mono text-[#DDD4FF]">auth.uid() = user_id</code>
           ). Only your authenticated Google account can read or modify your records.
         </p>
 
         {statusMsg && (
-          <div className="mt-4 rounded-xl border border-[#CCFF80]/40 bg-[#355102]/45 px-4 py-2.5 text-xs text-[#D8FE9E]">
+          <div className="mt-4 rounded-xl border border-[#DDD4FF]/40 bg-[#003D5E]/45 px-4 py-2.5 text-xs text-[#CCE5FF]">
             {statusMsg}
           </div>
         )}
 
         {!configured ? (
           <div className="mt-6 space-y-4">
-            <div className="rounded-2xl border border-[#C4A47C]/40 bg-[#463522]/40 p-4 text-xs leading-6 text-[#F2DEC4]">
-              <p className="mb-1.5 flex items-center gap-2 font-semibold text-[#E0E4D2]">
-                <Cloud size={15} className="text-[#CCFF80]" />
+            <div className="rounded-2xl border border-[#E6C58D]/40 bg-[#4A360A]/40 p-4 text-xs leading-6 text-[#FFDEA7]">
+              <p className="mb-1.5 flex items-center gap-2 font-semibold text-[#DEE1F8]">
+                <Cloud size={15} className="text-[#DDD4FF]" />
                 Supabase Credentials Not Configured Yet
               </p>
               <p>
@@ -142,7 +142,7 @@ export default function LoginPage() {
 
             <Link
               href="/"
-              className="inline-flex w-full items-center justify-center rounded-full bg-[#A3E635] px-5 py-2.5 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+              className="inline-flex w-full items-center justify-center rounded-full bg-[#C6B8FF] px-5 py-2.5 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
             >
               Continue in Local Mode
             </Link>
@@ -151,10 +151,10 @@ export default function LoginPage() {
           <div className="mt-6 space-y-4">
             <div className="glass-subcard flex items-center justify-between p-4">
               <div>
-                <p className="text-xs text-[#8C947C]">Signed in as</p>
-                <p className="font-mono text-sm text-[#CCFF80]">{userEmail}</p>
+                <p className="text-xs text-[#8C90A4]">Signed in as</p>
+                <p className="font-mono text-sm text-[#DDD4FF]">{userEmail}</p>
               </div>
-              <ShieldCheck size={20} className="text-[#CCFF80]" />
+              <ShieldCheck size={20} className="text-[#DDD4FF]" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -162,7 +162,7 @@ export default function LoginPage() {
                 type="button"
                 disabled={loading}
                 onClick={handlePush}
-                className="rounded-full bg-[#A3E635] px-4 py-2.5 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+                className="rounded-full bg-[#C6B8FF] px-4 py-2.5 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
               >
                 Push Local → Cloud
               </button>
@@ -170,7 +170,7 @@ export default function LoginPage() {
                 type="button"
                 disabled={loading}
                 onClick={handlePull}
-                className="rounded-full border border-[#424936]/70 bg-[#272C1F] px-4 py-2.5 text-xs font-semibold text-[#E0E4D2]"
+                className="rounded-full border border-[#424658]/70 bg-[#25293A] px-4 py-2.5 text-xs font-semibold text-[#DEE1F8]"
               >
                 Pull Cloud → Local
               </button>
@@ -190,7 +190,7 @@ export default function LoginPage() {
               type="button"
               disabled={loading}
               onClick={handleGoogleLogin}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#A3E635] px-5 py-3 text-sm font-bold text-[#213600] transition hover:bg-[#CCFF80]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C6B8FF] px-5 py-3 text-sm font-bold text-[#1D0E4D] transition hover:bg-[#DDD4FF]"
             >
               Continue with Google / Gmail
             </button>

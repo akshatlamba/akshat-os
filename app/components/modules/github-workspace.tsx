@@ -52,7 +52,10 @@ interface GitHubApiPayload {
     recentPrEvents: number;
     recentEvents: number;
     activeDaysInWindow: number;
+    totalContributions?: number | null;
   };
+  restRateLimited?: boolean;
+  source?: string;
   fetchedAt: string;
   error?: string;
 }
@@ -131,10 +134,19 @@ export default function GitHubWorkspace() {
     }));
   }
 
-  // Last 42 days (6 weeks) real observed activity from GitHub public events API
-  const heatmapDays = todayIso
+  // Anchor 42-day grid to todayIso if activity falls inside it, otherwise latest observed activity date
+  const activityDates = Object.keys(data?.dailyActivity ?? {}).sort();
+  const latestActivityIso = activityDates[activityDates.length - 1] ?? "";
+  const windowHasCurrentActivity =
+    todayIso &&
+    activityDates.some((d) => d >= addDaysIso(todayIso, -41) && d <= todayIso);
+  const anchorIso = windowHasCurrentActivity
+    ? todayIso
+    : latestActivityIso || todayIso;
+
+  const heatmapDays = anchorIso
     ? Array.from({ length: 42 }).map((_, idx) => {
-        const iso = addDaysIso(todayIso, -(41 - idx));
+        const iso = addDaysIso(anchorIso, -(41 - idx));
         const count = data?.dailyActivity?.[iso] ?? 0;
         return { iso, count };
       })
@@ -151,11 +163,11 @@ export default function GitHubWorkspace() {
               value={usernameInput}
               onChange={(e) => setUsernameInput(e.target.value)}
               placeholder="GitHub username"
-              className="w-40 rounded-full border border-[#424936]/70 bg-[#272C1F]/80 px-4 py-1.5 font-mono text-xs text-[#E0E4D2] outline-none focus:border-[#CCFF80]"
+              className="w-40 rounded-full border border-[#424658]/70 bg-[#25293A]/80 px-4 py-1.5 font-mono text-xs text-[#DEE1F8] outline-none focus:border-[#DDD4FF]"
             />
             <button
               type="submit"
-              className="rounded-full bg-[#A3E635] px-4 py-1.5 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+              className="rounded-full bg-[#C6B8FF] px-4 py-1.5 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
             >
               Sync
             </button>
@@ -163,7 +175,7 @@ export default function GitHubWorkspace() {
               type="button"
               onClick={() => fetchGitHub(state.settings.githubUsername || "akshatlamba")}
               aria-label="Refresh GitHub data"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#424936]/60 bg-[#272C1F] text-[#CCFF80]"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#424658]/60 bg-[#25293A] text-[#DDD4FF]"
             >
               <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             </button>
@@ -173,9 +185,13 @@ export default function GitHubWorkspace() {
 
       {error && (
         <div className="mb-6 rounded-2xl border border-[#FFB4AB]/40 bg-[#93000A]/30 p-4 text-xs text-[#FFDAD6]">
-          {error} (Unauthenticated GitHub API requests are rate-limited to 60/hour;
-          set <code className="font-mono">GITHUB_TOKEN</code> in{" "}
-          <code className="font-mono">.env.local</code> for higher limits.)
+          {error}
+        </div>
+      )}
+
+      {!error && data?.restRateLimited && (
+        <div className="mb-6 rounded-2xl border border-[#E6C58D]/40 bg-[#4A360A]/35 p-4 text-xs text-[#FFDEA7]">
+          Showing your live public contribution calendar ({data.stats.totalContributions ?? 0} contributions in the last year) without an API key. Public repo/event list is temporarily paused by GitHub&apos;s unauthenticated 60/hr IP limit.
         </div>
       )}
 
@@ -187,9 +203,21 @@ export default function GitHubWorkspace() {
           tone="primary"
         />
         <StatTile
-          label="Recent Push Commits"
-          value={data?.stats.recentCommits ?? "--"}
-          sublabel="Observed in public events"
+          label={
+            data?.stats.totalContributions != null
+              ? "Contributions (1Y)"
+              : "Recent Push Commits"
+          }
+          value={
+            data?.stats.totalContributions != null
+              ? data.stats.totalContributions
+              : (data?.stats.recentCommits ?? "--")
+          }
+          sublabel={
+            data?.source === "rest+graphql"
+              ? "GitHub GraphQL calendar"
+              : "Observed in public events"
+          }
           tone="secondary"
         />
         <StatTile
@@ -210,11 +238,15 @@ export default function GitHubWorkspace() {
         <article className="glass-card p-6 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-[#E0E4D2]">
-                Observed Public Event Heatmap (Last 42 Days)
+              <h2 className="text-lg font-semibold text-[#DEE1F8]">
+                Observed Contribution Heatmap (42 Days)
               </h2>
-              <p className="mt-0.5 text-xs text-[#C2CAB0]">
-                Built strictly from live GitHub public events—no fabricated green squares.
+              <p className="mt-0.5 text-xs text-[#C2C5DB]">
+                {heatmapDays.length > 0
+                  ? `${formatShortDate(heatmapDays[0].iso)} – ${formatShortDate(
+                      heatmapDays[heatmapDays.length - 1].iso
+                    )} · live GitHub API (no fabricated data)`
+                  : "Built strictly from live GitHub API—no fabricated green squares."}
               </p>
             </div>
             {data?.profile.htmlUrl && (
@@ -222,7 +254,7 @@ export default function GitHubWorkspace() {
                 href={data.profile.htmlUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs text-[#CCFF80] hover:underline"
+                className="inline-flex items-center gap-1 font-mono text-xs text-[#DDD4FF] hover:underline"
               >
                 github.com/{data.profile.login}
                 <ExternalLink size={12} />
@@ -234,12 +266,12 @@ export default function GitHubWorkspace() {
             {heatmapDays.map((cell) => {
               const tone =
                 cell.count === 0
-                  ? "bg-[#32362A]/70 text-[#8C947C]"
+                  ? "bg-[#303445]/70 text-[#8C90A4]"
                   : cell.count === 1
-                    ? "bg-[#355102] text-[#D8FE9E]"
+                    ? "bg-[#003D5E] text-[#CCE5FF]"
                     : cell.count <= 3
-                      ? "bg-[#AED278]/75 text-[#213600]"
-                      : "bg-[#CCFF80] text-[#213600]";
+                      ? "bg-[#8FCBFF]/75 text-[#1D0E4D]"
+                      : "bg-[#DDD4FF] text-[#1D0E4D]";
               return (
                 <div
                   key={cell.iso}
@@ -255,12 +287,12 @@ export default function GitHubWorkspace() {
             })}
           </div>
 
-          <div className="mt-5 border-t border-[#424936]/40 pt-4">
-            <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#C2CAB0]">
+          <div className="mt-5 border-t border-[#424658]/40 pt-4">
+            <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#C2C5DB]">
               Recent GitHub Events
             </h3>
             {!data || data.events.length === 0 ? (
-              <p className="text-xs text-[#8C947C]">
+              <p className="text-xs text-[#8C90A4]">
                 {loading
                   ? "Loading live GitHub events..."
                   : "No recent public events returned by GitHub API for this window."}
@@ -274,12 +306,12 @@ export default function GitHubWorkspace() {
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       {ev.type === "PullRequestEvent" ? (
-                        <GitPullRequest size={14} className="shrink-0 text-[#CCFF80]" />
+                        <GitPullRequest size={14} className="shrink-0 text-[#DDD4FF]" />
                       ) : (
-                        <GitCommitHorizontal size={14} className="shrink-0 text-[#AED278]" />
+                        <GitCommitHorizontal size={14} className="shrink-0 text-[#8FCBFF]" />
                       )}
-                      <span className="truncate text-[#E0E4D2]">
-                        <span className="font-mono text-[#CCFF80]">{ev.repo}</span>
+                      <span className="truncate text-[#DEE1F8]">
+                        <span className="font-mono text-[#DDD4FF]">{ev.repo}</span>
                         {ev.commitMessage
                           ? ` — ${ev.commitMessage}`
                           : ev.prTitle
@@ -287,7 +319,7 @@ export default function GitHubWorkspace() {
                             : ` (${ev.type.replace("Event", "")})`}
                       </span>
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] text-[#8C947C]">
+                    <span className="shrink-0 font-mono text-[11px] text-[#8C90A4]">
                       {formatShortDate(ev.createdAt.slice(0, 10))}
                     </span>
                   </li>
@@ -301,12 +333,12 @@ export default function GitHubWorkspace() {
         <article className="glass-card flex flex-col justify-between gap-4 p-6 lg:col-span-5">
           <div>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-[#E0E4D2]">
+              <h2 className="text-lg font-semibold text-[#DEE1F8]">
                 Repositories
               </h2>
               <Link
                 href="/gsoc"
-                className="text-xs font-semibold text-[#CCFF80] hover:underline"
+                className="text-xs font-semibold text-[#DDD4FF] hover:underline"
               >
                 GSoC Prep →
               </Link>
@@ -327,20 +359,20 @@ export default function GitHubWorkspace() {
                         href={repo.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-sm font-semibold text-[#E0E4D2] hover:text-[#CCFF80]"
+                        className="text-sm font-semibold text-[#DEE1F8] hover:text-[#DDD4FF]"
                       >
                         {repo.name}
                       </a>
-                      <span className="inline-flex items-center gap-1 font-mono text-xs text-[#C4A47C]">
+                      <span className="inline-flex items-center gap-1 font-mono text-xs text-[#E6C58D]">
                         <Star size={12} /> {repo.stars}
                       </span>
                     </div>
                     {repo.description && (
-                      <p className="mt-1 line-clamp-2 text-xs text-[#C2CAB0]">
+                      <p className="mt-1 line-clamp-2 text-xs text-[#C2C5DB]">
                         {repo.description}
                       </p>
                     )}
-                    <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-[#8C947C]">
+                    <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-[#8C90A4]">
                       <span>{repo.language || "Mixed"}</span>
                       <span>Updated {formatShortDate(repo.updatedAt.slice(0, 10))}</span>
                     </div>

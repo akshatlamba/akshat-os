@@ -151,21 +151,21 @@ export default function AcademicsWorkspace() {
             <button
               type="button"
               onClick={() => setSubjectModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
             >
               <Plus size={14} /> Add Subject
             </button>
             <button
               type="button"
               onClick={() => setAssignModal(true)}
-              className="rounded-full border border-[#424936]/60 bg-[#272C1F] px-4 py-2 text-xs font-semibold text-[#E0E4D2]"
+              className="rounded-full border border-[#424658]/60 bg-[#25293A] px-4 py-2 text-xs font-semibold text-[#DEE1F8]"
             >
               + Assignment
             </button>
             <button
               type="button"
               onClick={() => setExamModal(true)}
-              className="rounded-full border border-[#424936]/60 bg-[#272C1F] px-4 py-2 text-xs font-semibold text-[#E0E4D2]"
+              className="rounded-full border border-[#424658]/60 bg-[#25293A] px-4 py-2 text-xs font-semibold text-[#DEE1F8]"
             >
               + Exam
             </button>
@@ -196,7 +196,7 @@ export default function AcademicsWorkspace() {
 
       {/* Subjects */}
       <section className="mb-6">
-        <h2 className="mb-3 font-display text-2xl font-medium text-[#E0E4D2]">
+        <h2 className="mb-3 font-display text-2xl font-medium text-[#DEE1F8]">
           Subject Attendance & Prep
         </h2>
         {state.subjects.length === 0 ? (
@@ -208,7 +208,7 @@ export default function AcademicsWorkspace() {
               <button
                 type="button"
                 onClick={() => setSubjectModal(true)}
-                className="rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600]"
+                className="rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D]"
               >
                 + Add Subject
               </button>
@@ -224,29 +224,29 @@ export default function AcademicsWorkspace() {
                 <article key={sub.id} className="glass-card space-y-3 p-5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="text-base font-semibold text-[#E0E4D2]">
+                      <h3 className="text-base font-semibold text-[#DEE1F8]">
                         {sub.name}
                       </h3>
-                      <p className="font-mono text-xs text-[#8C947C]">
+                      <p className="font-mono text-xs text-[#8C90A4]">
                         {sub.code} · {sub.credits} Credits
                       </p>
                     </div>
-                    <span className="font-display text-2xl text-[#CCFF80] tabular-nums">
+                    <span className="font-display text-2xl text-[#DDD4FF] tabular-nums">
                       {pct}%
                     </span>
                   </div>
 
                   <div>
-                    <div className="mb-1 flex justify-between text-xs text-[#C2CAB0]">
+                    <div className="mb-1 flex justify-between text-xs text-[#C2C5DB]">
                       <span>
                         Attendance ({sub.attendedClasses}/{sub.totalClasses})
                       </span>
                       <span
                         className={
                           sub.totalClasses === 0
-                            ? "text-[#8C947C]"
+                            ? "text-[#8C90A4]"
                             : pct >= 75
-                              ? "text-[#CCFF80]"
+                              ? "text-[#DDD4FF]"
                               : "text-[#FFB4AB]"
                         }
                       >
@@ -263,19 +263,19 @@ export default function AcademicsWorkspace() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 border-t border-[#424936]/35 pt-3">
+                  <div className="flex items-center justify-between gap-2 border-t border-[#424658]/35 pt-3">
                     <div className="flex gap-1.5">
                       <button
                         type="button"
                         onClick={() => markClass(sub.id, true)}
-                        className="rounded-full bg-[#355102] px-3 py-1 text-[11px] font-semibold text-[#D8FE9E]"
+                        className="rounded-full bg-[#003D5E] px-3 py-1 text-[11px] font-semibold text-[#CCE5FF]"
                       >
                         + Attended
                       </button>
                       <button
                         type="button"
                         onClick={() => markClass(sub.id, false)}
-                        className="rounded-full bg-[#32362A] px-3 py-1 text-[11px] text-[#C2CAB0]"
+                        className="rounded-full bg-[#303445] px-3 py-1 text-[11px] text-[#C2C5DB]"
                       >
                         + Missed
                       </button>
@@ -289,7 +289,7 @@ export default function AcademicsWorkspace() {
                         }))
                       }
                       aria-label="Delete subject"
-                      className="text-[#8C947C] hover:text-[#FFB4AB]"
+                      className="text-[#8C90A4] hover:text-[#FFB4AB]"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -304,11 +304,11 @@ export default function AcademicsWorkspace() {
       {/* Assignments + Exams */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <article className="glass-card p-6 lg:col-span-7">
-          <h2 className="mb-4 text-lg font-semibold text-[#E0E4D2]">
+          <h2 className="mb-4 text-lg font-semibold text-[#DEE1F8]">
             Assignment Tracker
           </h2>
           {state.assignments.length === 0 ? (
-            <p className="text-xs text-[#8C947C]">No assignments logged.</p>
+            <p className="text-xs text-[#8C90A4]">No assignments logged.</p>
           ) : (
             <ul className="space-y-2">
               {state.assignments.map((a) => (
@@ -317,8 +317,8 @@ export default function AcademicsWorkspace() {
                   className="glass-subcard flex items-center justify-between gap-3 p-3"
                 >
                   <div>
-                    <p className="text-sm text-[#E0E4D2]">{a.title}</p>
-                    <p className="font-mono text-xs text-[#8C947C]">
+                    <p className="text-sm text-[#DEE1F8]">{a.title}</p>
+                    <p className="font-mono text-xs text-[#8C90A4]">
                       {a.subjectName}
                       {a.dueDate ? ` · Due ${formatShortDate(a.dueDate)}` : ""}
                     </p>
@@ -329,10 +329,10 @@ export default function AcademicsWorkspace() {
                       onClick={() => cycleAssignmentStatus(a)}
                       className={`rounded-full px-3 py-1 text-xs font-semibold ${
                         a.status === "Submitted"
-                          ? "bg-[#355102] text-[#D8FE9E]"
+                          ? "bg-[#003D5E] text-[#CCE5FF]"
                           : a.status === "In Progress"
-                            ? "bg-[#463522] text-[#F2DEC4]"
-                            : "bg-[#32362A] text-[#C2CAB0]"
+                            ? "bg-[#4A360A] text-[#FFDEA7]"
+                            : "bg-[#303445] text-[#C2C5DB]"
                       }`}
                     >
                       {a.status}
@@ -346,7 +346,7 @@ export default function AcademicsWorkspace() {
                         }))
                       }
                       aria-label="Delete assignment"
-                      className="text-[#8C947C] hover:text-[#FFB4AB]"
+                      className="text-[#8C90A4] hover:text-[#FFB4AB]"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -358,11 +358,11 @@ export default function AcademicsWorkspace() {
         </article>
 
         <article className="glass-card p-6 lg:col-span-5">
-          <h2 className="mb-4 text-lg font-semibold text-[#E0E4D2]">
+          <h2 className="mb-4 text-lg font-semibold text-[#DEE1F8]">
             Upcoming Examinations
           </h2>
           {state.exams.length === 0 ? (
-            <p className="text-xs text-[#8C947C]">No exams scheduled.</p>
+            <p className="text-xs text-[#8C90A4]">No exams scheduled.</p>
           ) : (
             <ul className="space-y-2">
               {state.exams.map((ex) => {
@@ -373,15 +373,15 @@ export default function AcademicsWorkspace() {
                     className="glass-subcard flex items-center justify-between gap-3 p-3"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-[#E0E4D2]">
+                      <p className="text-sm font-semibold text-[#DEE1F8]">
                         {ex.subjectName}
                       </p>
-                      <p className="font-mono text-xs text-[#8C947C]">
+                      <p className="font-mono text-xs text-[#8C90A4]">
                         {formatShortDate(ex.date)} · {ex.time}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-[#A3E635] px-2.5 py-0.5 font-mono text-xs font-bold text-[#213600]">
+                      <span className="rounded-full bg-[#C6B8FF] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1D0E4D]">
                         {left !== null ? `${left}d` : "--"}
                       </span>
                       <button
@@ -393,7 +393,7 @@ export default function AcademicsWorkspace() {
                           }))
                         }
                         aria-label="Delete exam"
-                        className="text-[#8C947C] hover:text-[#FFB4AB]"
+                        className="text-[#8C90A4] hover:text-[#FFB4AB]"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -417,14 +417,14 @@ export default function AcademicsWorkspace() {
             value={subName}
             onChange={(e) => setSubName(e.target.value)}
             placeholder="Subject name (e.g., Operating Systems)"
-            className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-sm text-[#E0E4D2]"
+            className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8]"
           />
           <div className="grid grid-cols-2 gap-3">
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Code (e.g., CS301)"
-              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
             />
             <input
               type="number"
@@ -432,12 +432,12 @@ export default function AcademicsWorkspace() {
               max={6}
               value={credits}
               onChange={(e) => setCredits(Number(e.target.value))}
-              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
             />
           </div>
           <button
             type="submit"
-            className="rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600]"
+            className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
           >
             Save Subject
           </button>
@@ -455,23 +455,23 @@ export default function AcademicsWorkspace() {
             value={asTitle}
             onChange={(e) => setAsTitle(e.target.value)}
             placeholder="Assignment title"
-            className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-sm text-[#E0E4D2]"
+            className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8]"
           />
           <input
             value={asSub}
             onChange={(e) => setAsSub(e.target.value)}
             placeholder="Subject"
-            className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-xs text-[#E0E4D2]"
+            className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
           />
           <input
             type="date"
             value={asDue}
             onChange={(e) => setAsDue(e.target.value)}
-            className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 font-mono text-xs text-[#E0E4D2]"
+            className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 font-mono text-xs text-[#DEE1F8]"
           />
           <button
             type="submit"
-            className="rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600]"
+            className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
           >
             Save Assignment
           </button>
@@ -489,7 +489,7 @@ export default function AcademicsWorkspace() {
             value={exSub}
             onChange={(e) => setExSub(e.target.value)}
             placeholder="Subject name"
-            className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-sm text-[#E0E4D2]"
+            className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8]"
           />
           <div className="grid grid-cols-2 gap-3">
             <input
@@ -497,18 +497,18 @@ export default function AcademicsWorkspace() {
               type="date"
               value={exDate}
               onChange={(e) => setExDate(e.target.value)}
-              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
             />
             <input
               value={exTime}
               onChange={(e) => setExTime(e.target.value)}
               placeholder="09:30 AM"
-              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
             />
           </div>
           <button
             type="submit"
-            className="rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600]"
+            className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
           >
             Save Exam
           </button>

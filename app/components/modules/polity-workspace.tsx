@@ -164,7 +164,7 @@ export default function PolityWorkspace() {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
           >
             <Plus size={15} />
             Add Topic
@@ -186,7 +186,7 @@ export default function PolityWorkspace() {
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <section className="glass-card p-6 lg:col-span-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-[#E0E4D2]">
+            <h2 className="text-lg font-semibold text-[#DEE1F8]">
               Topics & Revision Tracker
             </h2>
             <div className="flex flex-wrap gap-1.5">
@@ -198,8 +198,8 @@ export default function PolityWorkspace() {
                     onClick={() => setFilterStatus(st)}
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${
                       filterStatus === st
-                        ? "bg-[#E0E4D2] text-[#11150A]"
-                        : "border border-[#424936]/50 bg-[#272C1F] text-[#C2CAB0]"
+                        ? "bg-[#DEE1F8] text-[#0F1322]"
+                        : "border border-[#424658]/50 bg-[#25293A] text-[#C2C5DB]"
                     }`}
                   >
                     {st}
@@ -225,15 +225,15 @@ export default function PolityWorkspace() {
                     {topic.status === "Completed" ? (
                       <CheckCircle2
                         size={18}
-                        className="mt-0.5 shrink-0 text-[#CCFF80]"
+                        className="mt-0.5 shrink-0 text-[#DDD4FF]"
                       />
                     ) : (
                       <Circle
                         size={18}
                         className={`mt-0.5 shrink-0 ${
                           topic.status === "In Progress"
-                            ? "text-[#C4A47C]"
-                            : "text-[#8C947C]"
+                            ? "text-[#E6C58D]"
+                            : "text-[#8C90A4]"
                         }`}
                       />
                     )}
@@ -241,14 +241,14 @@ export default function PolityWorkspace() {
                       <p
                         className={`text-sm font-medium ${
                           topic.status === "Completed"
-                            ? "text-[#8C947C] line-through"
-                            : "text-[#E0E4D2]"
+                            ? "text-[#8C90A4] line-through"
+                            : "text-[#DEE1F8]"
                         }`}
                       >
                         {topic.title}
                       </p>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#8C947C]">
-                        <span className="text-[#AED278]">{topic.module}</span>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#8C90A4]">
+                        <span className="text-[#8FCBFF]">{topic.module}</span>
                         <span>· {topic.status}</span>
                         <span>· Revisions: {topic.revisionCount}</span>
                         {topic.lastRevisedAt && (
@@ -265,7 +265,7 @@ export default function PolityWorkspace() {
                       type="button"
                       onClick={() => markRevised(topic.id)}
                       title="Log a revision pass"
-                      className="inline-flex items-center gap-1 rounded-full bg-[#355102]/70 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#D8FE9E] hover:bg-[#355102]"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#003D5E]/70 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#CCE5FF] hover:bg-[#003D5E]"
                     >
                       <RotateCcw size={11} /> +1 Rev
                     </button>
@@ -273,7 +273,7 @@ export default function PolityWorkspace() {
                       type="button"
                       onClick={() => deleteTopic(topic.id)}
                       aria-label="Delete topic"
-                      className="rounded-full p-1 text-[#8C947C] hover:text-[#FFB4AB]"
+                      className="rounded-full p-1 text-[#8C90A4] hover:text-[#FFB4AB]"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -285,7 +285,7 @@ export default function PolityWorkspace() {
                   value={topic.notes}
                   onChange={(e) => updateNotes(topic.id, e.target.value)}
                   placeholder="Articles, schedules, landmark cases, or quick revision notes..."
-                  className="w-full rounded-xl border border-[#424936]/45 bg-[#191D12]/70 px-3 py-1.5 text-xs text-[#E0E4D2] outline-none focus:border-[#CCFF80]"
+                  className="w-full rounded-xl border border-[#424658]/45 bg-[#171B2B]/70 px-3 py-1.5 text-xs text-[#DEE1F8] outline-none focus:border-[#DDD4FF]"
                 />
               </li>
             ))}
@@ -294,15 +294,15 @@ export default function PolityWorkspace() {
 
         <section className="glass-card space-y-4 p-6 lg:col-span-4">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-[#E0E4D2]">
-              <Clock size={16} className="text-[#CCFF80]" />
+            <h2 className="flex items-center gap-2 text-base font-semibold text-[#DEE1F8]">
+              <Clock size={16} className="text-[#DDD4FF]" />
               Study Session & Target
             </h2>
           </div>
 
           <div className="glass-subcard p-3">
             <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="text-[#C2CAB0]">Daily Target (minutes)</span>
+              <span className="text-[#C2C5DB]">Daily Target (minutes)</span>
               <input
                 type="number"
                 min={10}
@@ -317,7 +317,7 @@ export default function PolityWorkspace() {
                     },
                   }))
                 }
-                className="w-16 rounded-lg border border-[#424936]/60 bg-[#191D12] px-2 py-1 text-right font-mono text-xs text-[#CCFF80]"
+                className="w-16 rounded-lg border border-[#424658]/60 bg-[#171B2B] px-2 py-1 text-right font-mono text-xs text-[#DDD4FF]"
               />
             </div>
             <ProgressBar
@@ -332,7 +332,7 @@ export default function PolityWorkspace() {
             <select
               value={sessionTopicId}
               onChange={(e) => setSessionTopicId(e.target.value)}
-              className="rounded-xl border border-[#424936]/60 bg-[#272C1F] px-3 py-2 text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/60 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
             >
               <option value="">General Polity Study</option>
               {state.polityTopics.map((t) => (
@@ -348,37 +348,37 @@ export default function PolityWorkspace() {
               value={sessionMinutes}
               onChange={(e) => setSessionMinutes(Number(e.target.value))}
               placeholder="Minutes studied"
-              className="rounded-xl border border-[#424936]/60 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/60 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
             />
             <input
               value={sessionNotes}
               onChange={(e) => setSessionNotes(e.target.value)}
               placeholder="Key summary or pages covered..."
-              className="rounded-xl border border-[#424936]/60 bg-[#272C1F] px-3 py-2 text-xs text-[#E0E4D2]"
+              className="rounded-xl border border-[#424658]/60 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
             />
             <button
               type="submit"
-              className="rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+              className="rounded-full bg-[#C6B8FF] px-4 py-2 text-xs font-bold text-[#1D0E4D] hover:bg-[#DDD4FF]"
             >
               Log Study Session
             </button>
           </form>
 
-          <div className="border-t border-[#424936]/40 pt-3">
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#C2CAB0]">
+          <div className="border-t border-[#424658]/40 pt-3">
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#C2C5DB]">
               Recent Sessions
             </h3>
             {polityLogs.length === 0 ? (
-              <p className="text-xs text-[#8C947C]">No sessions logged yet.</p>
+              <p className="text-xs text-[#8C90A4]">No sessions logged yet.</p>
             ) : (
               <ul className="space-y-1.5">
                 {polityLogs.slice(0, 6).map((s) => (
                   <li
                     key={s.id}
-                    className="flex items-center justify-between rounded-lg bg-[#272C1F]/45 px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-lg bg-[#25293A]/45 px-3 py-2 text-xs"
                   >
-                    <span className="truncate text-[#E0E4D2]">{s.title}</span>
-                    <span className="shrink-0 font-mono text-[#CCFF80]">
+                    <span className="truncate text-[#DEE1F8]">{s.title}</span>
+                    <span className="shrink-0 font-mono text-[#DDD4FF]">
                       {Math.round(s.hours * 60)}m · {formatShortDate(s.date)}
                     </span>
                   </li>
@@ -396,7 +396,7 @@ export default function PolityWorkspace() {
       >
         <form onSubmit={addTopic} className="flex flex-col gap-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
               Topic Title
             </label>
             <input
@@ -404,54 +404,54 @@ export default function PolityWorkspace() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Centre-State Relations & Federalism"
-              className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-sm text-[#E0E4D2]"
+              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-sm text-[#DEE1F8]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                 Module
               </label>
               <input
                 value={moduleName}
                 onChange={(e) => setModuleName(e.target.value)}
-                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 text-xs text-[#E0E4D2]"
+                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 text-xs text-[#DEE1F8]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+              <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
                 Target Date
               </label>
               <input
                 type="date"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+                className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3 py-2 font-mono text-xs text-[#DEE1F8]"
               />
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+            <label className="mb-1 block text-xs font-semibold text-[#C2C5DB]">
               Initial Notes
             </label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-xs text-[#E0E4D2]"
+              className="w-full rounded-xl border border-[#424658]/70 bg-[#25293A] px-3.5 py-2 text-xs text-[#DEE1F8]"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-full bg-[#272C1F] px-4 py-2 text-xs text-[#E0E4D2]"
+              className="rounded-full bg-[#25293A] px-4 py-2 text-xs text-[#DEE1F8]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600]"
+              className="rounded-full bg-[#C6B8FF] px-5 py-2 text-xs font-bold text-[#1D0E4D]"
             >
               Save Topic
             </button>

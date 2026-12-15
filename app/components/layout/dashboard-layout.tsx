@@ -11,18 +11,17 @@ function ShellInner({ children }: { children: ReactNode }) {
   const { quickAddOpen, closeQuickAdd } = useOsUi();
 
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
+    <div className="relative min-h-screen">
       <Sidebar
         mobileDrawerOpen={mobileDrawerOpen}
         onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
         onCloseMobileDrawer={() => setMobileDrawerOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col pb-24 lg:pb-10">
+      {/* Constant left clearance for collapsed floating dock; expanded sidebar floats OVER content */}
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] flex-col pb-24 md:pb-10 md:pl-24">
         <Header onOpenMobileDrawer={() => setMobileDrawerOpen(true)} />
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 pt-4 md:px-6">
-          {children}
-        </main>
+        <main className="w-full flex-1 px-4 pt-4 md:px-6">{children}</main>
       </div>
 
       {quickAddOpen && (

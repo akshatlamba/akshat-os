@@ -40,14 +40,16 @@ export default function Header({
     () => ""
   );
 
-  // Live reminders derived strictly from stored tasks and exams
   const reminders: Array<{ id: string; text: string; href: string }> = [];
   if (todayIso) {
     const overdueTasks = state.tasks.filter(
       (t) => !t.completed && t.dueDate && t.dueDate < todayIso
     );
     const dueTodayHigh = state.tasks.filter(
-      (t) => !t.completed && t.priority === "High" && (!t.dueDate || t.dueDate === todayIso)
+      (t) =>
+        !t.completed &&
+        t.priority === "High" &&
+        (!t.dueDate || t.dueDate === todayIso)
     );
     const soonExams = state.exams.filter((e) => {
       const d = daysUntil(e.date, todayIso);
@@ -79,29 +81,29 @@ export default function Header({
   }
 
   return (
-    <header className="mx-auto w-full max-w-[1400px] px-4 pt-4 pb-3 md:px-6 md:pt-6">
-      <div className="flex items-center justify-between gap-4 border-b border-[#424936]/35 pb-4">
+    <header className="w-full px-4 pt-4 pb-3 md:px-6 md:pt-6">
+      <div className="flex items-center justify-between gap-4 border-b border-[#424658]/40 pb-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onOpenMobileDrawer}
             aria-label="Open navigation menu"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#424936]/50 bg-[#272C1F]/80 text-[#E0E4D2] backdrop-blur-md lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#424658]/55 bg-[#202333]/85 text-[#DEE1F8] backdrop-blur-md md:hidden"
           >
             <Menu size={19} />
           </button>
 
           <div>
-            <p className="text-[15px] font-semibold tracking-wide text-[#E0E4D2]">
+            <p className="text-[15px] font-semibold tracking-wide text-[#DEE1F8]">
               AKSHAT OS
             </p>
-            <p className="text-xs text-[#C2CAB0]">{navMeta.subtitle}</p>
+            <p className="text-xs text-[#C2C5DB]">{navMeta.subtitle}</p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <div className="hidden items-center gap-1.5 rounded-full border border-[#424936]/50 bg-[#1D2116]/75 px-4 py-1.5 text-[#C2CAB0] backdrop-blur-md md:flex">
-            <CalendarDays size={15} className="text-[#CCFF80]" />
+          <div className="hidden items-center gap-1.5 rounded-full border border-[#424658]/55 bg-[#202333]/75 px-4 py-1.5 text-[#C2C5DB] backdrop-blur-md md:flex">
+            <CalendarDays size={15} className="text-[#C6B8FF]" />
             <span className="font-mono text-xs tabular-nums">
               {formattedDate || "Today"}
             </span>
@@ -109,16 +111,16 @@ export default function Header({
 
           <Link
             href="/weekly-review"
-            className="hidden items-center gap-1.5 rounded-full border border-[#424936]/50 bg-[#272C1F]/80 px-4 py-1.5 text-xs font-semibold text-[#E0E4D2] backdrop-blur-md transition hover:bg-[#32362A] sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-full border border-[#424658]/55 bg-[#202333]/80 px-4 py-1.5 text-xs font-semibold text-[#DEE1F8] backdrop-blur-md transition hover:border-[#C6B8FF]/40 hover:bg-[#25293A] sm:inline-flex"
           >
-            <LineChart size={15} className="text-[#AED278]" />
+            <LineChart size={15} className="text-[#8FCBFF]" />
             <span>Weekly Review</span>
           </Link>
 
           <button
             type="button"
             onClick={openQuickAdd}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-4 py-1.5 text-[13px] font-semibold text-[#213600] transition hover:bg-[#CCFF80]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#C6B8FF] px-4 py-1.5 text-[13px] font-semibold text-[#1D0E4D] transition hover:bg-[#DDD4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDD4FF]"
           >
             <Plus size={16} />
             <span>Add Task</span>
@@ -132,26 +134,26 @@ export default function Header({
                 setNotifOpen((prev) => !prev);
                 setProfileOpen(false);
               }}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#424936]/50 bg-[#272C1F]/80 text-[#C2CAB0] backdrop-blur-md transition hover:text-[#E0E4D2]"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#424658]/55 bg-[#202333]/80 text-[#C2C5DB] backdrop-blur-md transition hover:border-[#C6B8FF]/40 hover:text-[#DEE1F8]"
             >
               <Bell size={18} />
               {reminders.length > 0 && (
-                <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-[#A3E635]" />
+                <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-[#C6B8FF]" />
               )}
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-[#424936]/60 bg-[#191D12]/95 p-4 shadow-xl backdrop-blur-xl">
+              <div className="absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-[#424658]/60 bg-[#202333]/95 p-4 shadow-xl backdrop-blur-xl">
                 <div className="mb-2 flex items-center justify-between">
-                  <p className="text-sm font-semibold text-[#E0E4D2]">
+                  <p className="text-sm font-semibold text-[#DEE1F8]">
                     Accountability Alerts
                   </p>
-                  <span className="font-mono text-[11px] text-[#CCFF80]">
+                  <span className="font-mono text-[11px] text-[#C6B8FF]">
                     {reminders.length}
                   </span>
                 </div>
                 {reminders.length === 0 ? (
-                  <p className="text-xs leading-5 text-[#C2CAB0]">
+                  <p className="text-xs leading-5 text-[#C2C5DB]">
                     No urgent overdue tasks or imminent deadlines right now.
                   </p>
                 ) : (
@@ -161,7 +163,7 @@ export default function Header({
                         <Link
                           href={r.href}
                           onClick={() => setNotifOpen(false)}
-                          className="block rounded-xl bg-[#272C1F]/70 px-3 py-2 text-xs text-[#E0E4D2] transition hover:bg-[#32362A]"
+                          className="block rounded-xl bg-[#25293A]/80 px-3 py-2 text-xs text-[#DEE1F8] transition hover:bg-[#303445]"
                         >
                           {r.text}
                         </Link>
@@ -181,44 +183,44 @@ export default function Header({
                 setProfileOpen((prev) => !prev);
                 setNotifOpen(false);
               }}
-              className="flex items-center gap-2 rounded-full border border-[#424936]/50 bg-[#272C1F]/80 py-1 pr-3 pl-1.5 backdrop-blur-md transition hover:bg-[#32362A]"
+              className="flex items-center gap-2 rounded-full border border-[#424658]/55 bg-[#202333]/80 py-1 pr-3 pl-1.5 backdrop-blur-md transition hover:border-[#C6B8FF]/40 hover:bg-[#25293A]"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#355102] font-display text-xs font-bold text-[#D8FE9E]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#003D5E] font-display text-xs font-bold text-[#CCE5FF]">
                 {(state.settings.name || "A").charAt(0).toUpperCase()}
               </span>
-              <span className="hidden text-xs font-semibold text-[#E0E4D2] md:inline">
+              <span className="hidden text-xs font-semibold text-[#DEE1F8] md:inline">
                 {state.settings.name || "Akshat"}
               </span>
-              <ChevronDown size={14} className="hidden text-[#C2CAB0] md:inline" />
+              <ChevronDown size={14} className="hidden text-[#C2C5DB] md:inline" />
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-[#424936]/60 bg-[#191D12]/95 p-2 shadow-xl backdrop-blur-xl">
+              <div className="absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-[#424658]/60 bg-[#202333]/95 p-2 shadow-xl backdrop-blur-xl">
                 <Link
                   href="/goals"
                   onClick={() => setProfileOpen(false)}
-                  className="block rounded-xl px-3 py-2 text-sm text-[#E0E4D2] hover:bg-[#272C1F]"
+                  className="block rounded-xl px-3 py-2 text-sm text-[#DEE1F8] hover:bg-[#25293A]"
                 >
                   Goals & Roadmap
                 </Link>
                 <Link
                   href="/weekly-review"
                   onClick={() => setProfileOpen(false)}
-                  className="block rounded-xl px-3 py-2 text-sm text-[#E0E4D2] hover:bg-[#272C1F]"
+                  className="block rounded-xl px-3 py-2 text-sm text-[#DEE1F8] hover:bg-[#25293A]"
                 >
                   Weekly Review
                 </Link>
                 <Link
                   href="/settings"
                   onClick={() => setProfileOpen(false)}
-                  className="block rounded-xl px-3 py-2 text-sm text-[#E0E4D2] hover:bg-[#272C1F]"
+                  className="block rounded-xl px-3 py-2 text-sm text-[#DEE1F8] hover:bg-[#25293A]"
                 >
                   Settings & Sync
                 </Link>
                 <Link
                   href="/login"
                   onClick={() => setProfileOpen(false)}
-                  className="block rounded-xl px-3 py-2 text-sm text-[#CCFF80] hover:bg-[#272C1F]"
+                  className="block rounded-xl px-3 py-2 text-sm text-[#DDD4FF] hover:bg-[#25293A]"
                 >
                   Account Sign-In
                 </Link>
