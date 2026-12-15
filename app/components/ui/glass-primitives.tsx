@@ -15,7 +15,7 @@ export function PageHero({
   actions?: ReactNode;
 }) {
   return (
-    <section className="mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <section className="glass-card mb-7 flex flex-col gap-4 p-6 md:flex-row md:items-end md:justify-between">
       <div>
         {eyebrow && (
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7B7B7B]">

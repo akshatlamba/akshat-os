@@ -123,7 +123,7 @@ export default function Header({
             <Menu size={19} />
           </button>
 
-          <div>
+          <div className="rounded-2xl border border-[#D4D4CE]/55 bg-[#FFFFFF]/80 px-4 py-1.5 backdrop-blur-md">
             <p className="text-[15px] font-semibold tracking-wide text-[#111111]">
               AKSHAT OS
             </p>

@@ -29,7 +29,7 @@
   --on-surface-variant: #5f5f5f;
 
   --border: rgba(17, 17, 17, 0.08);
-  --glass: rgba(255, 255, 253, 0.84);
+  --glass: rgba(255, 255, 253, 0.72);
 }
 
 @theme inline {
@@ -108,15 +108,8 @@ button {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-color: #f7f7f5;
-  background-image:
-    linear-gradient(
-      to bottom,
-      rgba(247, 247, 245, 0.78) 0%,
-      rgba(247, 247, 245, 0.58) 45%,
-      rgba(247, 247, 245, 0.66) 100%
-    ),
-    url("/images/background/hero-bg.jpeg");
+  background-color: #111111;
+  background-image: url("/images/background/hero-bg.jpeg");
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -125,19 +118,25 @@ button {
 /* Light Frosted Glassmorphism */
 
 .glass-card {
-  background: var(--glass);
-  border: 1px solid rgba(17, 17, 17, 0.08);
+  background-color: var(--glass);
+  background-image: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.08) 58%,
+    rgba(255, 255, 255, 0.2) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.58);
   border-radius: 24px;
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 10px 30px rgba(17, 17, 17, 0.045);
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 12px 32px rgba(0, 0, 0, 0.1);
   transition: border-color 180ms ease, background-color 180ms ease;
 }
 
 .glass-card:hover {
-  border-color: rgba(17, 17, 17, 0.16);
+  border-color: rgba(255, 255, 255, 0.82);
 }
 
 .glass-subcard {

@@ -244,7 +244,7 @@ export default function Overview() {
   return (
     <div className="animate-enter pb-10">
       {/* Editorial Hero */}
-      <section className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <section className="glass-card mb-8 flex flex-col gap-4 p-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="mb-2 font-mono text-xs uppercase tracking-[0.22em] text-[#111111]">
             {fullDate || "Command Center"} · {greeting}
