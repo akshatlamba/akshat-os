@@ -1,607 +1,529 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import {
-  Plus,
+  CalendarDays,
   CheckCircle2,
   Circle,
+  Inbox,
   Pencil,
+  Plus,
+  Search,
   Trash2,
-  CalendarDays,
-  X,
 } from "lucide-react";
+import { useOsStore } from "@/app/lib/os-store";
+import {
+  formatShortDate,
+  getMonthDays,
+  toIsoDate,
+} from "@/app/lib/date-utils";
+import type { Task, TaskCategory, TaskScope } from "@/app/types/task";
+import { EmptyState, PageHero, ProgressBar, StatTile } from "../ui/glass-primitives";
+import TaskModal, { TASK_CATEGORIES } from "../tasks/task-modal";
 
-import { useTasks } from "@/app/lib/use-tasks";
-import type {
-  Task,
-  TaskCategory,
-  TaskPriority,
-  TaskScope,
-} from "@/app/types/task";
+const categories: Array<TaskCategory | "All"> = ["All", ...TASK_CATEGORIES];
 
-const categories: Array<TaskCategory | "All"> = [
-  "All",
-  "Career",
-  "DSA",
-  "Academics",
-  "Fitness",
-  "Personal",
-  "Other",
-];
-
-const scopes: Array<{ label: string; value: TaskScope }> = [
+const scopes: Array<{ label: string; value: TaskScope | "all" }> = [
   { label: "Daily", value: "daily" },
   { label: "Weekly", value: "weekly" },
   { label: "Upcoming", value: "upcoming" },
+  { label: "All", value: "all" },
 ];
 
-const emptyForm = {
-  title: "",
-  category: "Career" as TaskCategory,
-  priority: "Medium" as TaskPriority,
-  dueDate: "",
-  scope: "daily" as TaskScope,
-};
+function priorityBadge(priority: Task["priority"]) {
+  if (priority === "High") return "bg-[#93000A]/75 text-[#FFDAD6]";
+  if (priority === "Medium") return "bg-[#463522] text-[#F2DEC4]";
+  return "bg-[#32362A] text-[#C2CAB0]";
+}
 
 export default function TasksWorkspace() {
-  const {
-    tasks,
-    isLoaded,
-    addTask,
-    updateTask,
-    toggleTask,
-    deleteTask,
-  } = useTasks();
+  const { state, isLoaded, toggleTask, deleteTask } = useOsStore();
 
-  const [activeScope, setActiveScope] = useState<TaskScope>("daily");
-  const [activeCategory, setActiveCategory] =
-    useState<TaskCategory | "All">("All");
+  const [activeScope, setActiveScope] = useState<TaskScope | "all">("daily");
+  const [activeCategory, setActiveCategory] = useState<TaskCategory | "All">(
+    "All"
+  );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [form, setForm] = useState(emptyForm);
 
-  const visibleTasks = useMemo(() => {
-    return tasks.filter((task) => {
-      const categoryMatch =
-        activeCategory === "All" ||
-        task.category === activeCategory;
-
-      const scopeMatch =
-        activeScope === "weekly"
-          ? true
-          : activeScope === "upcoming"
-            ? task.scope === "upcoming" || task.scope === "weekly"
-            : task.scope === "daily";
-
-      return categoryMatch && scopeMatch;
-    });
-  }, [tasks, activeCategory, activeScope]);
-
-  const activeTasks = visibleTasks.filter((task) => !task.completed);
-
-  const completedTasks = visibleTasks.filter(
-    (task) => task.completed
+  const todayIso = useSyncExternalStore(
+    () => () => {},
+    () => toIsoDate(new Date()),
+    () => ""
   );
 
-  const total = tasks.length;
-  const completedCount = tasks.filter(
-    (task) => task.completed
-  ).length;
+  const currentYearMonth = useMemo(() => {
+    const d = todayIso ? new Date(`${todayIso}T00:00:00`) : new Date(2026, 11, 15);
+    return {
+      year: d.getFullYear(),
+      month: d.getMonth(),
+      label: d.toLocaleDateString("en-IN", { month: "long", year: "numeric" }),
+    };
+  }, [todayIso]);
 
-  const remaining = total - completedCount;
+  const monthGrid = useMemo(
+    () => getMonthDays(currentYearMonth.year, currentYearMonth.month),
+    [currentYearMonth.year, currentYearMonth.month]
+  );
 
-  const completionRate = total
-    ? Math.round((completedCount / total) * 100)
-    : 0;
+  const dueDatesSet = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const t of state.tasks) {
+      if (!t.completed && t.dueDate) {
+        map.set(t.dueDate, (map.get(t.dueDate) ?? 0) + 1);
+      }
+    }
+    return map;
+  }, [state.tasks]);
 
-  const highPriority = tasks.filter(
-    (task) => !task.completed && task.priority === "High"
-  ).length;
+  // Single source of truth: visibleTasks drives BOTH lists AND summary metrics
+  const visibleTasks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return state.tasks.filter((task) => {
+      const categoryMatch =
+        activeCategory === "All" || task.category === activeCategory;
+
+      const scopeMatch =
+        activeScope === "all"
+          ? true
+          : activeScope === "weekly"
+            ? task.scope === "weekly" || task.scope === "daily"
+            : task.scope === activeScope;
+
+      const dateMatch = !selectedDate || task.dueDate === selectedDate;
+
+      const searchMatch =
+        !q ||
+        task.title.toLowerCase().includes(q) ||
+        (task.description ?? "").toLowerCase().includes(q);
+
+      return categoryMatch && scopeMatch && dateMatch && searchMatch;
+    });
+  }, [state.tasks, activeCategory, activeScope, selectedDate, searchQuery]);
+
+  const activeTasks = useMemo(
+    () => visibleTasks.filter((task) => !task.completed),
+    [visibleTasks]
+  );
+
+  const completedTasks = useMemo(
+    () => visibleTasks.filter((task) => task.completed),
+    [visibleTasks]
+  );
+
+  const total = visibleTasks.length;
+  const completedCount = completedTasks.length;
+  const remaining = activeTasks.length;
+  const completionRate = total ? Math.round((completedCount / total) * 100) : 0;
+  const highPriority = activeTasks.filter((t) => t.priority === "High").length;
+
+  const overallPendingCount = state.tasks.filter((t) => !t.completed).length;
+
+  const goalNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const g of state.goals) map.set(g.id, g.title);
+    return map;
+  }, [state.goals]);
+
+  const projectNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of state.projects) map.set(p.id, p.name);
+    return map;
+  }, [state.projects]);
 
   function openAddModal() {
     setEditingTask(null);
-    setForm(emptyForm);
     setModalOpen(true);
   }
 
   function openEditModal(task: Task) {
     setEditingTask(task);
-
-    setForm({
-      title: task.title,
-      category: task.category,
-      priority: task.priority,
-      dueDate: task.dueDate,
-      scope: task.scope,
-    });
-
     setModalOpen(true);
-  }
-
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const title = form.title.trim();
-
-    if (!title) return;
-
-    if (editingTask) {
-      updateTask(editingTask.id, {
-        ...form,
-        title,
-      });
-    } else {
-      addTask({
-        ...form,
-        title,
-      });
-    }
-
-    setModalOpen(false);
-    setEditingTask(null);
-    setForm(emptyForm);
   }
 
   if (!isLoaded) {
     return (
-      <div className="px-6 py-20 text-center text-sm text-[#A5AA98]">
+      <div className="py-20 text-center text-sm text-[#C2CAB0]">
         Loading your tasks...
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-6 pb-12 md:px-10">
-
-      {/* Page heading */}
-      <section className="mb-8 flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#CCFF80]">
-            Personal Command Center
-          </p>
-
-          <h1 className="font-display text-4xl text-[#E0E4D2] md:text-5xl">
-            Daily Tasks
-          </h1>
-
-          <p className="mt-3 text-sm text-[#A5AA98]">
-            Execute the highest-leverage work first.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {scopes.map((scope) => (
-            <button
-              key={scope.value}
-              onClick={() => setActiveScope(scope.value)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
-                activeScope === scope.value
-                  ? "bg-[#CCFF80] text-[#213600]"
-                  : "border border-white/10 bg-white/5 text-[#A5AA98] hover:bg-white/10"
-              }`}
-            >
-              {scope.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Summary cards */}
-      <section className="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          {
-            label: "Completed",
-            value: completedCount,
-            color: "text-[#CCFF80]",
-          },
-          {
-            label: "Remaining",
-            value: remaining,
-            color: "text-[#E0E4D2]",
-          },
-          {
-            label: "Completion Rate",
-            value: `${completionRate}%`,
-            color: "text-[#AED278]",
-          },
-          {
-            label: "High Priority Left",
-            value: highPriority,
-            color: "text-[#C4A47C]",
-          },
-        ].map((stat) => (
-          <div key={stat.label} className="glass-card p-5">
-            <p className="text-xs text-[#A5AA98]">
-              {stat.label}
-            </p>
-
-            <p className={`mt-3 font-display text-3xl ${stat.color}`}>
-              {stat.value}
-            </p>
-          </div>
-        ))}
-      </section>
-
-      {/* Main workspace */}
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
-
-        {/* Active queue */}
-        <section className="glass-card p-5 xl:col-span-8 md:p-6">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-display text-xl text-[#E0E4D2]">
-                Active Queue
-              </h2>
-
-              <p className="mt-1 text-xs text-[#89917D]">
-                {activeTasks.length} tasks remaining in this view
-              </p>
-            </div>
-
-            <button
-              onClick={openAddModal}
-              className="flex items-center gap-2 rounded-full bg-[#CCFF80] px-4 py-2 text-xs font-bold text-[#213600] hover:bg-[#B9ED6A]"
-            >
-              <Plus size={15} />
-              Add Task
-            </button>
-          </div>
-
-          {/* Category filters */}
-          <div className="mb-5 flex flex-wrap gap-2">
-            {categories.map((category) => (
+    <div className="animate-enter pb-10">
+      <PageHero
+        title="Daily Tasks"
+        description="Execute the highest-leverage work first. Every statistic reflects the exact tasks in your active view."
+        actions={
+          <div className="inline-flex items-center rounded-full border border-[#424936]/50 bg-[#1D2116]/75 p-1 backdrop-blur-xl">
+            {scopes.map((scope) => (
               <button
-                key={category}
-                onClick={() => setActiveCategory(category)}
-                className={`rounded-full px-3 py-1.5 text-[11px] transition ${
-                  activeCategory === category
-                    ? "bg-[#E0E4D2] text-[#11150A]"
-                    : "border border-white/10 bg-white/5 text-[#A5AA98] hover:bg-white/10"
+                key={scope.value}
+                type="button"
+                onClick={() => setActiveScope(scope.value)}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                  activeScope === scope.value
+                    ? "bg-[#A3E635] text-[#213600]"
+                    : "text-[#C2CAB0] hover:text-[#E0E4D2]"
                 }`}
               >
-                {category}
+                {scope.label}
               </button>
             ))}
           </div>
+        }
+      />
 
-          {/* Active tasks */}
-          <div className="space-y-2">
-            {activeTasks.length === 0 ? (
-              <div className="flex min-h-48 flex-col items-center justify-center text-center">
-                <CheckCircle2
-                  size={32}
-                  className="mb-3 text-[#CCFF80]/60"
-                />
+      {/* Summary Strip — always synced with visibleTasks */}
+      <section
+        aria-label="Task Summary"
+        className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4"
+      >
+        <StatTile
+          label="Completed in View"
+          value={completedCount}
+          sublabel={`${total} total in filter`}
+          tone="primary"
+        />
+        <StatTile
+          label="Remaining"
+          value={remaining}
+          sublabel={`${overallPendingCount} pending across all scopes`}
+        />
+        <StatTile
+          label="Completion Rate"
+          value={`${completionRate}%`}
+          sublabel="Auto-computed from view"
+          tone="secondary"
+        />
+        <StatTile
+          label="High Priority Left"
+          value={highPriority}
+          sublabel="Urgent commitments"
+          tone="tertiary"
+        />
+      </section>
 
-                <p className="text-sm text-[#D8DDC9]">
-                  Nothing pending here.
-                </p>
-
-                <p className="mt-2 text-xs text-[#89917D]">
-                  Add a task or change your filters.
-                </p>
-              </div>
-            ) : (
-              activeTasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#1D2116]/80 p-3 transition hover:border-[#CCFF80]/20 sm:p-4"
-                >
-                  <div className="flex min-w-0 items-start gap-3">
-                    <button
-                      onClick={() => toggleTask(task.id)}
-                      aria-label="Mark task complete"
-                      className="mt-0.5 text-[#89917D] hover:text-[#CCFF80]"
-                    >
-                      <Circle size={20} />
-                    </button>
-
-                    <div className="min-w-0">
-                      <p className="break-words text-sm text-[#E0E4D2]">
-                        {task.title}
-                      </p>
-
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[#355102]/70 px-2 py-1 text-[10px] text-[#D8FE9E]">
-                          {task.category}
-                        </span>
-
-                        <span
-                          className={`rounded-full px-2 py-1 text-[10px] ${
-                            task.priority === "High"
-                              ? "bg-red-950/60 text-red-300"
-                              : task.priority === "Medium"
-                                ? "bg-[#463522] text-[#F2DEC4]"
-                                : "bg-white/10 text-[#A5AA98]"
-                          }`}
-                        >
-                          {task.priority}
-                        </span>
-
-                        {task.dueDate && (
-                          <span className="font-mono text-[10px] text-[#89917D]">
-                            {task.dueDate}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      onClick={() => openEditModal(task)}
-                      aria-label="Edit task"
-                      className="rounded-full p-2 text-[#A5AA98] hover:bg-white/10 hover:text-[#CCFF80]"
-                    >
-                      <Pencil size={15} />
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        if (window.confirm("Delete this task?")) {
-                          deleteTask(task.id);
-                        }
-                      }}
-                      aria-label="Delete task"
-                      className="rounded-full p-2 text-[#A5AA98] hover:bg-red-950/60 hover:text-red-300"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-
-        {/* Right column */}
-        <div className="space-y-5 xl:col-span-4">
-
-          {/* Progress */}
-          <section className="glass-card p-5">
-            <h2 className="font-display text-xl text-[#E0E4D2]">
-              Execution Progress
-            </h2>
-
-            <div className="mt-5 flex items-end justify-between">
-              <span className="font-display text-4xl text-[#CCFF80]">
-                {completionRate}%
-              </span>
-
-              <span className="pb-1 text-xs text-[#A5AA98]">
-                {completedCount}/{total} completed
-              </span>
+      {/* Main Workspace Grid */}
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+        {/* Active Queue */}
+        <section className="glass-card p-5 md:p-6 xl:col-span-8">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-[#E0E4D2]">
+                Active Queue
+              </h2>
+              <p className="mt-0.5 text-xs text-[#8C947C]">
+                {activeTasks.length} pending{" "}
+                {selectedDate ? `on ${formatShortDate(selectedDate)}` : `in ${activeScope}`}
+              </p>
             </div>
 
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full rounded-full bg-[#CCFF80] transition-all duration-300"
-                style={{ width: `${completionRate}%` }}
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedDate && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedDate(null)}
+                  className="rounded-full border border-[#CCFF80]/40 bg-[#355102]/60 px-3 py-1.5 font-mono text-[11px] text-[#D8FE9E]"
+                >
+                  Date: {formatShortDate(selectedDate)} ×
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={openAddModal}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600] transition hover:bg-[#CCFF80]"
+              >
+                <Plus size={15} />
+                Add Task
+              </button>
+            </div>
+          </div>
+
+          {/* Search + Category Filter Chips */}
+          <div className="mb-5 flex flex-col gap-3">
+            <div className="relative">
+              <Search
+                size={15}
+                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C947C]"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search tasks by title or notes..."
+                className="w-full rounded-xl border border-[#424936]/50 bg-[#272C1F]/70 py-2 pr-4 pl-9 text-xs text-[#E0E4D2] outline-none transition focus:border-[#CCFF80]"
               />
             </div>
 
-            <p className="mt-3 text-xs text-[#89917D]">
-              Progress is calculated from your saved tasks.
-            </p>
-          </section>
+            <div className="flex flex-wrap gap-1.5">
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setActiveCategory(category)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    activeCategory === category
+                      ? "bg-[#E0E4D2] text-[#11150A]"
+                      : "border border-[#424936]/50 bg-[#272C1F]/80 text-[#C2CAB0] hover:text-[#E0E4D2]"
+                  }`}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {activeTasks.length === 0 ? (
+            <EmptyState
+              icon={<Inbox size={30} />}
+              title="No pending tasks match this view"
+              description="Switch timeframes, clear the date/category filter, or add a concrete task to get moving."
+              action={
+                <button
+                  type="button"
+                  onClick={openAddModal}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+                >
+                  <Plus size={14} />
+                  Create Task
+                </button>
+              }
+            />
+          ) : (
+            <ul className="flex flex-col gap-2.5">
+              {activeTasks.map((task) => {
+                const linkedGoal = task.goalId
+                  ? goalNameById.get(task.goalId)
+                  : undefined;
+                const linkedProject = task.projectId
+                  ? projectNameById.get(task.projectId)
+                  : undefined;
+
+                return (
+                  <li
+                    key={task.id}
+                    className="glass-subcard flex items-start justify-between gap-3 p-4"
+                  >
+                    <div className="flex min-w-0 items-start gap-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleTask(task.id)}
+                        aria-label="Mark task complete"
+                        className="mt-0.5 text-[#8C947C] transition hover:text-[#CCFF80]"
+                      >
+                        <Circle size={20} />
+                      </button>
+
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-medium text-[#E0E4D2]">
+                          {task.title}
+                        </p>
+                        {task.description && (
+                          <p className="mt-1 break-words text-xs leading-5 text-[#C2CAB0]">
+                            {task.description}
+                          </p>
+                        )}
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          <span className="rounded-full bg-[#355102]/75 px-2.5 py-0.5 text-[11px] font-semibold text-[#D8FE9E]">
+                            {task.category}
+                          </span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${priorityBadge(
+                              task.priority
+                            )}`}
+                          >
+                            {task.priority}
+                          </span>
+                          <span className="rounded-full bg-[#32362A] px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#C2CAB0]">
+                            {task.scope}
+                          </span>
+                          {task.dueDate && (
+                            <span className="font-mono text-[11px] text-[#C2CAB0]">
+                              {formatShortDate(task.dueDate)}
+                            </span>
+                          )}
+                          {linkedGoal && (
+                            <span className="rounded-full border border-[#424936]/70 px-2 py-0.5 text-[10px] text-[#AED278]">
+                              Goal: {linkedGoal}
+                            </span>
+                          )}
+                          {linkedProject && (
+                            <span className="rounded-full border border-[#424936]/70 px-2 py-0.5 text-[10px] text-[#C4A47C]">
+                              Project: {linkedProject}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(task)}
+                        aria-label="Edit task"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#C2CAB0] transition hover:bg-[#32362A] hover:text-[#CCFF80]"
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteTask(task.id)}
+                        aria-label="Delete task"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-[#C2CAB0] transition hover:bg-[#93000A]/70 hover:text-[#FFDAD6]"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        {/* Right Column: Calendar + Execution + Completed */}
+        <div className="flex flex-col gap-5 xl:col-span-4">
+          {/* Interactive Calendar View */}
+          <article className="glass-card p-5 md:p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-[#E0E4D2]">
+                {currentYearMonth.label}
+              </h2>
+              <span className="font-mono text-xs text-[#CCFF80]">
+                {selectedDate ? formatShortDate(selectedDate) : "All Dates"}
+              </span>
+            </div>
+
+            <div className="mb-1 grid grid-cols-7 gap-1 text-center font-mono text-[11px] text-[#8C947C]">
+              <span>M</span>
+              <span>T</span>
+              <span>W</span>
+              <span>T</span>
+              <span>F</span>
+              <span>S</span>
+              <span>S</span>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1 text-center font-mono text-xs tabular-nums">
+              {Array.from({ length: monthGrid.leadingEmpty }).map((_, idx) => (
+                <span key={`empty-${idx}`} className="py-1.5" />
+              ))}
+              {monthGrid.days.map((iso) => {
+                const dayNum = Number(iso.slice(-2));
+                const isToday = iso === todayIso;
+                const isSelected = iso === selectedDate;
+                const hasDue = dueDatesSet.has(iso);
+
+                return (
+                  <button
+                    key={iso}
+                    type="button"
+                    onClick={() =>
+                      setSelectedDate((prev) => (prev === iso ? null : iso))
+                    }
+                    className={`relative rounded-lg py-1.5 transition ${
+                      isSelected
+                        ? "bg-[#E0E4D2] font-bold text-[#11150A]"
+                        : isToday
+                          ? "bg-[#A3E635] font-semibold text-[#213600]"
+                          : hasDue
+                            ? "bg-[#272C1F] text-[#E0E4D2] hover:bg-[#32362A]"
+                            : "text-[#C2CAB0] hover:bg-[#272C1F]/70"
+                    }`}
+                  >
+                    {dayNum}
+                    {hasDue && !isToday && !isSelected && (
+                      <span className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#CCFF80]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </article>
+
+          {/* Progress */}
+          <article className="glass-card p-5 md:p-6">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-[#E0E4D2]">
+                Execution Progress
+              </h2>
+              <CalendarDays size={16} className="text-[#CCFF80]" />
+            </div>
+            <div className="mb-3 flex items-end justify-between">
+              <span className="font-display text-4xl font-medium text-[#CCFF80] tabular-nums">
+                {completionRate}%
+              </span>
+              <span className="pb-1 font-mono text-xs text-[#C2CAB0]">
+                {completedCount}/{total} done
+              </span>
+            </div>
+            <ProgressBar percent={completionRate} />
+          </article>
 
           {/* Completed */}
-          <section className="glass-card p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display text-xl text-[#E0E4D2]">
+          <article className="glass-card p-5 md:p-6">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-[#E0E4D2]">
                 Completed
               </h2>
-
-              <span className="font-mono text-xs text-[#CCFF80]">
+              <span className="font-mono text-xs text-[#CCFF80] tabular-nums">
                 {completedTasks.length} done
               </span>
             </div>
 
             {completedTasks.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#89917D]">
-                Completed tasks will appear here.
+              <p className="py-4 text-center text-xs text-[#8C947C]">
+                Completed tasks in this view appear here.
               </p>
             ) : (
-              <div className="space-y-2">
+              <ul className="flex flex-col gap-2">
                 {completedTasks.map((task) => (
-                  <div
+                  <li
                     key={task.id}
-                    className="flex items-center gap-2 rounded-lg bg-white/[0.04] p-2"
+                    className="flex items-center justify-between gap-2 rounded-xl bg-[#272C1F]/45 px-3 py-2"
                   >
                     <button
+                      type="button"
                       onClick={() => toggleTask(task.id)}
-                      aria-label="Restore task"
-                      className="text-[#CCFF80]"
+                      className="flex min-w-0 flex-1 items-center gap-2 text-left"
                     >
-                      <CheckCircle2 size={17} />
+                      <CheckCircle2 size={17} className="shrink-0 text-[#CCFF80]" />
+                      <span className="truncate text-xs text-[#8C947C] line-through">
+                        {task.title}
+                      </span>
                     </button>
-
-                    <span className="min-w-0 flex-1 truncate text-xs text-[#89917D] line-through">
-                      {task.title}
-                    </span>
-                  </div>
+                    <button
+                      type="button"
+                      onClick={() => deleteTask(task.id)}
+                      aria-label="Delete completed task"
+                      className="text-[#8C947C] transition hover:text-[#FFB4AB]"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
-          </section>
-
-          {/* Task guidance */}
-          <section className="glass-card p-5">
-            <div className="flex items-center gap-2">
-              <CalendarDays size={18} className="text-[#CCFF80]" />
-              <h2 className="font-display text-lg text-[#E0E4D2]">
-                Stay consistent
-              </h2>
-            </div>
-
-            <p className="mt-3 text-xs leading-6 text-[#A5AA98]">
-              Focus on completing your highest-priority commitments.
-              Consistency matters more than an occasional perfect day.
-            </p>
-          </section>
+          </article>
         </div>
       </div>
 
-      {/* Add / Edit modal */}
       {modalOpen && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setModalOpen(false);
-            }
+        <TaskModal
+          key={editingTask?.id ?? "new"}
+          open={modalOpen}
+          onClose={() => {
+            setModalOpen(false);
+            setEditingTask(null);
           }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="task-modal-title"
-            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#191D12] p-6 shadow-2xl"
-          >
-            <div className="mb-6 flex items-center justify-between">
-              <h2
-                id="task-modal-title"
-                className="font-display text-2xl text-[#E0E4D2]"
-              >
-                {editingTask ? "Edit Task" : "Add Task"}
-              </h2>
-
-              <button
-                onClick={() => setModalOpen(false)}
-                aria-label="Close modal"
-                className="rounded-full p-2 text-[#A5AA98] hover:bg-white/10"
-              >
-                <X size={19} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="mb-2 block text-xs text-[#A5AA98]">
-                  Task title
-                </label>
-
-                <input
-                  autoFocus
-                  required
-                  maxLength={120}
-                  value={form.title}
-                  onChange={(event) =>
-                    setForm({ ...form, title: event.target.value })
-                  }
-                  placeholder="What needs to get done?"
-                  className="w-full rounded-xl border border-white/10 bg-[#272C1F] px-4 py-3 text-sm text-[#E0E4D2] outline-none focus:border-[#CCFF80]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-2 block text-xs text-[#A5AA98]">
-                    Category
-                  </label>
-
-                  <select
-                    value={form.category}
-                    onChange={(event) =>
-                      setForm({
-                        ...form,
-                        category: event.target.value as TaskCategory,
-                      })
-                    }
-                    className="w-full rounded-xl border border-white/10 bg-[#272C1F] px-3 py-3 text-sm text-[#E0E4D2] outline-none"
-                  >
-                    {categories
-                      .filter(
-                        (category): category is TaskCategory =>
-                          category !== "All"
-                      )
-                      .map((category) => (
-                        <option key={category} value={category}>
-                          {category}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs text-[#A5AA98]">
-                    Priority
-                  </label>
-
-                  <select
-                    value={form.priority}
-                    onChange={(event) =>
-                      setForm({
-                        ...form,
-                        priority: event.target.value as TaskPriority,
-                      })
-                    }
-                    className="w-full rounded-xl border border-white/10 bg-[#272C1F] px-3 py-3 text-sm text-[#E0E4D2] outline-none"
-                  >
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-xs text-[#A5AA98]">
-                  Due date
-                </label>
-
-                <input
-                  type="date"
-                  value={form.dueDate}
-                  onChange={(event) =>
-                    setForm({ ...form, dueDate: event.target.value })
-                  }
-                  className="w-full rounded-xl border border-white/10 bg-[#272C1F] px-4 py-3 text-sm text-[#E0E4D2] outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-xs text-[#A5AA98]">
-                  Timeframe
-                </label>
-
-                <select
-                  value={form.scope}
-                  onChange={(event) =>
-                    setForm({
-                      ...form,
-                      scope: event.target.value as TaskScope,
-                    })
-                  }
-                  className="w-full rounded-xl border border-white/10 bg-[#272C1F] px-4 py-3 text-sm text-[#E0E4D2] outline-none"
-                >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="upcoming">Upcoming</option>
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-full border border-white/10 px-5 py-2.5 text-xs text-[#A5AA98] hover:bg-white/5"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="rounded-full bg-[#CCFF80] px-6 py-2.5 text-xs font-bold text-[#213600] hover:bg-[#B9ED6A]"
-                >
-                  {editingTask ? "Save Changes" : "Create Task"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+          editingTask={editingTask}
+          defaultScope={activeScope === "all" ? "daily" : activeScope}
+          defaultCategory={activeCategory === "All" ? "Coding" : activeCategory}
+        />
       )}
     </div>
   );

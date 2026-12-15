@@ -1,0 +1,585 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import {
+  CheckCircle2,
+  Circle,
+  Clock,
+  ExternalLink,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { useOsStore } from "@/app/lib/os-store";
+import { toIsoDate } from "@/app/lib/date-utils";
+import type { SkillTrack } from "@/app/types/os";
+import {
+  ModalDialog,
+  PageHero,
+  ProgressBar,
+  StatTile,
+} from "../ui/glass-primitives";
+
+export default function LearningWorkspace() {
+  const { state, updateState } = useOsStore();
+  const [selectedSkillId, setSelectedSkillId] = useState<string>(
+    state.skills[0]?.id ?? ""
+  );
+  const [newSkillModal, setNewSkillModal] = useState(false);
+
+  const [skillName, setSkillName] = useState("");
+  const [skillCategory, setSkillCategory] = useState("Engineering");
+  const [targetHours, setTargetHours] = useState(50);
+
+  const [topicInput, setTopicInput] = useState("");
+  const [resourceTitle, setResourceTitle] = useState("");
+  const [resourceUrl, setResourceUrl] = useState("");
+  const [logHoursInput, setLogHoursInput] = useState("1.5");
+  const [logTitleInput, setLogTitleInput] = useState("");
+
+  const todayIso = useSyncExternalStore(
+    () => () => {},
+    () => toIsoDate(new Date()),
+    () => ""
+  );
+
+  const selectedSkill =
+    state.skills.find((s) => s.id === selectedSkillId) ?? state.skills[0];
+
+  const totalHours = state.skills.reduce((sum, s) => sum + s.hoursLogged, 0);
+  const completedTopics = state.skills.reduce(
+    (sum, s) => sum + s.topics.filter((t) => t.completed).length,
+    0
+  );
+  const totalTopics = state.skills.reduce((sum, s) => sum + s.topics.length, 0);
+  const overallPct = totalTopics
+    ? Math.round((completedTopics / totalTopics) * 100)
+    : 0;
+
+  function createSkill(e: React.FormEvent) {
+    e.preventDefault();
+    if (!skillName.trim()) return;
+    const item: SkillTrack = {
+      id: crypto.randomUUID(),
+      name: skillName.trim(),
+      category: skillCategory,
+      level: "Beginner",
+      hoursLogged: 0,
+      targetHours: Number(targetHours) || 50,
+      topics: [],
+      resources: [],
+      notes: "",
+      linkedProjectIds: [],
+    };
+    updateState((prev) => ({ ...prev, skills: [...prev.skills, item] }));
+    setSelectedSkillId(item.id);
+    setSkillName("");
+    setNewSkillModal(false);
+  }
+
+  function toggleTopic(skillId: string, topicId: string) {
+    updateState((prev) => ({
+      ...prev,
+      skills: prev.skills.map((s) =>
+        s.id === skillId
+          ? {
+              ...s,
+              topics: s.topics.map((t) =>
+                t.id === topicId ? { ...t, completed: !t.completed } : t
+              ),
+            }
+          : s
+      ),
+    }));
+  }
+
+  function addTopic(skillId: string) {
+    const title = topicInput.trim();
+    if (!title) return;
+    updateState((prev) => ({
+      ...prev,
+      skills: prev.skills.map((s) =>
+        s.id === skillId
+          ? {
+              ...s,
+              topics: [
+                ...s.topics,
+                { id: crypto.randomUUID(), title, completed: false },
+              ],
+            }
+          : s
+      ),
+    }));
+    setTopicInput("");
+  }
+
+  function addResource(skillId: string) {
+    if (!resourceTitle.trim()) return;
+    updateState((prev) => ({
+      ...prev,
+      skills: prev.skills.map((s) =>
+        s.id === skillId
+          ? {
+              ...s,
+              resources: [
+                ...s.resources,
+                {
+                  id: crypto.randomUUID(),
+                  title: resourceTitle.trim(),
+                  url: resourceUrl.trim(),
+                  completed: false,
+                },
+              ],
+            }
+          : s
+      ),
+    }));
+    setResourceTitle("");
+    setResourceUrl("");
+  }
+
+  function logStudyHours(skillId: string) {
+    const hrs = Number(logHoursInput);
+    if (!hrs || hrs <= 0) return;
+    const skill = state.skills.find((s) => s.id === skillId);
+    if (!skill) return;
+
+    updateState((prev) => ({
+      ...prev,
+      skills: prev.skills.map((s) =>
+        s.id === skillId
+          ? { ...s, hoursLogged: Number((s.hoursLogged + hrs).toFixed(2)) }
+          : s
+      ),
+      studyLogs: [
+        {
+          id: crypto.randomUUID(),
+          domain: skill.name.toLowerCase().includes("dsa") ||
+            skill.name.toLowerCase().includes("java") ||
+            skill.name.toLowerCase().includes("c ") ||
+            skill.name.toLowerCase().includes("competitive")
+            ? "coding"
+            : "learning",
+          topicId: skill.id,
+          title: logTitleInput.trim() || `${skill.name} study session`,
+          hours: hrs,
+          date: todayIso,
+        },
+        ...prev.studyLogs,
+      ],
+    }));
+    setLogTitleInput("");
+  }
+
+  function updateNotes(skillId: string, notes: string) {
+    updateState((prev) => ({
+      ...prev,
+      skills: prev.skills.map((s) => (s.id === skillId ? { ...s, notes } : s)),
+    }));
+  }
+
+  function updateLevel(
+    skillId: string,
+    level: SkillTrack["level"]
+  ) {
+    updateState((prev) => ({
+      ...prev,
+      skills: prev.skills.map((s) => (s.id === skillId ? { ...s, level } : s)),
+    }));
+  }
+
+  function toggleLinkedProject(skillId: string, projectId: string) {
+    updateState((prev) => ({
+      ...prev,
+      skills: prev.skills.map((s) => {
+        if (s.id !== skillId) return s;
+        const exists = s.linkedProjectIds.includes(projectId);
+        return {
+          ...s,
+          linkedProjectIds: exists
+            ? s.linkedProjectIds.filter((id) => id !== projectId)
+            : [...s.linkedProjectIds, projectId],
+        };
+      }),
+    }));
+  }
+
+  return (
+    <div className="animate-enter pb-10">
+      <PageHero
+        title="Learning & Skills"
+        description="Structured mastery across Java, C, DSA, Competitive Programming, Web, App Dev, Agentic AI, and System Design."
+        actions={
+          <button
+            type="button"
+            onClick={() => setNewSkillModal(true)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+          >
+            <Plus size={15} />
+            Add Skill Track
+          </button>
+        }
+      />
+
+      <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatTile label="Skill Tracks" value={state.skills.length} />
+        <StatTile
+          label="Total Hours Logged"
+          value={`${totalHours}h`}
+          tone="primary"
+        />
+        <StatTile
+          label="Topics Completed"
+          value={`${completedTopics} / ${totalTopics}`}
+          tone="secondary"
+        />
+        <StatTile
+          label="Mastery Progress"
+          value={`${overallPct}%`}
+          tone="tertiary"
+        />
+      </section>
+
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        {/* Left List of Skills */}
+        <section className="glass-card space-y-2.5 p-5 lg:col-span-5">
+          <h2 className="mb-3 text-base font-semibold text-[#E0E4D2]">
+            Skill Matrix
+          </h2>
+          {state.skills.map((skill) => {
+            const done = skill.topics.filter((t) => t.completed).length;
+            const pct = skill.topics.length
+              ? Math.round((done / skill.topics.length) * 100)
+              : 0;
+            const active = selectedSkill?.id === skill.id;
+
+            return (
+              <button
+                key={skill.id}
+                type="button"
+                onClick={() => setSelectedSkillId(skill.id)}
+                className={`w-full rounded-2xl border p-4 text-left transition ${
+                  active
+                    ? "border-[#CCFF80]/60 bg-[#272C1F]/90"
+                    : "border-[#424936]/40 bg-[#1D2116]/60 hover:border-[#CCFF80]/30"
+                }`}
+              >
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-[#E0E4D2]">
+                    {skill.name}
+                  </span>
+                  <span className="font-mono text-xs text-[#CCFF80]">
+                    {pct}% · {skill.hoursLogged}h
+                  </span>
+                </div>
+                <div className="mb-2 flex items-center justify-between text-[11px] text-[#8C947C]">
+                  <span>
+                    {skill.category} · {skill.level}
+                  </span>
+                  <span className="font-mono">
+                    {done}/{skill.topics.length} topics
+                  </span>
+                </div>
+                <ProgressBar percent={pct} height="h-1.5" />
+              </button>
+            );
+          })}
+        </section>
+
+        {/* Selected Skill Detail Workspace */}
+        {selectedSkill && (
+          <section className="glass-card space-y-5 p-6 lg:col-span-7">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#424936]/40 pb-4">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-wider text-[#AED278]">
+                  {selectedSkill.category}
+                </p>
+                <h2 className="font-display text-3xl font-medium text-[#E0E4D2]">
+                  {selectedSkill.name}
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <select
+                  value={selectedSkill.level}
+                  onChange={(e) =>
+                    updateLevel(
+                      selectedSkill.id,
+                      e.target.value as SkillTrack["level"]
+                    )
+                  }
+                  aria-label="Skill level"
+                  className="rounded-xl border border-[#424936]/60 bg-[#272C1F] px-3 py-1.5 text-xs text-[#E0E4D2]"
+                >
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateState((prev) => ({
+                      ...prev,
+                      skills: prev.skills.filter((s) => s.id !== selectedSkill.id),
+                    }))
+                  }
+                  aria-label="Delete skill track"
+                  className="rounded-full p-2 text-[#8C947C] hover:bg-[#93000A]/50 hover:text-[#FFDAD6]"
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            </div>
+
+            {/* Log Study Hours */}
+            <div className="glass-subcard p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#E0E4D2]">
+                  <Clock size={14} className="text-[#CCFF80]" />
+                  Log Learning Session
+                </span>
+                <span className="font-mono text-xs text-[#CCFF80]">
+                  {selectedSkill.hoursLogged}h / {selectedSkill.targetHours}h target
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  value={logTitleInput}
+                  onChange={(e) => setLogTitleInput(e.target.value)}
+                  placeholder="What did you study or practice?"
+                  className="min-w-[180px] flex-1 rounded-xl border border-[#424936]/60 bg-[#191D12] px-3 py-1.5 text-xs text-[#E0E4D2]"
+                />
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0.25"
+                  value={logHoursInput}
+                  onChange={(e) => setLogHoursInput(e.target.value)}
+                  className="w-20 rounded-xl border border-[#424936]/60 bg-[#191D12] px-3 py-1.5 font-mono text-xs text-[#E0E4D2]"
+                />
+                <button
+                  type="button"
+                  onClick={() => logStudyHours(selectedSkill.id)}
+                  className="rounded-xl bg-[#A3E635] px-4 py-1.5 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+                >
+                  + Log Hours
+                </button>
+              </div>
+            </div>
+
+            {/* Topics Completed / Pending */}
+            <div>
+              <h3 className="mb-2.5 text-sm font-semibold text-[#E0E4D2]">
+                Topics Checklist
+              </h3>
+              <ul className="mb-2.5 space-y-1.5">
+                {selectedSkill.topics.map((topic) => (
+                  <li key={topic.id}>
+                    <button
+                      type="button"
+                      onClick={() => toggleTopic(selectedSkill.id, topic.id)}
+                      className="flex w-full items-center gap-2.5 rounded-xl bg-[#272C1F]/55 px-3 py-2 text-left text-xs hover:bg-[#272C1F]"
+                    >
+                      {topic.completed ? (
+                        <CheckCircle2 size={16} className="text-[#CCFF80]" />
+                      ) : (
+                        <Circle size={16} className="text-[#8C947C]" />
+                      )}
+                      <span
+                        className={
+                          topic.completed
+                            ? "text-[#8C947C] line-through"
+                            : "text-[#E0E4D2]"
+                        }
+                      >
+                        {topic.title}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex gap-2">
+                <input
+                  value={topicInput}
+                  onChange={(e) => setTopicInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addTopic(selectedSkill.id);
+                    }
+                  }}
+                  placeholder="Add topic (e.g., Dijkstra & Bellman-Ford)..."
+                  className="flex-1 rounded-xl border border-[#424936]/60 bg-[#272C1F]/70 px-3 py-2 text-xs text-[#E0E4D2]"
+                />
+                <button
+                  type="button"
+                  onClick={() => addTopic(selectedSkill.id)}
+                  className="rounded-xl bg-[#32362A] px-4 py-2 text-xs font-semibold text-[#CCFF80]"
+                >
+                  Add Topic
+                </button>
+              </div>
+            </div>
+
+            {/* Learning Resources */}
+            <div>
+              <h3 className="mb-2 text-sm font-semibold text-[#E0E4D2]">
+                Learning Resources
+              </h3>
+              {selectedSkill.resources.length > 0 && (
+                <ul className="mb-2.5 space-y-1.5">
+                  {selectedSkill.resources.map((res) => (
+                    <li
+                      key={res.id}
+                      className="flex items-center justify-between rounded-xl bg-[#272C1F]/45 px-3 py-2 text-xs"
+                    >
+                      <span className="text-[#E0E4D2]">{res.title}</span>
+                      {res.url && (
+                        <a
+                          href={res.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 font-mono text-[11px] text-[#AED278] hover:underline"
+                        >
+                          Open <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+                <input
+                  value={resourceTitle}
+                  onChange={(e) => setResourceTitle(e.target.value)}
+                  placeholder="Resource title (e.g., Striver A2Z / Java Docs)"
+                  className="rounded-xl border border-[#424936]/60 bg-[#272C1F]/70 px-3 py-2 text-xs text-[#E0E4D2] sm:col-span-5"
+                />
+                <input
+                  value={resourceUrl}
+                  onChange={(e) => setResourceUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="rounded-xl border border-[#424936]/60 bg-[#272C1F]/70 px-3 py-2 font-mono text-xs text-[#E0E4D2] sm:col-span-5"
+                />
+                <button
+                  type="button"
+                  onClick={() => addResource(selectedSkill.id)}
+                  className="rounded-xl bg-[#32362A] px-3 py-2 text-xs font-semibold text-[#CCFF80] sm:col-span-2"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+
+            {/* Linked Projects + Notes */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#C2CAB0]">
+                  Linked Projects
+                </h3>
+                {state.projects.length === 0 ? (
+                  <p className="text-xs text-[#8C947C]">
+                    Create projects in the Projects tab to link them here.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {state.projects.map((p) => {
+                      const linked = selectedSkill.linkedProjectIds.includes(p.id);
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => toggleLinkedProject(selectedSkill.id, p.id)}
+                          className={`rounded-full px-3 py-1 text-xs transition ${
+                            linked
+                              ? "bg-[#355102] text-[#D8FE9E]"
+                              : "border border-[#424936]/60 bg-[#272C1F] text-[#C2CAB0]"
+                          }`}
+                        >
+                          {p.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#C2CAB0]">
+                  Notes
+                </h3>
+                <textarea
+                  rows={3}
+                  value={selectedSkill.notes}
+                  onChange={(e) => updateNotes(selectedSkill.id, e.target.value)}
+                  placeholder="Key takeaways, pitfalls, revision cues..."
+                  className="w-full rounded-xl border border-[#424936]/60 bg-[#272C1F]/70 p-3 text-xs text-[#E0E4D2] outline-none focus:border-[#CCFF80]"
+                />
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+
+      <ModalDialog
+        open={newSkillModal}
+        onClose={() => setNewSkillModal(false)}
+        title="Add Skill Track"
+      >
+        <form onSubmit={createSkill} className="flex flex-col gap-4">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+              Skill Name
+            </label>
+            <input
+              required
+              value={skillName}
+              onChange={(e) => setSkillName(e.target.value)}
+              placeholder="e.g., Rust / SQL / Docker"
+              className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-sm text-[#E0E4D2]"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+                Category
+              </label>
+              <input
+                value={skillCategory}
+                onChange={(e) => setSkillCategory(e.target.value)}
+                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 text-xs text-[#E0E4D2]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+                Target Hours
+              </label>
+              <input
+                type="number"
+                min={5}
+                value={targetHours}
+                onChange={(e) => setTargetHours(Number(e.target.value))}
+                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setNewSkillModal(false)}
+              className="rounded-full bg-[#272C1F] px-4 py-2 text-xs text-[#E0E4D2]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600]"
+            >
+              Create Track
+            </button>
+          </div>
+        </form>
+      </ModalDialog>
+    </div>
+  );
+}

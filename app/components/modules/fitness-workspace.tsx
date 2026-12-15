@@ -1,0 +1,675 @@
+"use client";
+
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { Dumbbell, Plus, Scale, Trash2, TrendingUp } from "lucide-react";
+import { useOsStore } from "@/app/lib/os-store";
+import {
+  formatShortDate,
+  getWeekDays,
+  getWeekStartIso,
+  toIsoDate,
+} from "@/app/lib/date-utils";
+import type {
+  BodyMeasurementLog,
+  ExerciseSetEntry,
+  WorkoutSession,
+} from "@/app/types/os";
+import {
+  EmptyState,
+  ModalDialog,
+  PageHero,
+  StatTile,
+} from "../ui/glass-primitives";
+
+const SPLIT_OPTIONS = [
+  "Push (Chest, Shoulders, Triceps)",
+  "Pull (Back V-Taper & Biceps)",
+  "Legs & Core",
+  "Upper (Back, Shoulders, Arms)",
+  "Full Body / Conditioning",
+];
+
+export default function FitnessWorkspace() {
+  const { state, updateState } = useOsStore();
+  const [workoutModal, setWorkoutModal] = useState(false);
+  const [measureModal, setMeasureModal] = useState(false);
+  const [libraryFilter, setLibraryFilter] = useState("All");
+
+  // Workout modal state
+  const [splitDay, setSplitDay] = useState(SPLIT_OPTIONS[1]);
+  const [durationMin, setDurationMin] = useState(60);
+  const [workoutNotes, setWorkoutNotes] = useState("");
+  const [draftExercises, setDraftExercises] = useState<ExerciseSetEntry[]>([]);
+  const [exName, setExName] = useState("Lat Pulldown (Wide Grip)");
+  const [exGroup, setExGroup] = useState("Back & V-Taper");
+  const [exSets, setExSets] = useState(4);
+  const [exReps, setExReps] = useState(10);
+  const [exWeight, setExWeight] = useState(35);
+
+  // Measurement modal state
+  const [mWeight, setMWeight] = useState(
+    String(state.measurements[0]?.weightKg ?? state.fitnessProfile.startWeightKg)
+  );
+  const [mChest, setMChest] = useState("");
+  const [mShoulders, setMShoulders] = useState("");
+  const [mWaist, setMWaist] = useState("");
+  const [mArms, setMArms] = useState("");
+
+  const todayIso = useSyncExternalStore(
+    () => () => {},
+    () => toIsoDate(new Date()),
+    () => ""
+  );
+
+  const weekDays = todayIso
+    ? getWeekDays(getWeekStartIso(new Date(`${todayIso}T00:00:00`)))
+    : [];
+  const workoutsThisWeek = weekDays.length
+    ? state.workouts.filter((w) => weekDays.includes(w.date)).length
+    : 0;
+
+  const latestMeas = state.measurements[0];
+  const currentWeight = latestMeas?.weightKg ?? state.fitnessProfile.startWeightKg;
+  const weightDelta = Number(
+    (currentWeight - state.fitnessProfile.startWeightKg).toFixed(1)
+  );
+
+  // Progressive overload: compute personal best (max weight) per exercise
+  const personalBests = useMemo(() => {
+    const map = new Map<string, { weightKg: number; reps: number; date: string }>();
+    for (const w of state.workouts) {
+      for (const ex of w.exercises) {
+        const existing = map.get(ex.name);
+        if (
+          !existing ||
+          ex.weightKg > existing.weightKg ||
+          (ex.weightKg === existing.weightKg && ex.reps > existing.reps)
+        ) {
+          map.set(ex.name, {
+            weightKg: ex.weightKg,
+            reps: ex.reps,
+            date: w.date,
+          });
+        }
+      }
+    }
+    return Array.from(map.entries());
+  }, [state.workouts]);
+
+  const weightHistory = useMemo(
+    () => [...state.measurements].slice(0, 8).reverse(),
+    [state.measurements]
+  );
+
+  function addExerciseToDraft() {
+    if (!exName.trim()) return;
+    setDraftExercises((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        name: exName.trim(),
+        muscleGroup: exGroup,
+        sets: Number(exSets) || 3,
+        reps: Number(exReps) || 10,
+        weightKg: Number(exWeight) || 0,
+      },
+    ]);
+  }
+
+  function saveWorkout(e: React.FormEvent) {
+    e.preventDefault();
+    const session: WorkoutSession = {
+      id: crypto.randomUUID(),
+      date: todayIso,
+      splitDay,
+      durationMin: Number(durationMin) || 45,
+      exercises: draftExercises,
+      notes: workoutNotes.trim(),
+    };
+    updateState((prev) => ({
+      ...prev,
+      workouts: [session, ...prev.workouts],
+    }));
+    setDraftExercises([]);
+    setWorkoutNotes("");
+    setWorkoutModal(false);
+  }
+
+  function saveMeasurement(e: React.FormEvent) {
+    e.preventDefault();
+    const w = Number(mWeight);
+    if (!w || w <= 0) return;
+    const entry: BodyMeasurementLog = {
+      id: crypto.randomUUID(),
+      date: todayIso,
+      weightKg: w,
+      chestCm: mChest ? Number(mChest) : undefined,
+      shouldersCm: mShoulders ? Number(mShoulders) : undefined,
+      waistCm: mWaist ? Number(mWaist) : undefined,
+      armsCm: mArms ? Number(mArms) : undefined,
+    };
+    updateState((prev) => ({
+      ...prev,
+      measurements: [entry, ...prev.measurements],
+    }));
+    setMeasureModal(false);
+  }
+
+  const libraryGroups = [
+    "All",
+    "Back & V-Taper",
+    "Shoulders",
+    "Biceps & Arms",
+    "Chest",
+    "Legs",
+    "Core",
+  ];
+  const filteredLibrary = state.exerciseLibrary.filter(
+    (ex) => libraryFilter === "All" || ex.muscleGroup === libraryFilter
+  );
+
+  // SVG chart coordinates for weight progression
+  const minW = Math.min(...weightHistory.map((m) => m.weightKg), 55);
+  const maxW = Math.max(...weightHistory.map((m) => m.weightKg), 68);
+  const rangeW = Math.max(2, maxW - minW);
+
+  return (
+    <div className="animate-enter pb-10">
+      <PageHero
+        title="Fitness & Physique"
+        description="Build an aesthetic V-taper physique (broad back, capped shoulders, bigger biceps) from your 5'8'', 59 kg baseline."
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setMeasureModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#424936]/60 bg-[#272C1F] px-4 py-2 text-xs font-semibold text-[#E0E4D2]"
+            >
+              <Scale size={14} /> Log Weight & Measurements
+            </button>
+            <button
+              type="button"
+              onClick={() => setWorkoutModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600] hover:bg-[#CCFF80]"
+            >
+              <Plus size={15} /> Log Workout
+            </button>
+          </div>
+        }
+      />
+
+      <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <StatTile
+          label="Current Weight"
+          value={`${currentWeight} kg`}
+          sublabel={`${weightDelta >= 0 ? "+" : ""}${weightDelta} kg from 59 kg`}
+        />
+        <StatTile
+          label="Target Weight"
+          value={`${state.fitnessProfile.targetWeightKg} kg`}
+          sublabel="Lean muscle gain"
+          tone="primary"
+        />
+        <StatTile label="Height" value={`5'8" (${state.fitnessProfile.heightCm} cm)`} />
+        <StatTile
+          label="This Week"
+          value={`${workoutsThisWeek} / ${state.fitnessProfile.weeklyTargetSessions}`}
+          sublabel="College gym sessions"
+          tone="secondary"
+        />
+        <StatTile
+          label="Total Sessions"
+          value={state.workouts.length}
+          sublabel={`${personalBests.length} lifts tracked`}
+          tone="tertiary"
+        />
+      </section>
+
+      {/* Physique Targets + Weight Progression */}
+      <div className="mb-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <article className="glass-card flex flex-col justify-between gap-4 p-6 lg:col-span-5">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-wider text-[#CCFF80]">
+              Physique Blueprint
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-medium text-[#E0E4D2]">
+              {state.fitnessProfile.splitName}
+            </h2>
+            <ul className="mt-3 space-y-1.5">
+              {state.fitnessProfile.physiqueGoals.map((goal) => (
+                <li
+                  key={goal}
+                  className="glass-subcard flex items-center gap-2 px-3 py-2 text-xs text-[#E0E4D2]"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#CCFF80]" />
+                  {goal}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="grid grid-cols-4 gap-2 border-t border-[#424936]/35 pt-3 font-mono text-xs tabular-nums">
+            <div>
+              <p className="text-[10px] text-[#8C947C]">Shoulders</p>
+              <p className="text-[#E0E4D2]">
+                {latestMeas?.shouldersCm ? `${latestMeas.shouldersCm} cm` : "--"}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] text-[#8C947C]">Chest</p>
+              <p className="text-[#E0E4D2]">
+                {latestMeas?.chestCm ? `${latestMeas.chestCm} cm` : "--"}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] text-[#8C947C]">Waist</p>
+              <p className="text-[#CCFF80]">
+                {latestMeas?.waistCm ? `${latestMeas.waistCm} cm` : "--"}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] text-[#8C947C]">Arms</p>
+              <p className="text-[#AED278]">
+                {latestMeas?.armsCm ? `${latestMeas.armsCm} cm` : "--"}
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article className="glass-card flex flex-col justify-between gap-4 p-6 lg:col-span-7">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-[#E0E4D2]">
+                Weight Progression & Progressive Overload
+              </h2>
+              <p className="text-xs text-[#C2CAB0]">
+                {weightHistory.length} recorded weigh-ins
+              </p>
+            </div>
+            <span className="font-mono text-xs text-[#CCFF80]">
+              {Math.max(0, state.fitnessProfile.targetWeightKg - currentWeight).toFixed(1)} kg to target
+            </span>
+          </div>
+
+          <svg viewBox="0 0 520 120" className="h-28 w-full overflow-visible">
+            <line
+              x1="0"
+              y1="95"
+              x2="520"
+              y2="95"
+              stroke="#424936"
+              strokeDasharray="4 4"
+              strokeWidth="1"
+            />
+            {weightHistory.length > 1 && (
+              <path
+                d={weightHistory
+                  .map((m, idx) => {
+                    const x =
+                      20 + (idx / Math.max(1, weightHistory.length - 1)) * 480;
+                    const y = 90 - ((m.weightKg - minW) / rangeW) * 70;
+                    return `${idx === 0 ? "M" : "L"} ${x} ${y}`;
+                  })
+                  .join(" ")}
+                fill="none"
+                stroke="#A3E635"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+            )}
+            {weightHistory.map((m, idx) => {
+              const x =
+                weightHistory.length === 1
+                  ? 260
+                  : 20 + (idx / (weightHistory.length - 1)) * 480;
+              const y = 90 - ((m.weightKg - minW) / rangeW) * 70;
+              return (
+                <g key={m.id}>
+                  <circle cx={x} cy={y} r="4.5" fill="#CCFF80" />
+                  <text
+                    x={x}
+                    y="112"
+                    textAnchor="middle"
+                    fill="#8C947C"
+                    fontSize="10"
+                    fontFamily="monospace"
+                  >
+                    {m.weightKg}kg
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+
+          <div className="border-t border-[#424936]/35 pt-3">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[#C2CAB0]">
+              <TrendingUp size={14} className="text-[#CCFF80]" />
+              Best Logged Lifts (Progressive Overload)
+            </p>
+            {personalBests.length === 0 ? (
+              <p className="text-xs text-[#8C947C]">
+                Log your first workout to track strength PRs automatically.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {personalBests.slice(0, 3).map(([ex, best]) => (
+                  <div key={ex} className="glass-subcard p-2.5">
+                    <p className="truncate text-xs font-semibold text-[#E0E4D2]">
+                      {ex}
+                    </p>
+                    <p className="mt-0.5 font-mono text-xs text-[#CCFF80]">
+                      {best.weightKg} kg × {best.reps}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </article>
+      </div>
+
+      {/* Workout History + Exercise Library */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <article className="glass-card p-6 lg:col-span-6">
+          <h2 className="mb-4 text-lg font-semibold text-[#E0E4D2]">
+            Workout History
+          </h2>
+          {state.workouts.length === 0 ? (
+            <EmptyState
+              icon={<Dumbbell size={28} />}
+              title="No workouts logged yet"
+              description="Hit the college gym, log your lifts, and build week-over-week progressive overload."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setWorkoutModal(true)}
+                  className="rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#213600]"
+                >
+                  + Log First Session
+                </button>
+              }
+            />
+          ) : (
+            <ul className="space-y-3">
+              {state.workouts.map((w) => (
+                <li key={w.id} className="glass-subcard space-y-2 p-4">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-sm font-semibold text-[#E0E4D2]">
+                        {w.splitDay}
+                      </p>
+                      <p className="font-mono text-xs text-[#8C947C]">
+                        {formatShortDate(w.date)} · {w.durationMin} min
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateState((prev) => ({
+                          ...prev,
+                          workouts: prev.workouts.filter((x) => x.id !== w.id),
+                        }))
+                      }
+                      aria-label="Delete workout"
+                      className="text-[#8C947C] hover:text-[#FFB4AB]"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                  {w.exercises.length > 0 && (
+                    <div className="space-y-1 border-t border-[#424936]/30 pt-2">
+                      {w.exercises.map((ex) => (
+                        <div
+                          key={ex.id}
+                          className="flex justify-between font-mono text-xs"
+                        >
+                          <span className="text-[#C2CAB0]">{ex.name}</span>
+                          <span className="text-[#CCFF80]">
+                            {ex.sets} × {ex.reps} · {ex.weightKg} kg
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+
+        <article className="glass-card p-6 lg:col-span-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-[#E0E4D2]">
+              Exercise Library (V-Taper Focus)
+            </h2>
+          </div>
+
+          <div className="mb-4 flex flex-wrap gap-1.5">
+            {libraryGroups.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setLibraryFilter(g)}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
+                  libraryFilter === g
+                    ? "bg-[#E0E4D2] text-[#11150A]"
+                    : "border border-[#424936]/50 bg-[#272C1F] text-[#C2CAB0]"
+                }`}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+
+          <ul className="space-y-2">
+            {filteredLibrary.map((ex) => (
+              <li key={ex.id} className="glass-subcard p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#E0E4D2]">{ex.name}</p>
+                  <span className="rounded-full bg-[#355102]/70 px-2 py-0.5 text-[10px] text-[#D8FE9E]">
+                    {ex.muscleGroup}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-[#C2CAB0]">
+                  {ex.equipment} · {ex.cues}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </article>
+      </div>
+
+      {/* Log Workout Modal */}
+      <ModalDialog
+        open={workoutModal}
+        onClose={() => setWorkoutModal(false)}
+        title="Log Workout Session"
+        maxWidth="max-w-lg"
+      >
+        <form onSubmit={saveWorkout} className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+                Split Day
+              </label>
+              <select
+                value={splitDay}
+                onChange={(e) => setSplitDay(e.target.value)}
+                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 text-xs text-[#E0E4D2]"
+              >
+                {SPLIT_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+                Duration (min)
+              </label>
+              <input
+                type="number"
+                min={10}
+                max={240}
+                value={durationMin}
+                onChange={(e) => setDurationMin(Number(e.target.value))}
+                className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#424936]/60 bg-[#272C1F]/60 p-3">
+            <p className="mb-2 text-xs font-semibold text-[#CCFF80]">
+              Add Exercises to Session
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={exName}
+                onChange={(e) => {
+                  const chosen = state.exerciseLibrary.find(
+                    (item) => item.name === e.target.value
+                  );
+                  setExName(e.target.value);
+                  if (chosen) setExGroup(chosen.muscleGroup);
+                }}
+                className="col-span-2 rounded-lg border border-[#424936]/60 bg-[#191D12] px-2.5 py-1.5 text-xs text-[#E0E4D2]"
+              >
+                {state.exerciseLibrary.map((item) => (
+                  <option key={item.id} value={item.name}>
+                    {item.name} ({item.muscleGroup})
+                  </option>
+                ))}
+              </select>
+              <input
+                type="number"
+                min={1}
+                value={exSets}
+                onChange={(e) => setExSets(Number(e.target.value))}
+                placeholder="Sets"
+                className="rounded-lg border border-[#424936]/60 bg-[#191D12] px-2.5 py-1.5 font-mono text-xs text-[#E0E4D2]"
+              />
+              <input
+                type="number"
+                min={1}
+                value={exReps}
+                onChange={(e) => setExReps(Number(e.target.value))}
+                placeholder="Reps"
+                className="rounded-lg border border-[#424936]/60 bg-[#191D12] px-2.5 py-1.5 font-mono text-xs text-[#E0E4D2]"
+              />
+              <input
+                type="number"
+                step="0.5"
+                min={0}
+                value={exWeight}
+                onChange={(e) => setExWeight(Number(e.target.value))}
+                placeholder="Weight (kg)"
+                className="rounded-lg border border-[#424936]/60 bg-[#191D12] px-2.5 py-1.5 font-mono text-xs text-[#E0E4D2]"
+              />
+              <button
+                type="button"
+                onClick={addExerciseToDraft}
+                className="rounded-lg bg-[#355102] px-3 py-1.5 text-xs font-semibold text-[#D8FE9E]"
+              >
+                + Add Lift
+              </button>
+            </div>
+
+            {draftExercises.length > 0 && (
+              <ul className="mt-3 space-y-1">
+                {draftExercises.map((ex) => (
+                  <li
+                    key={ex.id}
+                    className="flex justify-between font-mono text-xs text-[#E0E4D2]"
+                  >
+                    <span>{ex.name}</span>
+                    <span className="text-[#CCFF80]">
+                      {ex.sets} × {ex.reps} · {ex.weightKg} kg
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <input
+            value={workoutNotes}
+            onChange={(e) => setWorkoutNotes(e.target.value)}
+            placeholder="Session notes (pump, energy, form cues)..."
+            className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 text-xs text-[#E0E4D2]"
+          />
+
+          <button
+            type="submit"
+            className="rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600]"
+          >
+            Save Workout
+          </button>
+        </form>
+      </ModalDialog>
+
+      {/* Log Measurement Modal */}
+      <ModalDialog
+        open={measureModal}
+        onClose={() => setMeasureModal(false)}
+        title="Log Body Weight & Measurements"
+      >
+        <form onSubmit={saveMeasurement} className="flex flex-col gap-3">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[#C2CAB0]">
+              Bodyweight (kg)
+            </label>
+            <input
+              required
+              type="number"
+              step="0.1"
+              value={mWeight}
+              onChange={(e) => setMWeight(e.target.value)}
+              className="w-full rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3.5 py-2 font-mono text-sm text-[#E0E4D2]"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              type="number"
+              step="0.5"
+              value={mShoulders}
+              onChange={(e) => setMShoulders(e.target.value)}
+              placeholder="Shoulders (cm)"
+              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+            />
+            <input
+              type="number"
+              step="0.5"
+              value={mChest}
+              onChange={(e) => setMChest(e.target.value)}
+              placeholder="Chest (cm)"
+              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+            />
+            <input
+              type="number"
+              step="0.5"
+              value={mWaist}
+              onChange={(e) => setMWaist(e.target.value)}
+              placeholder="Waist (cm)"
+              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+            />
+            <input
+              type="number"
+              step="0.5"
+              value={mArms}
+              onChange={(e) => setMArms(e.target.value)}
+              placeholder="Arms / Biceps (cm)"
+              className="rounded-xl border border-[#424936]/70 bg-[#272C1F] px-3 py-2 font-mono text-xs text-[#E0E4D2]"
+            />
+          </div>
+          <button
+            type="submit"
+            className="rounded-full bg-[#A3E635] px-5 py-2 text-xs font-bold text-[#213600]"
+          >
+            Save Entry
+          </button>
+        </form>
+      </ModalDialog>
+    </div>
+  );
+}

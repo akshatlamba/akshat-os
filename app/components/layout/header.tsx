@@ -1,69 +1,231 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
-import { Bell, Plus, ChevronDown, CalendarDays } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, useSyncExternalStore } from "react";
+import {
+  Bell,
+  CalendarDays,
+  ChevronDown,
+  LineChart,
+  Menu,
+  Plus,
+} from "lucide-react";
+import { findNavItemByPath } from "@/app/lib/navigation";
+import { useOsStore, useOsUi } from "@/app/lib/os-store";
+import { daysUntil, formatFullDate, toIsoDate } from "@/app/lib/date-utils";
 
-export default function Header() {
-  const [formattedDate, setFormattedDate] = useState("");
+export default function Header({
+  onOpenMobileDrawer,
+}: {
+  onOpenMobileDrawer: () => void;
+}) {
+  const pathname = usePathname();
+  const navMeta = findNavItemByPath(pathname);
+  const { state } = useOsStore();
+  const { openQuickAdd } = useOsUi();
 
-  useEffect(() => {
-    const today = new Date();
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
-    setFormattedDate(
-      today.toLocaleDateString("en-IN", {
-        weekday: "short",
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
+  const formattedDate = useSyncExternalStore(
+    () => () => {},
+    () => formatFullDate(new Date()),
+    () => ""
+  );
+
+  const todayIso = useSyncExternalStore(
+    () => () => {},
+    () => toIsoDate(new Date()),
+    () => ""
+  );
+
+  // Live reminders derived strictly from stored tasks and exams
+  const reminders: Array<{ id: string; text: string; href: string }> = [];
+  if (todayIso) {
+    const overdueTasks = state.tasks.filter(
+      (t) => !t.completed && t.dueDate && t.dueDate < todayIso
     );
-  }, []);
+    const dueTodayHigh = state.tasks.filter(
+      (t) => !t.completed && t.priority === "High" && (!t.dueDate || t.dueDate === todayIso)
+    );
+    const soonExams = state.exams.filter((e) => {
+      const d = daysUntil(e.date, todayIso);
+      return d !== null && d >= 0 && d <= 7;
+    });
+
+    if (overdueTasks.length > 0) {
+      reminders.push({
+        id: "overdue",
+        text: `${overdueTasks.length} overdue task${overdueTasks.length > 1 ? "s" : ""} need attention.`,
+        href: "/tasks",
+      });
+    }
+    if (dueTodayHigh.length > 0) {
+      reminders.push({
+        id: "high-prio",
+        text: `${dueTodayHigh.length} high-priority task${dueTodayHigh.length > 1 ? "s" : ""} pending today.`,
+        href: "/tasks",
+      });
+    }
+    for (const exam of soonExams) {
+      const d = daysUntil(exam.date, todayIso);
+      reminders.push({
+        id: `exam-${exam.id}`,
+        text: `${exam.subjectName} exam in ${d === 0 ? "today" : `${d}d`}.`,
+        href: "/academics",
+      });
+    }
+  }
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] px-6 py-5 md:px-10">
-      <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#CCFF80]">
-          Personal Command Center
-        </p>
+    <header className="mx-auto w-full max-w-[1400px] px-4 pt-4 pb-3 md:px-6 md:pt-6">
+      <div className="flex items-center justify-between gap-4 border-b border-[#424936]/35 pb-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenMobileDrawer}
+            aria-label="Open navigation menu"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#424936]/50 bg-[#272C1F]/80 text-[#E0E4D2] backdrop-blur-md lg:hidden"
+          >
+            <Menu size={19} />
+          </button>
 
-        <p className="mt-1 text-xs text-[#A5AA98]">
-          <CalendarDays className="mr-1 inline" size={13} />
-          {formattedDate || "Loading date..."}
-        </p>
-      </div>
+          <div>
+            <p className="text-[15px] font-semibold tracking-wide text-[#E0E4D2]">
+              AKSHAT OS
+            </p>
+            <p className="text-xs text-[#C2CAB0]">{navMeta.subtitle}</p>
+          </div>
+        </div>
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-[#D8DDC9] transition hover:bg-white/10 sm:flex"
-        >
-          Weekly Review
-        </button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="hidden items-center gap-1.5 rounded-full border border-[#424936]/50 bg-[#1D2116]/75 px-4 py-1.5 text-[#C2CAB0] backdrop-blur-md md:flex">
+            <CalendarDays size={15} className="text-[#CCFF80]" />
+            <span className="font-mono text-xs tabular-nums">
+              {formattedDate || "Today"}
+            </span>
+          </div>
 
-        <button
-          type="button"
-          className="flex items-center gap-2 rounded-full bg-[#CCFF80] px-4 py-2 text-xs font-bold text-[#213600] transition hover:bg-[#B9ED6A]"
-        >
-          <Plus size={15} />
-          Add Task
-        </button>
+          <Link
+            href="/weekly-review"
+            className="hidden items-center gap-1.5 rounded-full border border-[#424936]/50 bg-[#272C1F]/80 px-4 py-1.5 text-xs font-semibold text-[#E0E4D2] backdrop-blur-md transition hover:bg-[#32362A] sm:inline-flex"
+          >
+            <LineChart size={15} className="text-[#AED278]" />
+            <span>Weekly Review</span>
+          </Link>
 
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="rounded-full border border-white/10 bg-white/5 p-2 text-[#A5AA98] hover:text-[#CCFF80]"
-        >
-          <Bell size={17} />
-        </button>
+          <button
+            type="button"
+            onClick={openQuickAdd}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-4 py-1.5 text-[13px] font-semibold text-[#213600] transition hover:bg-[#CCFF80]"
+          >
+            <Plus size={16} />
+            <span>Add Task</span>
+          </button>
 
-        <button
-          type="button"
-          className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs text-[#D8DDC9]"
-        >
-          Akshat
-          <ChevronDown size={14} />
-        </button>
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Notifications"
+              onClick={() => {
+                setNotifOpen((prev) => !prev);
+                setProfileOpen(false);
+              }}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#424936]/50 bg-[#272C1F]/80 text-[#C2CAB0] backdrop-blur-md transition hover:text-[#E0E4D2]"
+            >
+              <Bell size={18} />
+              {reminders.length > 0 && (
+                <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-[#A3E635]" />
+              )}
+            </button>
+
+            {notifOpen && (
+              <div className="absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-[#424936]/60 bg-[#191D12]/95 p-4 shadow-xl backdrop-blur-xl">
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-sm font-semibold text-[#E0E4D2]">
+                    Accountability Alerts
+                  </p>
+                  <span className="font-mono text-[11px] text-[#CCFF80]">
+                    {reminders.length}
+                  </span>
+                </div>
+                {reminders.length === 0 ? (
+                  <p className="text-xs leading-5 text-[#C2CAB0]">
+                    No urgent overdue tasks or imminent deadlines right now.
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {reminders.map((r) => (
+                      <li key={r.id}>
+                        <Link
+                          href={r.href}
+                          onClick={() => setNotifOpen(false)}
+                          className="block rounded-xl bg-[#272C1F]/70 px-3 py-2 text-xs text-[#E0E4D2] transition hover:bg-[#32362A]"
+                        >
+                          {r.text}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Account menu"
+              onClick={() => {
+                setProfileOpen((prev) => !prev);
+                setNotifOpen(false);
+              }}
+              className="flex items-center gap-2 rounded-full border border-[#424936]/50 bg-[#272C1F]/80 py-1 pr-3 pl-1.5 backdrop-blur-md transition hover:bg-[#32362A]"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#355102] font-display text-xs font-bold text-[#D8FE9E]">
+                {(state.settings.name || "A").charAt(0).toUpperCase()}
+              </span>
+              <span className="hidden text-xs font-semibold text-[#E0E4D2] md:inline">
+                {state.settings.name || "Akshat"}
+              </span>
+              <ChevronDown size={14} className="hidden text-[#C2CAB0] md:inline" />
+            </button>
+
+            {profileOpen && (
+              <div className="absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-[#424936]/60 bg-[#191D12]/95 p-2 shadow-xl backdrop-blur-xl">
+                <Link
+                  href="/goals"
+                  onClick={() => setProfileOpen(false)}
+                  className="block rounded-xl px-3 py-2 text-sm text-[#E0E4D2] hover:bg-[#272C1F]"
+                >
+                  Goals & Roadmap
+                </Link>
+                <Link
+                  href="/weekly-review"
+                  onClick={() => setProfileOpen(false)}
+                  className="block rounded-xl px-3 py-2 text-sm text-[#E0E4D2] hover:bg-[#272C1F]"
+                >
+                  Weekly Review
+                </Link>
+                <Link
+                  href="/settings"
+                  onClick={() => setProfileOpen(false)}
+                  className="block rounded-xl px-3 py-2 text-sm text-[#E0E4D2] hover:bg-[#272C1F]"
+                >
+                  Settings & Sync
+                </Link>
+                <Link
+                  href="/login"
+                  onClick={() => setProfileOpen(false)}
+                  className="block rounded-xl px-3 py-2 text-sm text-[#CCFF80] hover:bg-[#272C1F]"
+                >
+                  Account Sign-In
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </header>
   );
